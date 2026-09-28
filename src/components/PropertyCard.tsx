@@ -1,0 +1,113 @@
+import React from 'react';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {colors, fonts, radius, spacing} from '../theme/tokens';
+import {Property} from '../types/property';
+import {BudgetState} from '../types/budget';
+import {StatusPill} from './StatusPill';
+import {RankControls} from './RankControls';
+import {BudgetBadge} from './BudgetBadge';
+
+interface PropertyCardProps {
+  property: Property;
+  rank: number;
+  budget: BudgetState;
+  onPress: () => void;
+  onRankUp: () => void;
+  onRankDown: () => void;
+}
+
+export function PropertyCard({
+  property,
+  rank,
+  budget,
+  onPress,
+  onRankUp,
+  onRankDown,
+}: PropertyCardProps) {
+  const docsReceived = property.documents.filter(d => d.status === 'recu').length;
+  const priceLabel =
+    property.transaction === 'achat'
+      ? `${property.price.toLocaleString('fr-FR')} €`
+      : `${property.price.toLocaleString('fr-FR')} €/mois`;
+
+  return (
+    <Pressable onPress={onPress} style={styles.card}>
+      <RankControls rank={rank} onUp={onRankUp} onDown={onRankDown} />
+
+      <View style={styles.thumb}>
+        <Text style={styles.thumbGlyph}>⌂</Text>
+      </View>
+
+      <View style={styles.info}>
+        <Text style={styles.address} numberOfLines={1}>
+          {property.address}
+        </Text>
+        <Text style={styles.sub}>
+          {property.kind === 'appartement' ? 'Appartement' : 'Maison'} · {property.rooms} pièces ·{' '}
+          {property.surface} m²
+        </Text>
+
+        <View style={styles.priceRow}>
+          <Text style={styles.price}>{priceLabel}</Text>
+          <View
+            style={[
+              styles.transactionPill,
+              {
+                backgroundColor:
+                  property.transaction === 'achat' ? colors.accentSoft : colors.premiumSoft,
+              },
+            ]}>
+            <Text
+              style={[
+                styles.transactionLabel,
+                {color: property.transaction === 'achat' ? colors.accentStrong : colors.premium},
+              ]}>
+              {property.transaction === 'achat' ? 'Achat' : 'Location'}
+            </Text>
+          </View>
+        </View>
+
+        <BudgetBadge price={property.price} budget={budget} transaction={property.transaction} />
+
+        <View style={styles.statusRow}>
+          <StatusPill status={property.status} />
+          <Text style={styles.docs}>
+            Docs {docsReceived}/{property.documents.length}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: spacing.md + 2,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    alignItems: 'flex-start',
+  },
+  thumb: {
+    width: 72,
+    height: 72,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  thumbGlyph: {fontSize: 26, color: colors.inkMuted},
+  info: {flex: 1, gap: 4},
+  address: {fontFamily: fonts.semibold, fontSize: 14, color: colors.ink},
+  sub: {fontFamily: fonts.regular, fontSize: 11.5, color: colors.inkMuted},
+  priceRow: {flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 1},
+  price: {fontFamily: fonts.mono, fontSize: 13.5, color: colors.ink},
+  transactionPill: {paddingVertical: 2, paddingHorizontal: 8, borderRadius: 10},
+  transactionLabel: {fontFamily: fonts.semibold, fontSize: 10},
+  statusRow: {flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 1},
+  docs: {fontFamily: fonts.regular, fontSize: 10.5, color: colors.inkMuted, marginLeft: 'auto'},
+});
