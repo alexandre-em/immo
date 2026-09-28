@@ -1,8 +1,8 @@
 export type RootStackParamList = {
   Tabs: undefined;
   AddProperty: undefined;
-  Visit: {propertyId: string};
-  PropertyDetail: {propertyId: string};
+  Visit: { propertyId: string };
+  PropertyDetail: { propertyId: string };
 };
 
 export type TabParamList = {

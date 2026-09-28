@@ -1,4 +1,4 @@
-import {TransactionType} from './property';
+import { TransactionType } from './property';
 
 export interface BudgetState {
   idealBuy?: number;
@@ -12,10 +12,10 @@ export type BudgetFit = 'under_budget' | 'within_budget' | 'over_budget' | null;
 export function getBudgetFor(
   budget: BudgetState,
   transaction: TransactionType,
-): {ideal?: number; max?: number} {
+): { ideal?: number; max?: number } {
   return transaction === 'buy'
-    ? {ideal: budget.idealBuy, max: budget.maxBuy}
-    : {ideal: budget.idealRent, max: budget.maxRent};
+    ? { ideal: budget.idealBuy, max: budget.maxBuy }
+    : { ideal: budget.idealRent, max: budget.maxRent };
 }
 
 /**
@@ -28,7 +28,7 @@ export function getBudgetFit(
   budget: BudgetState,
   transaction: TransactionType,
 ): BudgetFit {
-  const {ideal, max} = getBudgetFor(budget, transaction);
+  const { ideal, max } = getBudgetFor(budget, transaction);
   if (max == null) return null;
   if (price > max) return 'over_budget';
   if (ideal != null && price <= ideal) return 'under_budget';

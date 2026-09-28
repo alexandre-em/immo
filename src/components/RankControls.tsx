@@ -1,6 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {colors, fonts, radius} from '../theme/tokens';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, fonts, radius } from '../theme/tokens';
 
 interface RankControlsProps {
   rank: number;
@@ -8,17 +8,27 @@ interface RankControlsProps {
   onDown: () => void;
 }
 
-export function RankControls({rank, onUp, onDown}: RankControlsProps) {
+export function RankControls({ rank, onUp, onDown }: RankControlsProps) {
   return (
     <View style={styles.row}>
       <View style={styles.badge}>
         <Text style={styles.badgeLabel}>{rank}</Text>
       </View>
       <View style={styles.arrows}>
-        <Pressable accessibilityLabel="Monter" onPress={onUp} style={styles.arrowButton} hitSlop={6}>
+        <Pressable
+          accessibilityLabel="Monter"
+          onPress={onUp}
+          style={styles.arrowButton}
+          hitSlop={6}
+        >
           <Text style={styles.arrowGlyph}>▲</Text>
         </Pressable>
-        <Pressable accessibilityLabel="Descendre" onPress={onDown} style={styles.arrowButton} hitSlop={6}>
+        <Pressable
+          accessibilityLabel="Descendre"
+          onPress={onDown}
+          style={styles.arrowButton}
+          hitSlop={6}
+        >
           <Text style={styles.arrowGlyph}>▼</Text>
         </Pressable>
       </View>
@@ -27,7 +37,7 @@ export function RankControls({rank, onUp, onDown}: RankControlsProps) {
 }
 
 const styles = StyleSheet.create({
-  row: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   badge: {
     width: 22,
     height: 22,
@@ -36,8 +46,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeLabel: {color: colors.white, fontFamily: fonts.mono, fontSize: 11},
-  arrows: {gap: 3},
+  badgeLabel: { color: colors.white, fontFamily: fonts.mono, fontSize: 11 },
+  arrows: { gap: 3 },
   arrowButton: {
     width: 22,
     height: 18,
@@ -47,5 +57,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  arrowGlyph: {fontSize: 8, color: colors.ink},
+  arrowGlyph: { fontSize: 8, color: colors.ink },
 });

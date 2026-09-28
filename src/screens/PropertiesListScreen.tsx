@@ -1,28 +1,42 @@
-import React, {useMemo, useState} from 'react';
-import {Alert, FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {useNavigation} from '@react-navigation/native';
+import React, { useMemo, useState } from 'react';
+import {
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
 
-import {colors, fonts, radius, spacing} from '../theme/tokens';
-import {FREE_TIER_LIMIT, useAppStore} from '../store/useAppStore';
-import {Chip} from '../components/Chip';
-import {PropertyCard} from '../components/PropertyCard';
-import {PropertyStatus} from '../types/property';
-import {RootStackParamList} from '../navigation/types';
+import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { FREE_TIER_LIMIT, useAppStore } from '../store/useAppStore';
+import { Chip } from '../components/Chip';
+import { PropertyCard } from '../components/PropertyCard';
+import { FreemiumBanner } from '../components/FreemiumBanner';
+import { PropertyStatus } from '../types/property';
+import { RootStackParamList } from '../navigation/types';
+import { getManualRankPosition } from '../utils/ranking';
 
 type Filter = 'all' | PropertyStatus;
 type SortMode = 'rank' | 'price';
 
-const FILTERS: {value: Filter; label: string}[] = [
-  {value: 'all', label: 'Tous'},
-  {value: 'to_visit', label: 'À visiter'},
-  {value: 'visited', label: 'Visité'},
-  {value: 'negotiating', label: 'Négociation'},
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'Tous' },
+  { value: 'to_visit', label: 'À visiter' },
+  { value: 'visited', label: 'Visité' },
+  { value: 'negotiating', label: 'Négociation' },
 ];
 
+function ItemSeparator() {
+  return <View style={styles.separator} />;
+}
+
 export function PropertiesListScreen() {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const properties = useAppStore(s => s.properties);
   const budget = useAppStore(s => s.budget);
   const isPremium = useAppStore(s => s.isPremium);
@@ -33,23 +47,20 @@ export function PropertiesListScreen() {
   const [sortMode, setSortMode] = useState<SortMode>('rank');
 
   const filtered = useMemo(() => {
-    const list = properties.filter(p => filter === 'all' || p.status === filter);
+    const list = properties.filter(
+      p => filter === 'all' || p.status === filter,
+    );
     return [...list].sort((a, b) =>
       sortMode === 'rank' ? a.manualRank - b.manualRank : a.price - b.price,
     );
   }, [properties, filter, sortMode]);
-
-  const rankOf = (id: string) => {
-    const sorted = [...properties].sort((a, b) => a.manualRank - b.manualRank);
-    return sorted.findIndex(p => p.id === id) + 1;
-  };
 
   const handleAdd = () => {
     if (!canAddProperty()) {
       Alert.alert(
         'Limite atteinte',
         `Le forfait gratuit est limité à ${FREE_TIER_LIMIT} biens. Passez Premium pour en suivre plus.`,
-        [{text: 'OK'}],
+        [{ text: 'OK' }],
       );
       return;
     }
@@ -67,14 +78,20 @@ export function PropertiesListScreen() {
 
       <View style={styles.filterRow}>
         {FILTERS.map(f => (
-          <Chip key={f.value} label={f.label} active={filter === f.value} onPress={() => setFilter(f.value)} />
+          <Chip
+            key={f.value}
+            label={f.label}
+            active={filter === f.value}
+            onPress={() => setFilter(f.value)}
+          />
         ))}
       </View>
 
       <View style={styles.sortRow}>
         <Text style={styles.sortCount}>{properties.length} biens suivis</Text>
         <Pressable
-          onPress={() => setSortMode(m => (m === 'rank' ? 'price' : 'rank'))}>
+          onPress={() => setSortMode(m => (m === 'rank' ? 'price' : 'rank'))}
+        >
           <Text style={styles.sortToggle}>
             Trié : {sortMode === 'rank' ? 'Mon classement' : 'Prix'}
           </Text>
@@ -82,31 +99,29 @@ export function PropertiesListScreen() {
       </View>
 
       {!isPremium && (
-        <View style={styles.freemiumBanner}>
-          <View style={{flex: 1}}>
-            <Text style={styles.freemiumTitle}>
-              {properties.length} / {FREE_TIER_LIMIT} biens · offre gratuite
-            </Text>
-            <Text style={styles.freemiumSub}>Premium : biens illimités + import de documents</Text>
-          </View>
-        </View>
+        <FreemiumBanner
+          propertyCount={properties.length}
+          limit={FREE_TIER_LIMIT}
+        />
       )}
 
       <FlatList
         data={filtered}
         keyExtractor={p => p.id}
         contentContainerStyle={styles.list}
-        renderItem={({item}) => (
+        renderItem={({ item }) => (
           <PropertyCard
             property={item}
-            rank={rankOf(item.id)}
+            rank={getManualRankPosition(properties, item.id)}
             budget={budget}
-            onPress={() => navigation.navigate('PropertyDetail', {propertyId: item.id})}
+            onPress={() =>
+              navigation.navigate('PropertyDetail', { propertyId: item.id })
+            }
             onRankUp={() => moveRank(item.id, -1)}
             onRankDown={() => moveRank(item.id, 1)}
           />
         )}
-        ItemSeparatorComponent={() => <View style={{height: spacing.sm + 2}} />}
+        ItemSeparatorComponent={ItemSeparator}
         ListEmptyComponent={
           <Text style={styles.empty}>Aucun bien dans cette catégorie.</Text>
         }
@@ -120,7 +135,11 @@ export function PropertiesListScreen() {
         </View>
       )}
 
-      <Pressable accessibilityLabel="Ajouter un bien" onPress={handleAdd} style={styles.fab}>
+      <Pressable
+        accessibilityLabel="Ajouter un bien"
+        onPress={handleAdd}
+        style={styles.fab}
+      >
         <Text style={styles.fabGlyph}>+</Text>
       </Pressable>
     </SafeAreaView>
@@ -128,10 +147,23 @@ export function PropertiesListScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: {flex: 1, backgroundColor: colors.bg},
-  header: {paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.xs},
-  greeting: {fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted, marginBottom: 2},
-  title: {fontFamily: fonts.displayExtraBold, fontSize: 24, color: colors.ink},
+  safe: { flex: 1, backgroundColor: colors.bg },
+  header: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+  },
+  greeting: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    color: colors.inkMuted,
+    marginBottom: 2,
+  },
+  title: {
+    fontFamily: fonts.displayExtraBold,
+    fontSize: 24,
+    color: colors.ink,
+  },
   filterRow: {
     flexDirection: 'row',
     gap: spacing.sm,
@@ -145,20 +177,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.sm,
   },
-  sortCount: {fontFamily: fonts.regular, fontSize: 11.5, color: colors.inkMuted},
-  sortToggle: {fontFamily: fonts.semibold, fontSize: 11.5, color: colors.accentStrong},
-  freemiumBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: spacing.xl,
-    marginBottom: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: colors.premiumSoft,
+  sortCount: {
+    fontFamily: fonts.regular,
+    fontSize: 11.5,
+    color: colors.inkMuted,
   },
-  freemiumTitle: {fontFamily: fonts.semibold, fontSize: 12.5, color: colors.premium},
-  freemiumSub: {fontFamily: fonts.regular, fontSize: 11, color: colors.premium, marginTop: 1, opacity: 0.85},
-  list: {paddingHorizontal: spacing.xl, paddingBottom: 140},
+  sortToggle: {
+    fontFamily: fonts.semibold,
+    fontSize: 11.5,
+    color: colors.accentStrong,
+  },
+  separator: { height: spacing.sm + 2 },
+  list: { paddingHorizontal: spacing.xl, paddingBottom: 140 },
   empty: {
     fontFamily: fonts.regular,
     fontSize: 13,
@@ -180,9 +210,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  adLabel: {fontFamily: fonts.medium, fontSize: 10, letterSpacing: 0.5, color: colors.inkMuted, textTransform: 'uppercase'},
-  adDivider: {width: 1, height: 12, backgroundColor: colors.line},
-  adCta: {fontFamily: fonts.semibold, fontSize: 11, color: colors.accentStrong},
+  adLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 10,
+    letterSpacing: 0.5,
+    color: colors.inkMuted,
+    textTransform: 'uppercase',
+  },
+  adDivider: { width: 1, height: 12, backgroundColor: colors.line },
+  adCta: {
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    color: colors.accentStrong,
+  },
   fab: {
     position: 'absolute',
     right: spacing.xl,
@@ -196,8 +236,13 @@ const styles = StyleSheet.create({
     shadowColor: colors.ink,
     shadowOpacity: 0.28,
     shadowRadius: 10,
-    shadowOffset: {width: 0, height: 6},
+    shadowOffset: { width: 0, height: 6 },
     elevation: 4,
   },
-  fabGlyph: {color: colors.white, fontSize: 26, fontFamily: fonts.medium, marginTop: -2},
+  fabGlyph: {
+    color: colors.white,
+    fontSize: 26,
+    fontFamily: fonts.medium,
+    marginTop: -2,
+  },
 });

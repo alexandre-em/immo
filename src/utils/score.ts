@@ -1,11 +1,19 @@
-import {Property} from '../types/property';
-import {BudgetState, getBudgetFit} from '../types/budget';
+import { Property } from '../types/property';
+import { BudgetState, getBudgetFit } from '../types/budget';
 
 // Placeholder market average, per transaction type, in €/m² or €/m²/month.
 // v1.1: replace with a real comparable-listings lookup.
-const MARKET_AVG_PRICE_PER_M2 = {buy: 4250, rent: 21};
+const MARKET_AVG_PRICE_PER_M2 = { buy: 4250, rent: 21 };
 
-const DPE_SCORE: Record<string, number> = {A: 100, B: 88, C: 72, D: 55, E: 38, F: 20, G: 5};
+const DPE_SCORE: Record<string, number> = {
+  A: 100,
+  B: 88,
+  C: 72,
+  D: 55,
+  E: 38,
+  F: 20,
+  G: 5,
+};
 
 /**
  * Simple 0-100 placeholder score: price-per-m² vs a hardcoded market
@@ -14,7 +22,8 @@ const DPE_SCORE: Record<string, number> = {A: 100, B: 88, C: 72, D: 55, E: 38, F
  * full weight redistributed as a penalty when over budget).
  */
 export function computeScore(property: Property, budget: BudgetState): number {
-  const pricePerM2 = property.surface > 0 ? property.price / property.surface : 0;
+  const pricePerM2 =
+    property.surface > 0 ? property.price / property.surface : 0;
   const marketAvg = MARKET_AVG_PRICE_PER_M2[property.transaction];
   const priceRatio = marketAvg > 0 ? pricePerM2 / marketAvg : 1;
   // 1.0 ratio -> 70pts, 0.8 ratio (20% under market) -> 100pts, 1.3 ratio -> ~30pts
@@ -28,9 +37,9 @@ export function computeScore(property: Property, budget: BudgetState): number {
   if (fit === 'over_budget') {
     score = score * 0.6; // visibly worse when over the user's max
   } else if (fit === 'under_budget') {
-    score = Math.min(100, score + 8);
+    score = Math.min(100, score + 15); // best case: at or under the user's own ideal
   } else {
-    score += 15; // no penalty/bonus info (within_budget or no budget set)
+    score += 8; // within_budget or no budget set — a smaller, neutral bonus
   }
 
   return Math.round(clamp(score, 0, 100));

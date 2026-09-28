@@ -1,12 +1,12 @@
-import {create} from 'zustand';
-import {createJSONStorage, persist} from 'zustand/middleware';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import {Property, PropertyStatus} from '../types/property';
-import {BudgetState} from '../types/budget';
-import {buildSeedProperties} from '../data/seed';
-import {generateId} from '../utils/id';
-import {buildDocumentChecklist} from '../utils/documents';
+import { Property, PropertyStatus } from '../types/property';
+import { BudgetState } from '../types/budget';
+import { buildSeedProperties } from '../data/seed';
+import { generateId } from '../utils/id';
+import { buildDocumentChecklist } from '../utils/documents';
 
 export const FREE_TIER_LIMIT = 5;
 
@@ -29,7 +29,11 @@ interface AppState {
   setStatus: (id: string, status: PropertyStatus) => void;
   moveRank: (id: string, direction: -1 | 1) => void;
   setNotes: (id: string, notes: string) => void;
-  addTag: (id: string, label: string, sentiment: 'positive' | 'negative') => void;
+  addTag: (
+    id: string,
+    label: string,
+    sentiment: 'positive' | 'negative',
+  ) => void;
   removeTag: (id: string, tagId: string) => void;
   addPhoto: (id: string, uri: string) => void;
   importDocument: (propertyId: string, documentId: string, uri: string) => void;
@@ -48,7 +52,7 @@ export const useAppStore = create<AppState>()(
       isPremium: false,
 
       canAddProperty: () => {
-        const {properties, isPremium} = get();
+        const { properties, isPremium } = get();
         return isPremium || properties.length < FREE_TIER_LIMIT;
       },
 
@@ -71,18 +75,22 @@ export const useAppStore = create<AppState>()(
           tags: [],
           createdAt: Date.now(),
         };
-        set(state => ({properties: [...state.properties, property]}));
+        set(state => ({ properties: [...state.properties, property] }));
         return property;
       },
 
       setStatus: (id, status) =>
         set(state => ({
-          properties: state.properties.map(p => (p.id === id ? {...p, status} : p)),
+          properties: state.properties.map(p =>
+            p.id === id ? { ...p, status } : p,
+          ),
         })),
 
       moveRank: (id, direction) =>
         set(state => {
-          const sorted = [...state.properties].sort((a, b) => a.manualRank - b.manualRank);
+          const sorted = [...state.properties].sort(
+            (a, b) => a.manualRank - b.manualRank,
+          );
           const index = sorted.findIndex(p => p.id === id);
           const targetIndex = index + direction;
           if (index === -1 || targetIndex < 0 || targetIndex >= sorted.length) {
@@ -94,8 +102,8 @@ export const useAppStore = create<AppState>()(
           const bRank = b.manualRank;
           return {
             properties: state.properties.map(p => {
-              if (p.id === a.id) return {...p, manualRank: bRank};
-              if (p.id === b.id) return {...p, manualRank: aRank};
+              if (p.id === a.id) return { ...p, manualRank: bRank };
+              if (p.id === b.id) return { ...p, manualRank: aRank };
               return p;
             }),
           };
@@ -103,14 +111,22 @@ export const useAppStore = create<AppState>()(
 
       setNotes: (id, notes) =>
         set(state => ({
-          properties: state.properties.map(p => (p.id === id ? {...p, notes} : p)),
+          properties: state.properties.map(p =>
+            p.id === id ? { ...p, notes } : p,
+          ),
         })),
 
       addTag: (id, label, sentiment) =>
         set(state => ({
           properties: state.properties.map(p =>
             p.id === id
-              ? {...p, tags: [...p.tags, {id: generateId('tag'), label, sentiment}]}
+              ? {
+                  ...p,
+                  tags: [
+                    ...p.tags,
+                    { id: generateId('tag'), label, sentiment },
+                  ],
+                }
               : p,
           ),
         })),
@@ -118,14 +134,16 @@ export const useAppStore = create<AppState>()(
       removeTag: (id, tagId) =>
         set(state => ({
           properties: state.properties.map(p =>
-            p.id === id ? {...p, tags: p.tags.filter(t => t.id !== tagId)} : p,
+            p.id === id
+              ? { ...p, tags: p.tags.filter(t => t.id !== tagId) }
+              : p,
           ),
         })),
 
       addPhoto: (id, uri) =>
         set(state => ({
           properties: state.properties.map(p =>
-            p.id === id ? {...p, photos: [...p.photos, uri]} : p,
+            p.id === id ? { ...p, photos: [...p.photos, uri] } : p,
           ),
         })),
 
@@ -136,16 +154,19 @@ export const useAppStore = create<AppState>()(
               ? {
                   ...p,
                   documents: p.documents.map(d =>
-                    d.id === documentId ? {...d, status: 'received', localFileUri: uri} : d,
+                    d.id === documentId
+                      ? { ...d, status: 'received', localFileUri: uri }
+                      : d,
                   ),
                 }
               : p,
           ),
         })),
 
-      setBudget: partial => set(state => ({budget: {...state.budget, ...partial}})),
+      setBudget: partial =>
+        set(state => ({ budget: { ...state.budget, ...partial } })),
 
-      togglePremium: () => set(state => ({isPremium: !state.isPremium})),
+      togglePremium: () => set(state => ({ isPremium: !state.isPremium })),
     }),
     {
       name: 'appartment-looker-storage',

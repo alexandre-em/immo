@@ -1,8 +1,8 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
-import {colors, fonts, radius} from '../theme/tokens';
-import {BudgetState, getBudgetFit, getBudgetFor} from '../types/budget';
-import {TransactionType} from '../types/property';
+import { StyleSheet, Text, View } from 'react-native';
+import { colors, fonts, radius } from '../theme/tokens';
+import { BudgetState, getBudgetFit, getBudgetFor } from '../types/budget';
+import { TransactionType } from '../types/property';
 
 interface BudgetBadgeProps {
   price: number;
@@ -22,21 +22,21 @@ const FIT_SOFT = {
   over_budget: colors.criticalSoft,
 };
 
-export function BudgetBadge({price, budget, transaction}: BudgetBadgeProps) {
+export function BudgetBadge({ price, budget, transaction }: BudgetBadgeProps) {
   const fit = getBudgetFit(price, budget, transaction);
   if (!fit) return null;
 
-  const {max} = getBudgetFor(budget, transaction);
+  const { max } = getBudgetFor(budget, transaction);
   const label =
     fit === 'under_budget'
       ? 'Sous budget'
       : fit === 'over_budget' && max
-        ? `+${Math.round(((price - max) / max) * 100)}% vs budget max`
-        : 'Dans le budget';
+      ? `+${Math.round(((price - max) / max) * 100)}% vs budget max`
+      : 'Dans le budget';
 
   return (
-    <View style={[styles.badge, {backgroundColor: FIT_SOFT[fit]}]}>
-      <Text style={[styles.label, {color: FIT_COLOR[fit]}]}>{label}</Text>
+    <View style={[styles.badge, { backgroundColor: FIT_SOFT[fit] }]}>
+      <Text style={[styles.label, { color: FIT_COLOR[fit] }]}>{label}</Text>
     </View>
   );
 }
@@ -48,5 +48,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: radius.sm,
   },
-  label: {fontFamily: fonts.semibold, fontSize: 10.5},
+  label: { fontFamily: fonts.semibold, fontSize: 10.5 },
 });
