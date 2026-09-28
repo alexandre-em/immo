@@ -12,25 +12,26 @@ import {StatusPill} from '../components/StatusPill';
 import {BudgetBadge} from '../components/BudgetBadge';
 import {DocumentCategory, DocumentItem} from '../types/property';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Fiche'>;
+type Props = NativeStackScreenProps<RootStackParamList, 'PropertyDetail'>;
 
+// Display labels stay French — the app's audience is French speakers.
 const CATEGORY_LABEL: Record<DocumentCategory, string> = {
-  copro: 'Copropriété',
-  fiscal: 'Fiscal',
-  energie: 'Énergie',
+  condo: 'Copropriété',
+  tax: 'Fiscal',
+  energy: 'Énergie',
 };
 
 const AMENITY_LABEL: Record<string, string> = {
-  commerce: 'Commerces',
-  ecole: 'École',
-  mairie: 'Mairie',
-  sport: 'Salle de sport',
-  transport: 'Transport',
+  shop: 'Commerces',
+  school: 'École',
+  townhall: 'Mairie',
+  gym: 'Salle de sport',
+  transit: 'Transport',
 };
 
-type Tab = 'resume' | 'documents';
+type Tab = 'summary' | 'documents';
 
-export function FicheBienScreen({route}: Props) {
+export function PropertyDetailScreen({route}: Props) {
   const {propertyId} = route.params;
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -78,7 +79,7 @@ export function FicheBienScreen({route}: Props) {
   };
 
   const priceLabel =
-    property.transaction === 'achat'
+    property.transaction === 'buy'
       ? `${property.price.toLocaleString('fr-FR')} €`
       : `${property.price.toLocaleString('fr-FR')} €/mois`;
   const pricePerM2 = Math.round(property.price / property.surface);
@@ -102,20 +103,20 @@ export function FicheBienScreen({route}: Props) {
             <StatusPill status={property.status} />
           </View>
           <Text style={styles.sub}>
-            {property.kind === 'appartement' ? 'Appartement' : 'Maison'} · {property.rooms} pièces ·{' '}
+            {property.kind === 'apartment' ? 'Appartement' : 'Maison'} · {property.rooms} pièces ·{' '}
             {property.surface} m²{property.floor ? ` · ${property.floor}e étage` : ''}
           </Text>
           <View style={styles.priceRow}>
             <Text style={styles.price}>{priceLabel}</Text>
             <Text style={styles.priceSub}>
-              {property.transaction === 'achat' ? `soit ${pricePerM2.toLocaleString('fr-FR')} €/m²` : ''}
+              {property.transaction === 'buy' ? `soit ${pricePerM2.toLocaleString('fr-FR')} €/m²` : ''}
             </Text>
           </View>
           <BudgetBadge price={property.price} budget={budget} transaction={property.transaction} />
 
           <View style={styles.tabs}>
-            <Pressable onPress={() => setTab('resume')}>
-              <Text style={[styles.tabLabel, tab === 'resume' && styles.tabLabelActive]}>Résumé</Text>
+            <Pressable onPress={() => setTab('summary')}>
+              <Text style={[styles.tabLabel, tab === 'summary' && styles.tabLabelActive]}>Résumé</Text>
             </Pressable>
             <Pressable onPress={() => setTab('documents')}>
               <Text style={[styles.tabLabel, tab === 'documents' && styles.tabLabelActive]}>Documents</Text>
@@ -132,7 +133,7 @@ export function FicheBienScreen({route}: Props) {
             </Pressable>
           </View>
 
-          {tab === 'resume' && (
+          {tab === 'summary' && (
             <View style={styles.tabContent}>
               <View>
                 <View style={styles.sectionHeaderRow}>
@@ -179,7 +180,7 @@ export function FicheBienScreen({route}: Props) {
 
               {(Object.keys(grouped) as DocumentCategory[]).map(category => {
                 const docs = grouped[category];
-                const received = docs.filter(d => d.status === 'recu').length;
+                const received = docs.filter(d => d.status === 'received').length;
                 return (
                   <View key={category}>
                     <View style={styles.sectionHeaderRow}>
@@ -196,20 +197,20 @@ export function FicheBienScreen({route}: Props) {
                           <View
                             style={[
                               styles.docStatusBox,
-                              doc.status === 'recu' && styles.docStatusBoxDone,
-                              doc.status === 'demande' && styles.docStatusBoxPending,
+                              doc.status === 'received' && styles.docStatusBoxDone,
+                              doc.status === 'requested' && styles.docStatusBoxPending,
                             ]}>
-                            {doc.status === 'recu' && <Text style={styles.docCheck}>✓</Text>}
+                            {doc.status === 'received' && <Text style={styles.docCheck}>✓</Text>}
                           </View>
                           <Text
                             style={[
                               styles.docLabel,
-                              doc.status !== 'recu' && styles.docLabelMuted,
+                              doc.status !== 'received' && styles.docLabelMuted,
                             ]}
                             numberOfLines={1}>
                             {doc.label}
                           </Text>
-                          {doc.status === 'recu' ? (
+                          {doc.status === 'received' ? (
                             <Text style={styles.docStatusText}>reçu</Text>
                           ) : (
                             <Pressable onPress={() => handleImport(doc.id)} style={styles.importButton}>

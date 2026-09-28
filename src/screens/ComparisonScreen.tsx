@@ -7,7 +7,7 @@ import {useAppStore} from '../store/useAppStore';
 import {computeScore} from '../utils/score';
 import {RankControls} from '../components/RankControls';
 
-export function ComparateurScreen() {
+export function ComparisonScreen() {
   const properties = useAppStore(s => s.properties);
   const budget = useAppStore(s => s.budget);
   const moveRank = useAppStore(s => s.moveRank);
@@ -98,11 +98,11 @@ export function ComparateurScreen() {
             <ComparisonRow
               label="Transport"
               values={properties.map(p => {
-                const t = p.amenities.find(a => a.type === 'transport');
+                const t = p.amenities.find(a => a.type === 'transit');
                 return t ? `${t.walkMinutes} min` : '—';
               })}
               best={bestIndex(
-                properties.map(p => p.amenities.find(a => a.type === 'transport')?.walkMinutes ?? Infinity),
+                properties.map(p => p.amenities.find(a => a.type === 'transit')?.walkMinutes ?? Infinity),
                 'min',
               )}
               last

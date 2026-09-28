@@ -1,9 +1,9 @@
-export type PropertyKind = 'appartement' | 'maison';
-export type TransactionType = 'achat' | 'location';
-export type PropertyStatus = 'a_visiter' | 'visite' | 'negociation' | 'abandonne';
+export type PropertyKind = 'apartment' | 'house';
+export type TransactionType = 'buy' | 'rent';
+export type PropertyStatus = 'to_visit' | 'visited' | 'negotiating' | 'abandoned';
 
-export type DocumentCategory = 'copro' | 'fiscal' | 'energie';
-export type DocumentStatus = 'recu' | 'demande' | 'manquant';
+export type DocumentCategory = 'condo' | 'tax' | 'energy';
+export type DocumentStatus = 'received' | 'requested' | 'missing';
 
 export interface DocumentItem {
   id: string;
@@ -13,7 +13,7 @@ export interface DocumentItem {
   localFileUri?: string;
 }
 
-export type AmenityType = 'commerce' | 'ecole' | 'mairie' | 'sport' | 'transport';
+export type AmenityType = 'shop' | 'school' | 'townhall' | 'gym' | 'transit';
 
 export interface Amenity {
   type: AmenityType;
@@ -21,7 +21,7 @@ export interface Amenity {
   walkMinutes: number;
 }
 
-export type TagSentiment = 'positif' | 'negatif';
+export type TagSentiment = 'positive' | 'negative';
 
 export interface Tag {
   id: string;

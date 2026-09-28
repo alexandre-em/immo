@@ -24,9 +24,9 @@ export function PropertyCard({
   onRankUp,
   onRankDown,
 }: PropertyCardProps) {
-  const docsReceived = property.documents.filter(d => d.status === 'recu').length;
+  const docsReceived = property.documents.filter(d => d.status === 'received').length;
   const priceLabel =
-    property.transaction === 'achat'
+    property.transaction === 'buy'
       ? `${property.price.toLocaleString('fr-FR')} €`
       : `${property.price.toLocaleString('fr-FR')} €/mois`;
 
@@ -43,7 +43,7 @@ export function PropertyCard({
           {property.address}
         </Text>
         <Text style={styles.sub}>
-          {property.kind === 'appartement' ? 'Appartement' : 'Maison'} · {property.rooms} pièces ·{' '}
+          {property.kind === 'apartment' ? 'Appartement' : 'Maison'} · {property.rooms} pièces ·{' '}
           {property.surface} m²
         </Text>
 
@@ -54,15 +54,15 @@ export function PropertyCard({
               styles.transactionPill,
               {
                 backgroundColor:
-                  property.transaction === 'achat' ? colors.accentSoft : colors.premiumSoft,
+                  property.transaction === 'buy' ? colors.accentSoft : colors.premiumSoft,
               },
             ]}>
             <Text
               style={[
                 styles.transactionLabel,
-                {color: property.transaction === 'achat' ? colors.accentStrong : colors.premium},
+                {color: property.transaction === 'buy' ? colors.accentStrong : colors.premium},
               ]}>
-              {property.transaction === 'achat' ? 'Achat' : 'Location'}
+              {property.transaction === 'buy' ? 'Achat' : 'Location'}
             </Text>
           </View>
         </View>

@@ -5,25 +5,25 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {colors, fonts, radius, spacing} from '../theme/tokens';
 import {useAppStore} from '../store/useAppStore';
 
-export function ProfilScreen() {
+export function ProfileScreen() {
   const isPremium = useAppStore(s => s.isPremium);
   const togglePremium = useAppStore(s => s.togglePremium);
   const budget = useAppStore(s => s.budget);
   const setBudget = useAppStore(s => s.setBudget);
 
-  const [idealAchat, setIdealAchat] = useState(budget.idealAchat?.toString() ?? '');
-  const [maxAchat, setMaxAchat] = useState(budget.maxAchat?.toString() ?? '');
-  const [idealLocation, setIdealLocation] = useState(budget.idealLocation?.toString() ?? '');
-  const [maxLocation, setMaxLocation] = useState(budget.maxLocation?.toString() ?? '');
+  const [idealBuy, setIdealBuy] = useState(budget.idealBuy?.toString() ?? '');
+  const [maxBuy, setMaxBuy] = useState(budget.maxBuy?.toString() ?? '');
+  const [idealRent, setIdealRent] = useState(budget.idealRent?.toString() ?? '');
+  const [maxRent, setMaxRent] = useState(budget.maxRent?.toString() ?? '');
 
   const parse = (v: string) => (v.trim() ? Number(v.replace(/[^0-9]/g, '')) : undefined);
 
   const handleSaveBudget = () => {
     setBudget({
-      idealAchat: parse(idealAchat),
-      maxAchat: parse(maxAchat),
-      idealLocation: parse(idealLocation),
-      maxLocation: parse(maxLocation),
+      idealBuy: parse(idealBuy),
+      maxBuy: parse(maxBuy),
+      idealRent: parse(idealRent),
+      maxRent: parse(maxRent),
     });
   };
 
@@ -61,14 +61,14 @@ export function ProfilScreen() {
 
           <Text style={styles.groupLabel}>Achat</Text>
           <View style={styles.row}>
-            <BudgetField label="Idéal (€)" value={idealAchat} onChangeText={setIdealAchat} />
-            <BudgetField label="Max (€)" value={maxAchat} onChangeText={setMaxAchat} />
+            <BudgetField label="Idéal (€)" value={idealBuy} onChangeText={setIdealBuy} />
+            <BudgetField label="Max (€)" value={maxBuy} onChangeText={setMaxBuy} />
           </View>
 
           <Text style={styles.groupLabel}>Location</Text>
           <View style={styles.row}>
-            <BudgetField label="Idéal (€/mois)" value={idealLocation} onChangeText={setIdealLocation} />
-            <BudgetField label="Max (€/mois)" value={maxLocation} onChangeText={setMaxLocation} />
+            <BudgetField label="Idéal (€/mois)" value={idealRent} onChangeText={setIdealRent} />
+            <BudgetField label="Max (€/mois)" value={maxRent} onChangeText={setMaxRent} />
           </View>
 
           <Pressable onPress={handleSaveBudget} style={styles.saveButton}>

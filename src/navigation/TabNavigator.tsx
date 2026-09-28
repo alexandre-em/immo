@@ -4,27 +4,28 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 
 import {colors, fonts} from '../theme/tokens';
 import {TabParamList} from './types';
-import {BiensListScreen} from '../screens/BiensListScreen';
-import {ComparateurScreen} from '../screens/ComparateurScreen';
-import {ProfilScreen} from '../screens/ProfilScreen';
-import {VisiteTabScreen} from '../screens/VisiteTabScreen';
+import {PropertiesListScreen} from '../screens/PropertiesListScreen';
+import {ComparisonScreen} from '../screens/ComparisonScreen';
+import {ProfileScreen} from '../screens/ProfileScreen';
+import {VisitTabScreen} from '../screens/VisitTabScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
 // TODO: swap these text glyphs for a real icon set (react-native-vector-icons or
 // a small custom SVG set) once native asset linking is verified end to end.
 const TAB_GLYPH: Record<keyof TabParamList, string> = {
-  Biens: '⌂',
-  Comparer: '▤',
-  VisiteTab: '◎',
-  Profil: '☺',
+  Properties: '⌂',
+  Compare: '▤',
+  VisitTab: '◎',
+  Profile: '☺',
 };
 
+// Display labels stay French — the app's audience is French speakers.
 const TAB_LABEL: Record<keyof TabParamList, string> = {
-  Biens: 'Biens',
-  Comparer: 'Comparer',
-  VisiteTab: 'Visite',
-  Profil: 'Profil',
+  Properties: 'Biens',
+  Compare: 'Comparer',
+  VisitTab: 'Visite',
+  Profile: 'Profil',
 };
 
 function TabIcon({route, focused}: {route: keyof TabParamList; focused: boolean}) {
@@ -50,10 +51,10 @@ export function TabNavigator() {
           <TabIcon route={route.name as keyof TabParamList} focused={focused} />
         ),
       })}>
-      <Tab.Screen name="Biens" component={BiensListScreen} />
-      <Tab.Screen name="Comparer" component={ComparateurScreen} />
-      <Tab.Screen name="VisiteTab" component={VisiteTabScreen} />
-      <Tab.Screen name="Profil" component={ProfilScreen} />
+      <Tab.Screen name="Properties" component={PropertiesListScreen} />
+      <Tab.Screen name="Compare" component={ComparisonScreen} />
+      <Tab.Screen name="VisitTab" component={VisitTabScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
 }

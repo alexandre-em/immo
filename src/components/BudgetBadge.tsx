@@ -11,15 +11,15 @@ interface BudgetBadgeProps {
 }
 
 const FIT_COLOR = {
-  sous_budget: colors.good,
-  dans_budget: colors.warn,
-  au_dessus: colors.critical,
+  under_budget: colors.good,
+  within_budget: colors.warn,
+  over_budget: colors.critical,
 };
 
 const FIT_SOFT = {
-  sous_budget: colors.goodSoft,
-  dans_budget: colors.warnSoft,
-  au_dessus: colors.criticalSoft,
+  under_budget: colors.goodSoft,
+  within_budget: colors.warnSoft,
+  over_budget: colors.criticalSoft,
 };
 
 export function BudgetBadge({price, budget, transaction}: BudgetBadgeProps) {
@@ -28,9 +28,9 @@ export function BudgetBadge({price, budget, transaction}: BudgetBadgeProps) {
 
   const {max} = getBudgetFor(budget, transaction);
   const label =
-    fit === 'sous_budget'
+    fit === 'under_budget'
       ? 'Sous budget'
-      : fit === 'au_dessus' && max
+      : fit === 'over_budget' && max
         ? `+${Math.round(((price - max) / max) * 100)}% vs budget max`
         : 'Dans le budget';
 

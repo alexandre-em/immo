@@ -2,9 +2,9 @@ import {DocumentItem, PropertyKind, TransactionType} from '../types/property';
 import {generateId} from './id';
 
 /**
- * Default document checklist. Copro documents only apply to apartments
- * (assumes a house is not in a syndicate); the achat-only fiscal docs
- * are skipped for location since a tenant never sees a taxe foncière bill.
+ * Default document checklist. Condo documents only apply to apartments
+ * (assumes a house is not in a syndicate); the buy-only tax docs
+ * are skipped for rent since a tenant never sees a taxe foncière bill.
  */
 export function buildDocumentChecklist(
   kind: PropertyKind,
@@ -12,23 +12,23 @@ export function buildDocumentChecklist(
 ): DocumentItem[] {
   const docs: Omit<DocumentItem, 'id'>[] = [];
 
-  if (kind === 'appartement') {
+  if (kind === 'apartment') {
     docs.push(
-      {category: 'copro', label: "3 derniers PV d'assemblée générale", status: 'manquant'},
-      {category: 'copro', label: 'Diagnostic technique global (DTG)', status: 'manquant'},
+      {category: 'condo', label: "3 derniers PV d'assemblée générale", status: 'missing'},
+      {category: 'condo', label: 'Diagnostic technique global (DTG)', status: 'missing'},
     );
   }
 
-  if (transaction === 'achat') {
-    docs.push({category: 'fiscal', label: 'Taxe foncière', status: 'manquant'});
+  if (transaction === 'buy') {
+    docs.push({category: 'tax', label: 'Taxe foncière', status: 'missing'});
   } else {
-    docs.push({category: 'fiscal', label: 'Dernières quittances de loyer', status: 'manquant'});
+    docs.push({category: 'tax', label: 'Dernières quittances de loyer', status: 'missing'});
   }
 
   docs.push(
-    {category: 'energie', label: 'DPE', status: 'manquant'},
-    {category: 'energie', label: 'Factures de chauffage (12 mois)', status: 'manquant'},
-    {category: 'energie', label: "Factures d'eau (12 mois)", status: 'manquant'},
+    {category: 'energy', label: 'DPE', status: 'missing'},
+    {category: 'energy', label: 'Factures de chauffage (12 mois)', status: 'missing'},
+    {category: 'energy', label: "Factures d'eau (12 mois)", status: 'missing'},
   );
 
   return docs.map(d => ({...d, id: generateId('doc')}));

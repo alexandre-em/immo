@@ -29,7 +29,7 @@ interface AppState {
   setStatus: (id: string, status: PropertyStatus) => void;
   moveRank: (id: string, direction: -1 | 1) => void;
   setNotes: (id: string, notes: string) => void;
-  addTag: (id: string, label: string, sentiment: 'positif' | 'negatif') => void;
+  addTag: (id: string, label: string, sentiment: 'positive' | 'negative') => void;
   removeTag: (id: string, tagId: string) => void;
   addPhoto: (id: string, uri: string) => void;
   importDocument: (propertyId: string, documentId: string, uri: string) => void;
@@ -62,7 +62,7 @@ export const useAppStore = create<AppState>()(
           surface: input.surface,
           rooms: input.rooms,
           contact: input.contact,
-          status: 'a_visiter',
+          status: 'to_visit',
           manualRank: get().properties.length,
           documents: buildDocumentChecklist(input.kind, input.transaction),
           amenities: [],
@@ -136,7 +136,7 @@ export const useAppStore = create<AppState>()(
               ? {
                   ...p,
                   documents: p.documents.map(d =>
-                    d.id === documentId ? {...d, status: 'recu', localFileUri: uri} : d,
+                    d.id === documentId ? {...d, status: 'received', localFileUri: uri} : d,
                   ),
                 }
               : p,

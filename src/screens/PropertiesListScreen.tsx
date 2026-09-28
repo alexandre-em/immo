@@ -11,17 +11,17 @@ import {PropertyCard} from '../components/PropertyCard';
 import {PropertyStatus} from '../types/property';
 import {RootStackParamList} from '../navigation/types';
 
-type Filter = 'tous' | PropertyStatus;
-type SortMode = 'classement' | 'prix';
+type Filter = 'all' | PropertyStatus;
+type SortMode = 'rank' | 'price';
 
 const FILTERS: {value: Filter; label: string}[] = [
-  {value: 'tous', label: 'Tous'},
-  {value: 'a_visiter', label: 'À visiter'},
-  {value: 'visite', label: 'Visité'},
-  {value: 'negociation', label: 'Négociation'},
+  {value: 'all', label: 'Tous'},
+  {value: 'to_visit', label: 'À visiter'},
+  {value: 'visited', label: 'Visité'},
+  {value: 'negotiating', label: 'Négociation'},
 ];
 
-export function BiensListScreen() {
+export function PropertiesListScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const properties = useAppStore(s => s.properties);
   const budget = useAppStore(s => s.budget);
@@ -29,13 +29,13 @@ export function BiensListScreen() {
   const moveRank = useAppStore(s => s.moveRank);
   const canAddProperty = useAppStore(s => s.canAddProperty);
 
-  const [filter, setFilter] = useState<Filter>('tous');
-  const [sortMode, setSortMode] = useState<SortMode>('classement');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [sortMode, setSortMode] = useState<SortMode>('rank');
 
   const filtered = useMemo(() => {
-    const list = properties.filter(p => filter === 'tous' || p.status === filter);
+    const list = properties.filter(p => filter === 'all' || p.status === filter);
     return [...list].sort((a, b) =>
-      sortMode === 'classement' ? a.manualRank - b.manualRank : a.price - b.price,
+      sortMode === 'rank' ? a.manualRank - b.manualRank : a.price - b.price,
     );
   }, [properties, filter, sortMode]);
 
@@ -53,7 +53,7 @@ export function BiensListScreen() {
       );
       return;
     }
-    navigation.navigate('Ajouter');
+    navigation.navigate('AddProperty');
   };
 
   return (
@@ -74,9 +74,9 @@ export function BiensListScreen() {
       <View style={styles.sortRow}>
         <Text style={styles.sortCount}>{properties.length} biens suivis</Text>
         <Pressable
-          onPress={() => setSortMode(m => (m === 'classement' ? 'prix' : 'classement'))}>
+          onPress={() => setSortMode(m => (m === 'rank' ? 'price' : 'rank'))}>
           <Text style={styles.sortToggle}>
-            Trié : {sortMode === 'classement' ? 'Mon classement' : 'Prix'}
+            Trié : {sortMode === 'rank' ? 'Mon classement' : 'Prix'}
           </Text>
         </Pressable>
       </View>
@@ -101,7 +101,7 @@ export function BiensListScreen() {
             property={item}
             rank={rankOf(item.id)}
             budget={budget}
-            onPress={() => navigation.navigate('Fiche', {propertyId: item.id})}
+            onPress={() => navigation.navigate('PropertyDetail', {propertyId: item.id})}
             onRankUp={() => moveRank(item.id, -1)}
             onRankDown={() => moveRank(item.id, 1)}
           />

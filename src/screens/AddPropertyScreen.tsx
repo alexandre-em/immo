@@ -10,19 +10,19 @@ import {SegmentedControl} from '../components/SegmentedControl';
 import {RootStackParamList} from '../navigation/types';
 import {PropertyKind, TransactionType} from '../types/property';
 
-export function AjouterBienScreen() {
+export function AddPropertyScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const addProperty = useAppStore(s => s.addProperty);
 
-  const [transaction, setTransaction] = useState<TransactionType>('achat');
-  const [kind, setKind] = useState<PropertyKind>('appartement');
+  const [transaction, setTransaction] = useState<TransactionType>('buy');
+  const [kind, setKind] = useState<PropertyKind>('apartment');
   const [address, setAddress] = useState('');
   const [price, setPrice] = useState('');
   const [surface, setSurface] = useState('');
   const [rooms, setRooms] = useState('');
   const [contact, setContact] = useState('');
 
-  const docCount = kind === 'appartement' ? 7 : 5;
+  const docCount = kind === 'apartment' ? 7 : 5;
 
   const handleSubmit = () => {
     const priceValue = Number(price.replace(/[^0-9]/g, ''));
@@ -44,7 +44,7 @@ export function AjouterBienScreen() {
       contact: contact.trim() || undefined,
     });
 
-    navigation.replace('Visite', {propertyId: property.id});
+    navigation.replace('Visit', {propertyId: property.id});
   };
 
   return (
@@ -63,8 +63,8 @@ export function AjouterBienScreen() {
             value={transaction}
             onChange={setTransaction}
             options={[
-              {value: 'achat', label: 'Achat'},
-              {value: 'location', label: 'Location'},
+              {value: 'buy', label: 'Achat'},
+              {value: 'rent', label: 'Location'},
             ]}
           />
         </View>
@@ -75,8 +75,8 @@ export function AjouterBienScreen() {
             value={kind}
             onChange={setKind}
             options={[
-              {value: 'appartement', label: 'Appartement'},
-              {value: 'maison', label: 'Maison'},
+              {value: 'apartment', label: 'Appartement'},
+              {value: 'house', label: 'Maison'},
             ]}
           />
         </View>
@@ -94,13 +94,13 @@ export function AjouterBienScreen() {
 
         <View style={styles.row}>
           <View style={{flex: 1}}>
-            <Text style={styles.label}>{transaction === 'achat' ? 'Prix affiché' : 'Loyer mensuel'}</Text>
+            <Text style={styles.label}>{transaction === 'buy' ? 'Prix affiché' : 'Loyer mensuel'}</Text>
             <TextInput
               style={styles.input}
               value={price}
               onChangeText={setPrice}
               keyboardType="number-pad"
-              placeholder={transaction === 'achat' ? '285000' : '920'}
+              placeholder={transaction === 'buy' ? '285000' : '920'}
               placeholderTextColor="#9AA1AC"
             />
           </View>

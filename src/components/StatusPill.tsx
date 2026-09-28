@@ -3,18 +3,19 @@ import {StyleSheet, Text, View} from 'react-native';
 import {colors, fonts, radius} from '../theme/tokens';
 import {PropertyStatus} from '../types/property';
 
+// Display labels stay French — the app's audience is French speakers.
 const STATUS_LABEL: Record<PropertyStatus, string> = {
-  a_visiter: 'À visiter',
-  visite: 'Visité',
-  negociation: 'En négociation',
-  abandonne: 'Abandonné',
+  to_visit: 'À visiter',
+  visited: 'Visité',
+  negotiating: 'En négociation',
+  abandoned: 'Abandonné',
 };
 
 const STATUS_COLOR: Record<PropertyStatus, string> = {
-  a_visiter: colors.warn,
-  visite: colors.good,
-  negociation: colors.premium,
-  abandonne: colors.inkMuted,
+  to_visit: colors.warn,
+  visited: colors.good,
+  negotiating: colors.premium,
+  abandoned: colors.inkMuted,
 };
 
 export function StatusPill({status}: {status: PropertyStatus}) {

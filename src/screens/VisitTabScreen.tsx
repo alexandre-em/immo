@@ -13,11 +13,11 @@ import {RootStackParamList} from '../navigation/types';
  * mode. Visit mode itself lives on the root stack (Visite screen) since it
  * needs to be reachable both from here and from "Ajouter un bien".
  */
-export function VisiteTabScreen() {
+export function VisitTabScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const properties = useAppStore(s => s.properties);
 
-  const toVisit = properties.filter(p => p.status === 'a_visiter');
+  const toVisit = properties.filter(p => p.status === 'to_visit');
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -32,7 +32,7 @@ export function VisiteTabScreen() {
         contentContainerStyle={styles.list}
         renderItem={({item}) => (
           <Pressable
-            onPress={() => navigation.navigate('Visite', {propertyId: item.id})}
+            onPress={() => navigation.navigate('Visit', {propertyId: item.id})}
             style={styles.row}>
             <Text style={styles.address} numberOfLines={1}>
               {item.address}

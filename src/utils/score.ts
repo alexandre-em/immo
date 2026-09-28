@@ -3,7 +3,7 @@ import {BudgetState, getBudgetFit} from '../types/budget';
 
 // Placeholder market average, per transaction type, in €/m² or €/m²/month.
 // v1.1: replace with a real comparable-listings lookup.
-const MARKET_AVG_PRICE_PER_M2 = {achat: 4250, location: 21};
+const MARKET_AVG_PRICE_PER_M2 = {buy: 4250, rent: 21};
 
 const DPE_SCORE: Record<string, number> = {A: 100, B: 88, C: 72, D: 55, E: 38, F: 20, G: 5};
 
@@ -25,12 +25,12 @@ export function computeScore(property: Property, budget: BudgetState): number {
   let score = priceScore * 0.6 + dpeScore * 0.25;
 
   const fit = getBudgetFit(property.price, budget, property.transaction);
-  if (fit === 'au_dessus') {
+  if (fit === 'over_budget') {
     score = score * 0.6; // visibly worse when over the user's max
-  } else if (fit === 'sous_budget') {
+  } else if (fit === 'under_budget') {
     score = Math.min(100, score + 8);
   } else {
-    score += 15; // no penalty/bonus info (dans_budget or no budget set)
+    score += 15; // no penalty/bonus info (within_budget or no budget set)
   }
 
   return Math.round(clamp(score, 0, 100));

@@ -4,9 +4,9 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import {RootStackParamList} from './types';
 import {TabNavigator} from './TabNavigator';
-import {AjouterBienScreen} from '../screens/AjouterBienScreen';
-import {VisiteScreen} from '../screens/VisiteScreen';
-import {FicheBienScreen} from '../screens/FicheBienScreen';
+import {AddPropertyScreen} from '../screens/AddPropertyScreen';
+import {VisitScreen} from '../screens/VisitScreen';
+import {PropertyDetailScreen} from '../screens/PropertyDetailScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -15,9 +15,9 @@ export function RootNavigator() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{headerShown: false}}>
         <Stack.Screen name="Tabs" component={TabNavigator} />
-        <Stack.Screen name="Ajouter" component={AjouterBienScreen} />
-        <Stack.Screen name="Visite" component={VisiteScreen} />
-        <Stack.Screen name="Fiche" component={FicheBienScreen} />
+        <Stack.Screen name="AddProperty" component={AddPropertyScreen} />
+        <Stack.Screen name="Visit" component={VisitScreen} />
+        <Stack.Screen name="PropertyDetail" component={PropertyDetailScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

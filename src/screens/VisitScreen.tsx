@@ -10,9 +10,9 @@ import {useAppStore} from '../store/useAppStore';
 import {RootStackParamList} from '../navigation/types';
 import {TagSentiment} from '../types/property';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Visite'>;
+type Props = NativeStackScreenProps<RootStackParamList, 'Visit'>;
 
-export function VisiteScreen({route}: Props) {
+export function VisitScreen({route}: Props) {
   const {propertyId} = route.params;
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -24,7 +24,7 @@ export function VisiteScreen({route}: Props) {
   const setStatus = useAppStore(s => s.setStatus);
 
   const [newTag, setNewTag] = useState('');
-  const [newTagSentiment, setNewTagSentiment] = useState<TagSentiment>('positif');
+  const [newTagSentiment, setNewTagSentiment] = useState<TagSentiment>('positive');
 
   if (!property) {
     return (
@@ -34,7 +34,7 @@ export function VisiteScreen({route}: Props) {
     );
   }
 
-  const requestedDocs = property.documents.filter(d => d.status !== 'recu').slice(0, 2);
+  const requestedDocs = property.documents.filter(d => d.status !== 'received').slice(0, 2);
 
   const handleAddPhoto = async () => {
     const result = await launchImageLibrary({mediaType: 'mixed', selectionLimit: 0});
@@ -57,8 +57,8 @@ export function VisiteScreen({route}: Props) {
   };
 
   const handleFinish = () => {
-    setStatus(property.id, 'visite');
-    navigation.replace('Fiche', {propertyId: property.id});
+    setStatus(property.id, 'visited');
+    navigation.replace('PropertyDetail', {propertyId: property.id});
   };
 
   return (
@@ -110,14 +110,14 @@ export function VisiteScreen({route}: Props) {
                 onPress={() => removeTag(property.id, tag.id)}
                 style={[
                   styles.tag,
-                  {backgroundColor: tag.sentiment === 'positif' ? colors.goodSoft : colors.criticalSoft},
+                  {backgroundColor: tag.sentiment === 'positive' ? colors.goodSoft : colors.criticalSoft},
                 ]}>
                 <Text
                   style={[
                     styles.tagLabel,
-                    {color: tag.sentiment === 'positif' ? colors.good : colors.critical},
+                    {color: tag.sentiment === 'positive' ? colors.good : colors.critical},
                   ]}>
-                  {tag.sentiment === 'positif' ? '+ ' : '– '}
+                  {tag.sentiment === 'positive' ? '+ ' : '– '}
                   {tag.label}
                 </Text>
               </Pressable>
@@ -133,18 +133,18 @@ export function VisiteScreen({route}: Props) {
               onSubmitEditing={handleAddTag}
             />
             <Pressable
-              onPress={() => setNewTagSentiment(s => (s === 'positif' ? 'negatif' : 'positif'))}
+              onPress={() => setNewTagSentiment(s => (s === 'positive' ? 'negative' : 'positive'))}
               style={[
                 styles.sentimentToggle,
-                {backgroundColor: newTagSentiment === 'positif' ? colors.goodSoft : colors.criticalSoft},
+                {backgroundColor: newTagSentiment === 'positive' ? colors.goodSoft : colors.criticalSoft},
               ]}>
               <Text
                 style={{
-                  color: newTagSentiment === 'positif' ? colors.good : colors.critical,
+                  color: newTagSentiment === 'positive' ? colors.good : colors.critical,
                   fontFamily: fonts.semibold,
                   fontSize: 13,
                 }}>
-                {newTagSentiment === 'positif' ? '+' : '–'}
+                {newTagSentiment === 'positive' ? '+' : '–'}
               </Text>
             </Pressable>
             <Pressable onPress={handleAddTag} style={styles.tagAddButton}>
