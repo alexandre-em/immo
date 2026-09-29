@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { CreatePropertyUseCase } from './application/create-property.use-case';
+import { DeletePropertyUseCase } from './application/delete-property.use-case';
 import { GetPropertyUseCase } from './application/get-property.use-case';
 import { UploadPropertyDocumentUseCase } from './application/upload-property-document.use-case';
 import { UploadPropertyPhotoUseCase } from './application/upload-property-photo.use-case';
@@ -28,6 +29,7 @@ import { PropertyResponseMapper } from './interface/property-response.mapper';
     GetPropertyUseCase,
     UploadPropertyDocumentUseCase,
     UploadPropertyPhotoUseCase,
+    DeletePropertyUseCase,
     PropertyResponseMapper,
   ],
 })

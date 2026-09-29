@@ -298,4 +298,86 @@ describe('Properties (e2e)', () => {
         .expect(401);
     });
   });
+
+  describe('delete property', () => {
+    it('deletes the property and its files; a subsequent get returns 404', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-delete')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/documents`)
+        .set('x-user-id', 'user-e2e-delete')
+        .field('category', 'energy')
+        .field('label', 'DPE')
+        .attach('file', Buffer.from('%PDF-1.4 fake'), {
+          filename: 'dpe.pdf',
+          contentType: 'application/pdf',
+        })
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/photos`)
+        .set('x-user-id', 'user-e2e-delete')
+        .attach('file', Buffer.from('fake-jpeg-bytes'), {
+          filename: 'visit.jpg',
+          contentType: 'image/jpeg',
+        })
+        .expect(201);
+
+      const uploadedBefore = storage.uploaded.length;
+      expect(uploadedBefore).toBeGreaterThanOrEqual(2);
+
+      await request(app.getHttpServer())
+        .delete(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-delete')
+        .expect(204);
+
+      expect(storage.deleted).toHaveLength(2);
+
+      await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-delete')
+        .expect(404);
+    });
+
+    it('returns 404 for an unknown property', () => {
+      return request(app.getHttpServer())
+        .delete('/properties/does-not-exist')
+        .set('x-user-id', 'user-e2e-delete-2')
+        .expect(404);
+    });
+
+    it("returns 403 when the caller doesn't own the property, and does not delete it", async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-delete')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .delete(`/properties/${created.body.id}`)
+        .set('x-user-id', 'someone-else')
+        .expect(403);
+
+      await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'owner-delete')
+        .expect(200);
+    });
+
+    it('rejects requests with no x-user-id header', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-delete-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .delete(`/properties/${created.body.id}`)
+        .expect(401);
+    });
+  });
 });

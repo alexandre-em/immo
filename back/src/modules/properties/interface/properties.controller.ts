@@ -2,8 +2,12 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
+  HttpCode,
+  HttpStatus,
+  Logger,
   NotFoundException,
   Param,
   Post,
@@ -13,6 +17,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UserId } from '../../../shared/http/user-id.decorator';
 import { CreatePropertyUseCase } from '../application/create-property.use-case';
+import { DeletePropertyUseCase } from '../application/delete-property.use-case';
 import { GetPropertyUseCase } from '../application/get-property.use-case';
 import { UploadPropertyDocumentUseCase } from '../application/upload-property-document.use-case';
 import { UploadPropertyPhotoUseCase } from '../application/upload-property-photo.use-case';
@@ -39,11 +44,14 @@ function throwFor(
 
 @Controller('properties')
 export class PropertiesController {
+  private readonly logger = new Logger(PropertiesController.name);
+
   constructor(
     private readonly createProperty: CreatePropertyUseCase,
     private readonly getProperty: GetPropertyUseCase,
     private readonly uploadDocument: UploadPropertyDocumentUseCase,
     private readonly uploadPhoto: UploadPropertyPhotoUseCase,
+    private readonly deleteProperty: DeletePropertyUseCase,
     private readonly responseMapper: PropertyResponseMapper,
   ) {}
 
@@ -98,5 +106,18 @@ export class PropertiesController {
     });
     if (!result.ok) throwFor(result.error);
     return this.responseMapper.toResponse(result.value.property);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(@UserId() userId: string, @Param('id') propertyId: string) {
+    const result = await this.deleteProperty.execute({ userId, propertyId });
+    if (!result.ok) throwFor(result.error);
+
+    if (result.value.failedFileDeletions.length > 0) {
+      this.logger.warn(
+        `Property ${propertyId} deleted, but ${result.value.failedFileDeletions.length} file(s) could not be removed from storage: ${result.value.failedFileDeletions.join(', ')}`,
+      );
+    }
   }
 }
