@@ -607,4 +607,118 @@ describe('Properties (e2e)', () => {
         .expect(401);
     });
   });
+
+  describe('tags', () => {
+    it('adds a tag with a server-assigned id', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-tag')
+        .send(validPayload)
+        .expect(201);
+
+      const response = await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/tags`)
+        .set('x-user-id', 'user-e2e-tag')
+        .send({ label: 'Lumineux', sentiment: 'positive' })
+        .expect(201);
+
+      expect(response.body.tags).toEqual([
+        expect.objectContaining({ label: 'Lumineux', sentiment: 'positive' }),
+      ]);
+      expect(response.body.tags[0].id).toEqual(expect.any(String));
+    });
+
+    it('removes a tag by id', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-tag-2')
+        .send(validPayload)
+        .expect(201);
+
+      const withTag = await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/tags`)
+        .set('x-user-id', 'user-e2e-tag-2')
+        .send({ label: 'Bruit', sentiment: 'negative' })
+        .expect(201);
+      const tagId = withTag.body.tags[0].id;
+
+      const response = await request(app.getHttpServer())
+        .delete(`/properties/${created.body.id}/tags/${tagId}`)
+        .set('x-user-id', 'user-e2e-tag-2')
+        .expect(200);
+
+      expect(response.body.tags).toEqual([]);
+    });
+
+    it('removing an unknown tag id is a no-op, not an error', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-tag-3')
+        .send(validPayload)
+        .expect(201);
+
+      const response = await request(app.getHttpServer())
+        .delete(`/properties/${created.body.id}/tags/does-not-exist`)
+        .set('x-user-id', 'user-e2e-tag-3')
+        .expect(200);
+
+      expect(response.body.tags).toEqual([]);
+    });
+
+    it('rejects a malformed payload (wrong enum) with 400', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-tag-4')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/tags`)
+        .set('x-user-id', 'user-e2e-tag-4')
+        .send({ label: 'Bruit', sentiment: 'neutral' })
+        .expect(400);
+    });
+
+    it('returns 404 for an unknown property', () => {
+      return request(app.getHttpServer())
+        .post('/properties/does-not-exist/tags')
+        .set('x-user-id', 'user-e2e-tag-5')
+        .send({ label: 'Lumineux', sentiment: 'positive' })
+        .expect(404);
+    });
+
+    it("returns 403 when the caller doesn't own the property, and does not change it", async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-tag')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/tags`)
+        .set('x-user-id', 'someone-else')
+        .send({ label: 'Lumineux', sentiment: 'positive' })
+        .expect(403);
+
+      const fetched = await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'owner-tag')
+        .expect(200);
+
+      expect(fetched.body.tags).toEqual([]);
+    });
+
+    it('rejects requests with no x-user-id header', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-tag-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/tags`)
+        .send({ label: 'Lumineux', sentiment: 'positive' })
+        .expect(401);
+    });
+  });
 });

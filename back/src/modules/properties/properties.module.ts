@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { StorageModule } from '../../shared/storage/storage.module';
+import { AddPropertyTagUseCase } from './application/add-property-tag.use-case';
 import { CreatePropertyUseCase } from './application/create-property.use-case';
 import { DeletePropertyUseCase } from './application/delete-property.use-case';
 import { GetPropertyUseCase } from './application/get-property.use-case';
+import { RemovePropertyTagUseCase } from './application/remove-property-tag.use-case';
 import { SoftDeletePropertyUseCase } from './application/soft-delete-property.use-case';
 import { UpdatePropertyUseCase } from './application/update-property.use-case';
 import { UploadPropertyDocumentUseCase } from './application/upload-property-document.use-case';
@@ -34,6 +36,8 @@ import { PropertyResponseMapper } from './interface/property-response.mapper';
     DeletePropertyUseCase,
     SoftDeletePropertyUseCase,
     UpdatePropertyUseCase,
+    AddPropertyTagUseCase,
+    RemovePropertyTagUseCase,
     PropertyResponseMapper,
   ],
 })

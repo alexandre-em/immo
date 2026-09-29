@@ -17,9 +17,11 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UserId } from '../../../shared/http/user-id.decorator';
+import { AddPropertyTagUseCase } from '../application/add-property-tag.use-case';
 import { CreatePropertyUseCase } from '../application/create-property.use-case';
 import { DeletePropertyUseCase } from '../application/delete-property.use-case';
 import { GetPropertyUseCase } from '../application/get-property.use-case';
+import { RemovePropertyTagUseCase } from '../application/remove-property-tag.use-case';
 import { SoftDeletePropertyUseCase } from '../application/soft-delete-property.use-case';
 import { UpdatePropertyUseCase } from '../application/update-property.use-case';
 import { UploadPropertyDocumentUseCase } from '../application/upload-property-document.use-case';
@@ -29,6 +31,7 @@ import {
   PropertyNotFoundError,
   PropertyOwnershipError,
 } from '../domain/properties.errors';
+import { AddTagDto } from './dto/add-tag.dto';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import { UploadDocumentDto } from './dto/upload-document.dto';
@@ -63,6 +66,8 @@ export class PropertiesController {
     private readonly deleteProperty: DeletePropertyUseCase,
     private readonly softDeleteProperty: SoftDeletePropertyUseCase,
     private readonly updateProperty: UpdatePropertyUseCase,
+    private readonly addTag: AddPropertyTagUseCase,
+    private readonly removeTag: RemovePropertyTagUseCase,
     private readonly responseMapper: PropertyResponseMapper,
   ) {}
 
@@ -129,6 +134,37 @@ export class PropertiesController {
       userId,
       propertyId,
       ...dto,
+    });
+    if (!result.ok) throwFor(result.error);
+    return this.responseMapper.toResponse(result.value.property);
+  }
+
+  @Post(':id/tags')
+  async addTagToProperty(
+    @UserId() userId: string,
+    @Param('id') propertyId: string,
+    @Body() dto: AddTagDto,
+  ) {
+    const result = await this.addTag.execute({
+      userId,
+      propertyId,
+      label: dto.label,
+      sentiment: dto.sentiment,
+    });
+    if (!result.ok) throwFor(result.error);
+    return this.responseMapper.toResponse(result.value.property);
+  }
+
+  @Delete(':id/tags/:tagId')
+  async removeTagFromProperty(
+    @UserId() userId: string,
+    @Param('id') propertyId: string,
+    @Param('tagId') tagId: string,
+  ) {
+    const result = await this.removeTag.execute({
+      userId,
+      propertyId,
+      tagId,
     });
     if (!result.ok) throwFor(result.error);
     return this.responseMapper.toResponse(result.value.property);
