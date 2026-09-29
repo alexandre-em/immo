@@ -49,6 +49,19 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.sm,
   },
-  tag: { paddingVertical: 6, paddingHorizontal: 11, borderRadius: 16 },
-  label: { fontFamily: fonts.semibold, fontSize: 12 },
+  tag: {
+    paddingVertical: 6,
+    paddingHorizontal: 11,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: {
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    lineHeight: 16,
+    includeFontPadding: false,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+  },
 });
