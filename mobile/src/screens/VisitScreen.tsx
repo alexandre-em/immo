@@ -95,14 +95,14 @@ export function VisitScreen({ route }: Props) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <View>
+        <View style={styles.section}>
           <Text style={styles.sectionLabel}>
             Photos &amp; vidéos · {property.photos.length}
           </Text>
           <PhotoGrid photos={property.photos} onAdd={handleAddPhoto} />
         </View>
 
-        <View>
+        <View style={styles.section}>
           <Text style={styles.sectionLabel}>Note de visite</Text>
           <Pressable onPress={handleVoiceNote} style={styles.voiceButton}>
             <Text style={styles.voiceLabel}>● Enregistrer une note vocale</Text>
@@ -117,7 +117,7 @@ export function VisitScreen({ route }: Props) {
           />
         </View>
 
-        <View>
+        <View style={styles.section}>
           <Text style={styles.sectionLabel}>Points relevés</Text>
           <TagList
             tags={property.tags}
@@ -131,7 +131,7 @@ export function VisitScreen({ route }: Props) {
         </View>
 
         {requestedDocs.length > 0 && (
-          <View>
+          <View style={styles.section}>
             <Text style={styles.sectionLabel}>À demander sur place</Text>
             <ChecklistPreview documents={requestedDocs} />
           </View>
@@ -183,6 +183,7 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   content: { padding: spacing.xl, gap: spacing.xxl + 8 },
+  section: { gap: (spacing.xxl + 8) / 2 },
   sectionLabel: {
     fontFamily: fonts.semibold,
     fontSize: 12,
