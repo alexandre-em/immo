@@ -508,4 +508,103 @@ describe('Properties (e2e)', () => {
         .expect(401);
     });
   });
+
+  describe('update property', () => {
+    it('changes only the sent fields, leaving the rest as-is', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-update')
+        .send(validPayload)
+        .expect(201);
+
+      const response = await request(app.getHttpServer())
+        .patch(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-update')
+        .send({ price: 300000, status: 'negotiating' })
+        .expect(200);
+
+      expect(response.body.price).toBe(300000);
+      expect(response.body.status).toBe('negotiating');
+      expect(response.body.address).toBe(validPayload.address);
+      expect(response.body.rooms).toBe(validPayload.rooms);
+
+      const fetched = await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-update')
+        .expect(200);
+
+      expect(fetched.body.price).toBe(300000);
+      expect(fetched.body.status).toBe('negotiating');
+    });
+
+    it('rejects a patch that would produce an invalid state with 400', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-update-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .patch(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-update-2')
+        .send({ price: -1 })
+        .expect(400);
+    });
+
+    it('rejects a malformed payload (wrong enum) with 400', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-update-3')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .patch(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-update-3')
+        .send({ kind: 'castle' })
+        .expect(400);
+    });
+
+    it('returns 404 for an unknown property', () => {
+      return request(app.getHttpServer())
+        .patch('/properties/does-not-exist')
+        .set('x-user-id', 'user-e2e-update-4')
+        .send({ price: 1000 })
+        .expect(404);
+    });
+
+    it("returns 403 when the caller doesn't own the property, and does not change it", async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-update')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .patch(`/properties/${created.body.id}`)
+        .set('x-user-id', 'someone-else')
+        .send({ price: 1 })
+        .expect(403);
+
+      const fetched = await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'owner-update')
+        .expect(200);
+
+      expect(fetched.body.price).toBe(validPayload.price);
+    });
+
+    it('rejects requests with no x-user-id header', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-update-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .patch(`/properties/${created.body.id}`)
+        .send({ price: 1000 })
+        .expect(401);
+    });
+  });
 });

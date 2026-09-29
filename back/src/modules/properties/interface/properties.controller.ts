@@ -10,6 +10,7 @@ import {
   Logger,
   NotFoundException,
   Param,
+  Patch,
   Post,
   UploadedFile,
   UseInterceptors,
@@ -20,13 +21,16 @@ import { CreatePropertyUseCase } from '../application/create-property.use-case';
 import { DeletePropertyUseCase } from '../application/delete-property.use-case';
 import { GetPropertyUseCase } from '../application/get-property.use-case';
 import { SoftDeletePropertyUseCase } from '../application/soft-delete-property.use-case';
+import { UpdatePropertyUseCase } from '../application/update-property.use-case';
 import { UploadPropertyDocumentUseCase } from '../application/upload-property-document.use-case';
 import { UploadPropertyPhotoUseCase } from '../application/upload-property-photo.use-case';
 import {
+  InvalidPropertyFieldError,
   PropertyNotFoundError,
   PropertyOwnershipError,
 } from '../domain/properties.errors';
 import { CreatePropertyDto } from './dto/create-property.dto';
+import { UpdatePropertyDto } from './dto/update-property.dto';
 import { UploadDocumentDto } from './dto/upload-document.dto';
 import {
   documentUploadOptions,
@@ -35,12 +39,16 @@ import {
 import { PropertyResponseMapper } from './property-response.mapper';
 
 function throwFor(
-  error: PropertyNotFoundError | PropertyOwnershipError,
+  error:
+    PropertyNotFoundError | PropertyOwnershipError | InvalidPropertyFieldError,
 ): never {
   if (error.code === 'PROPERTY_NOT_FOUND') {
     throw new NotFoundException(error.message);
   }
-  throw new ForbiddenException(error.message);
+  if (error.code === 'PROPERTY_NOT_OWNED') {
+    throw new ForbiddenException(error.message);
+  }
+  throw new BadRequestException(error.message);
 }
 
 @Controller('properties')
@@ -54,6 +62,7 @@ export class PropertiesController {
     private readonly uploadPhoto: UploadPropertyPhotoUseCase,
     private readonly deleteProperty: DeletePropertyUseCase,
     private readonly softDeleteProperty: SoftDeletePropertyUseCase,
+    private readonly updateProperty: UpdatePropertyUseCase,
     private readonly responseMapper: PropertyResponseMapper,
   ) {}
 
@@ -105,6 +114,21 @@ export class PropertiesController {
       userId,
       propertyId,
       file: { buffer: file.buffer, mimetype: file.mimetype },
+    });
+    if (!result.ok) throwFor(result.error);
+    return this.responseMapper.toResponse(result.value.property);
+  }
+
+  @Patch(':id')
+  async update(
+    @UserId() userId: string,
+    @Param('id') propertyId: string,
+    @Body() dto: UpdatePropertyDto,
+  ) {
+    const result = await this.updateProperty.execute({
+      userId,
+      propertyId,
+      ...dto,
     });
     if (!result.ok) throwFor(result.error);
     return this.responseMapper.toResponse(result.value.property);
