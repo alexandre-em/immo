@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: colors.inkMuted,
   },
-  content: { padding: spacing.xl, gap: spacing.xxl - 4 },
+  content: { padding: spacing.xl, gap: spacing.xxl + 8 },
   sectionLabel: {
     fontFamily: fonts.semibold,
     fontSize: 12,
