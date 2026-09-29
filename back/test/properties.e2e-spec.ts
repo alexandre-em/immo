@@ -226,4 +226,76 @@ describe('Properties (e2e)', () => {
         .expect(400);
     });
   });
+
+  describe('get property', () => {
+    it('returns the property with resolved (non-raw-key) document and photo URLs', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-get')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/documents`)
+        .set('x-user-id', 'user-e2e-get')
+        .field('category', 'energy')
+        .field('label', 'DPE')
+        .attach('file', Buffer.from('%PDF-1.4 fake'), {
+          filename: 'dpe.pdf',
+          contentType: 'application/pdf',
+        })
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/photos`)
+        .set('x-user-id', 'user-e2e-get')
+        .attach('file', Buffer.from('fake-jpeg-bytes'), {
+          filename: 'visit.jpg',
+          contentType: 'image/jpeg',
+        })
+        .expect(201);
+
+      const response = await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-get')
+        .expect(200);
+
+      expect(response.body.documents).toHaveLength(1);
+      expect(response.body.documents[0].fileUrl).toMatch(/^fake-signed:\/\//);
+      expect(response.body.photos).toHaveLength(1);
+      expect(response.body.photos[0]).toMatch(/^fake-signed:\/\//);
+    });
+
+    it('returns 404 for an unknown property', () => {
+      return request(app.getHttpServer())
+        .get('/properties/does-not-exist')
+        .set('x-user-id', 'user-e2e-get-2')
+        .expect(404);
+    });
+
+    it("returns 403 when the caller doesn't own the property", async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-get')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'someone-else')
+        .expect(403);
+    });
+
+    it('rejects requests with no x-user-id header', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-get-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .expect(401);
+    });
+  });
 });
