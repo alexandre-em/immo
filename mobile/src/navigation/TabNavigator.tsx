@@ -7,7 +7,6 @@ import { TabParamList } from './types';
 import { PropertiesListScreen } from '../screens/PropertiesListScreen';
 import { ComparisonScreen } from '../screens/ComparisonScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
-import { VisitTabScreen } from '../screens/VisitTabScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -16,7 +15,6 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const TAB_GLYPH: Record<keyof TabParamList, string> = {
   Properties: '⌂',
   Compare: '▤',
-  VisitTab: '◎',
   Profile: '☺',
 };
 
@@ -24,7 +22,6 @@ const TAB_GLYPH: Record<keyof TabParamList, string> = {
 const TAB_LABEL: Record<keyof TabParamList, string> = {
   Properties: 'Biens',
   Compare: 'Comparer',
-  VisitTab: 'Visite',
   Profile: 'Profil',
 };
 
@@ -66,7 +63,6 @@ export function TabNavigator() {
     >
       <Tab.Screen name="Properties" component={PropertiesListScreen} />
       <Tab.Screen name="Compare" component={ComparisonScreen} />
-      <Tab.Screen name="VisitTab" component={VisitTabScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

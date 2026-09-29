@@ -95,6 +95,19 @@ export function PropertyDetailScreen({ route }: Props) {
             transaction={property.transaction}
           />
 
+          <Pressable
+            style={styles.visitButton}
+            onPress={() =>
+              navigation.navigate('Visit', { propertyId: property.id })
+            }
+          >
+            <Text style={styles.visitButtonLabel}>
+              {property.status === 'to_visit'
+                ? 'Commencer la visite'
+                : 'Reprendre la visite'}
+            </Text>
+          </Pressable>
+
           <DetailTabs active={tab} onChange={setTab} />
 
           {tab === 'summary' && (
@@ -198,6 +211,19 @@ const styles = StyleSheet.create({
   },
   price: { fontFamily: fonts.mono, fontSize: 22, color: colors.ink },
   priceSub: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted },
+  visitButton: {
+    marginTop: spacing.md,
+    padding: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    alignItems: 'center',
+  },
+  visitButtonLabel: {
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    color: colors.accent,
+  },
   tabContent: { paddingTop: spacing.lg, gap: spacing.xl },
   sectionHeaderRow: {
     flexDirection: 'row',

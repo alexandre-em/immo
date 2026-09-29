@@ -9,6 +9,5 @@ export type RootStackParamList = {
 export type TabParamList = {
   Properties: undefined;
   Compare: undefined;
-  VisitTab: undefined;
   Profile: undefined;
 };
