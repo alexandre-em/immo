@@ -55,13 +55,13 @@ export class UploadPropertyPhotoUseCase {
     }
 
     const key = `properties/${property.id}/photos/${randomUUID()}`;
-    const { url } = await this.storage.upload({
+    await this.storage.upload({
       key,
       body: input.file.buffer,
       contentType: input.file.mimetype,
     });
 
-    const updated = property.withPhotoAdded(url);
+    const updated = property.withPhotoAdded(key);
     await this.repository.save(updated);
 
     return Result.ok({ property: updated });

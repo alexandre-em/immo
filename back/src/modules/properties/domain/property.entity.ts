@@ -54,6 +54,7 @@ interface PropertyProps {
   manualRank: number;
   documents: DocumentItem[];
   amenities: Amenity[];
+  /** Storage keys, not usable URLs — see withPhotoAdded. */
   photos: string[];
   notes: string;
   tags: Tag[];
@@ -254,8 +255,12 @@ export class Property extends Entity<string> {
     return new Property({ ...this.props, documents });
   }
 
-  /** Appends an uploaded visit photo's URL. Returns a new Property — immutable. */
-  withPhotoAdded(url: string): Property {
-    return new Property({ ...this.props, photos: [...this.props.photos, url] });
+  /**
+   * Appends an uploaded visit photo's storage key — NOT a usable URL. Resolve
+   * via FileStoragePort.getUrl before returning a property to a client.
+   * Returns a new Property — immutable.
+   */
+  withPhotoAdded(key: string): Property {
+    return new Property({ ...this.props, photos: [...this.props.photos, key] });
   }
 }

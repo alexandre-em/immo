@@ -22,7 +22,7 @@ async function seedProperty(repo: FakePropertiesRepository, userId = 'u1') {
 }
 
 describe('UploadPropertyPhotoUseCase', () => {
-  it('uploads the file and appends its URL to photos', async () => {
+  it('uploads the file and appends its storage key to photos', async () => {
     const repo = new FakePropertiesRepository();
     const storage = new FakeFileStorage();
     const property = await seedProperty(repo);
@@ -38,7 +38,7 @@ describe('UploadPropertyPhotoUseCase', () => {
     if (!result.ok) return;
     expect(result.value.property.photos).toHaveLength(1);
     expect(result.value.property.photos[0]).toMatch(
-      new RegExp(`^fake://properties/${property.id}/photos/`),
+      new RegExp(`^properties/${property.id}/photos/`),
     );
     expect(storage.uploaded[0].contentType).toBe('image/jpeg');
   });
