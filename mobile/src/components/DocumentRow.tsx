@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
   importButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
     paddingVertical: 4,
     paddingHorizontal: 9,
@@ -91,5 +92,9 @@ const styles = StyleSheet.create({
     color: colors.accentDeep,
     fontFamily: fonts.semibold,
     fontSize: 10.5,
+    lineHeight: 14,
+    includeFontPadding: false,
+    textAlign: 'center',
+    textAlignVertical: 'center',
   },
 });
