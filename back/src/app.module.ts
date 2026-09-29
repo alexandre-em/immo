@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { CreditsModule } from './modules/credits/credits.module';
+import { EntitlementsModule } from './modules/entitlements/entitlements.module';
 import { PropertiesModule } from './modules/properties/properties.module';
 
 @Module({
@@ -20,6 +21,7 @@ import { PropertiesModule } from './modules/properties/properties.module';
     }),
     CreditsModule,
     PropertiesModule,
+    EntitlementsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
