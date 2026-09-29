@@ -28,4 +28,7 @@ export interface FileStoragePort {
    * always go through this first.
    */
   getUrl(key: string): Promise<string>;
+
+  /** Permanently removes the object. Used by hard-delete flows (user data deletion). */
+  delete(key: string): Promise<void>;
 }

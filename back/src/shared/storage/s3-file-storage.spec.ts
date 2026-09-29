@@ -13,6 +13,7 @@ jest.mock('@aws-sdk/client-s3', () => {
     S3Client: jest.fn().mockImplementation(() => ({ send })),
     PutObjectCommand: jest.fn().mockImplementation((input) => ({ input })),
     GetObjectCommand: jest.fn().mockImplementation((input) => ({ input })),
+    DeleteObjectCommand: jest.fn().mockImplementation((input) => ({ input })),
   };
 });
 
@@ -68,5 +69,24 @@ describe('S3FileStorage', () => {
       }),
       { expiresIn: 900 },
     );
+  });
+
+  it('sends a delete request for the given key', async () => {
+    const storage = new S3FileStorage(config);
+    const clientInstance = (S3Client as unknown as jest.Mock).mock.results[0]
+      .value as { send: jest.Mock };
+
+    await storage.delete('properties/p1/photos/ph1');
+
+    // The mocked S3Client shares one `send` jest.fn() across every instance
+    // constructed in this file (see the jest.mock factory above), so earlier
+    // tests' calls accumulate — assert on the most recent call, not the count.
+    const [command] = clientInstance.send.mock.calls.at(-1) as [
+      { input: unknown },
+    ];
+    expect(command.input).toEqual({
+      Bucket: 'test-bucket',
+      Key: 'properties/p1/photos/ph1',
+    });
   });
 });
