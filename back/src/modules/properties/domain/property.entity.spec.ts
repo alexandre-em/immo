@@ -181,4 +181,27 @@ describe('Property', () => {
       expect(property.value.photos).toEqual([]);
     });
   });
+
+  describe('withSoftDeleted', () => {
+    it('sets deletedAt without touching the original', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+      expect(property.value.deletedAt).toBeUndefined();
+
+      const updated = property.value.withSoftDeleted();
+
+      expect(updated.deletedAt).toBeInstanceOf(Date);
+      expect(property.value.deletedAt).toBeUndefined();
+    });
+
+    it('accepts an explicit timestamp', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+      const at = new Date('2026-01-01T00:00:00Z');
+
+      const updated = property.value.withSoftDeleted(at);
+
+      expect(updated.deletedAt).toEqual(at);
+    });
+  });
 });

@@ -59,6 +59,8 @@ interface PropertyProps {
   notes: string;
   tags: Tag[];
   createdAt: Date;
+  /** Set once the owner soft-deletes the property; unset for a live property. */
+  deletedAt?: Date;
 }
 
 /** Everything a caller supplies when creating a property; the rest is server-assigned. */
@@ -217,6 +219,10 @@ export class Property extends Entity<string> {
     return this.props.createdAt;
   }
 
+  get deletedAt(): Date | undefined {
+    return this.props.deletedAt;
+  }
+
   /** Existing checklist entry's id for this category+label, if this property already has one. */
   documentIdFor(category: DocumentCategory, label: string): string | undefined {
     return this.props.documents.find(
@@ -262,5 +268,14 @@ export class Property extends Entity<string> {
    */
   withPhotoAdded(key: string): Property {
     return new Property({ ...this.props, photos: [...this.props.photos, key] });
+  }
+
+  /**
+   * Marks the property as removed by its owner without touching storage or
+   * the row itself — a recoverable "hide this from my list", distinct from
+   * DeletePropertyUseCase's permanent erasure. Returns a new Property.
+   */
+  withSoftDeleted(deletedAt: Date = new Date()): Property {
+    return new Property({ ...this.props, deletedAt });
   }
 }
