@@ -9,9 +9,9 @@ import {
 import { DebitCreditsUseCase } from '../application/debit-credits.use-case';
 import { GetBalanceUseCase } from '../application/get-balance.use-case';
 import { GrantCreditsUseCase } from '../application/grant-credits.use-case';
+import { UserId } from '../../../shared/http/user-id.decorator';
 import { DebitCreditsDto } from './dto/debit-credits.dto';
 import { GrantCreditsDto } from './dto/grant-credits.dto';
-import { UserId } from './user-id.decorator';
 
 @Controller('credits')
 export class CreditsController {
