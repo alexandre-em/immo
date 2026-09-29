@@ -93,15 +93,18 @@ export function ProfileScreen() {
           </Pressable>
         </View>
 
-        <Pressable
-          style={styles.card}
-          onPress={() => navigation.navigate('Purchases')}
-        >
+        <View style={styles.card}>
           <Text style={styles.cardTitle}>Achats</Text>
           <Text style={styles.cardHint}>
             Retirer les pubs, acheter des crédits, restaurer vos achats.
           </Text>
-        </Pressable>
+          <Pressable
+            style={styles.saveButton}
+            onPress={() => navigation.navigate('Purchases')}
+          >
+            <Text style={styles.saveLabel}>Gérer les achats</Text>
+          </Pressable>
+        </View>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>À propos</Text>
