@@ -1,5 +1,6 @@
 import { useAppStore } from '../store/useAppStore';
 import { grantCredits } from './api/credits';
+import { getEntitlements, grantEntitlement } from './api/entitlements';
 
 // MOCK implementation — no store products exist yet in Play Console / App
 // Store Connect. Real wiring plugs in here once they do:
@@ -12,16 +13,43 @@ function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+// "remove ads" is a non-consumable entitlement (own it forever), tracked by
+// back/'s entitlements module — a different concern from the credits ledger
+// above: no spendable balance, just "does this user have it or not". Restore
+// asks the backend what this user (device id) has been granted rather than
+// trusting whatever the local flag already says, which is the whole point of
+// a restore button — recovering state the app doesn't currently have.
 export async function restorePurchases(): Promise<{ adsRemoved: boolean }> {
   await delay(MOCK_DELAY_MS);
-  const adsRemoved = useAppStore.getState().adsRemoved;
-  useAppStore.getState().setAdsRemoved(adsRemoved);
-  return { adsRemoved };
+
+  try {
+    const { types } = await getEntitlements();
+    useAppStore.getState().setAdsRemoved(types.includes('ads_removed'));
+  } catch {
+    // Offline or backend unreachable — nothing to restore right now, leave
+    // the local flag as it is rather than pretending restore succeeded.
+  }
+
+  return { adsRemoved: useAppStore.getState().adsRemoved };
 }
 
+// Same optimistic-then-reconcile shape as purchaseCreditsPack below: the
+// mock IAP already "succeeded" from the user's point of view, so the local
+// flag flips immediately (works offline); the backend grant call is best
+// effort on top of that, not a gate the UI waits on. Unlike credits, there's
+// no ledger to reconcile a *value* against — grant is idempotent, so a
+// failed call here just means the next restore (or a retried grant) catches
+// the backend up later.
 export async function purchaseRemoveAds(): Promise<{ adsRemoved: boolean }> {
   await delay(MOCK_DELAY_MS);
   useAppStore.getState().setAdsRemoved(true);
+
+  try {
+    await grantEntitlement('ads_removed');
+  } catch {
+    // Offline or backend rejection — the local purchase stands regardless.
+  }
+
   return { adsRemoved: true };
 }
 
