@@ -1,4 +1,4 @@
-import { FREE_TIER_LIMIT, useAppStore } from './useAppStore';
+import { useAppStore } from './useAppStore';
 
 const initialState = useAppStore.getState();
 
@@ -14,31 +14,6 @@ const baseInput = {
   surface: 50,
   rooms: 2,
 };
-
-describe('canAddProperty / freemium gate', () => {
-  it('allows adding while under the free tier limit', () => {
-    useAppStore.setState({ properties: [], isPremium: false });
-    expect(useAppStore.getState().canAddProperty()).toBe(true);
-  });
-
-  it('blocks adding once the free tier limit is reached', () => {
-    const properties = Array.from({ length: FREE_TIER_LIMIT }, (_, i) => ({
-      ...useAppStore.getState().addProperty(baseInput),
-      id: `seed-${i}`,
-    }));
-    useAppStore.setState({ properties, isPremium: false });
-    expect(useAppStore.getState().canAddProperty()).toBe(false);
-  });
-
-  it('allows adding past the limit when premium', () => {
-    const properties = Array.from({ length: FREE_TIER_LIMIT }, (_, i) => ({
-      ...useAppStore.getState().addProperty(baseInput),
-      id: `seed-${i}`,
-    }));
-    useAppStore.setState({ properties, isPremium: true });
-    expect(useAppStore.getState().canAddProperty()).toBe(true);
-  });
-});
 
 describe('addProperty', () => {
   it('appends a new property with a generated document checklist and to_visit status', () => {

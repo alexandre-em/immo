@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, fonts, radius, spacing } from '../theme/tokens';
@@ -15,8 +8,6 @@ import { FormField } from '../components/FormField';
 import { parseDigits } from '../utils/format';
 
 export function ProfileScreen() {
-  const isPremium = useAppStore(s => s.isPremium);
-  const togglePremium = useAppStore(s => s.togglePremium);
   const budget = useAppStore(s => s.budget);
   const setBudget = useAppStore(s => s.setBudget);
 
@@ -40,41 +31,6 @@ export function ProfileScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Profil</Text>
-
-        <View style={styles.card}>
-          <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>Statut</Text>
-            <View
-              style={[
-                styles.statusPill,
-                {
-                  backgroundColor: isPremium
-                    ? colors.premiumSoft
-                    : colors.surface2,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.statusPillLabel,
-                  { color: isPremium ? colors.premium : colors.inkMuted },
-                ]}
-              >
-                {isPremium ? 'Premium' : 'Gratuit'}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.devToggleRow}>
-            <View style={styles.flexItem}>
-              <Text style={styles.devToggleLabel}>Basculer Premium (dev)</Text>
-              <Text style={styles.devToggleHint}>
-                Affordance de test — pas de vrai paiement. IAP à brancher
-                (RevenueCat / StoreKit / Play Billing).
-              </Text>
-            </View>
-            <Switch value={isPremium} onValueChange={togglePremium} />
-          </View>
-        </View>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Mon budget</Text>
@@ -160,11 +116,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     gap: spacing.sm,
   },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
   cardTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   cardHint: {
     fontFamily: fonts.regular,
@@ -173,27 +124,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     marginTop: -4,
   },
-  statusPill: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10 },
-  statusPillLabel: { fontFamily: fonts.semibold, fontSize: 11 },
-  devToggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginTop: spacing.xs,
-  },
   flexItem: { flex: 1 },
-  devToggleLabel: {
-    fontFamily: fonts.medium,
-    fontSize: 12.5,
-    color: colors.ink,
-  },
-  devToggleHint: {
-    fontFamily: fonts.regular,
-    fontSize: 10.5,
-    color: colors.inkMuted,
-    marginTop: 2,
-    lineHeight: 14,
-  },
   groupLabel: {
     fontFamily: fonts.semibold,
     fontSize: 11,

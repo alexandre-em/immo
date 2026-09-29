@@ -35,25 +35,7 @@ afterEach(() => {
 });
 
 describe('useDocumentImport', () => {
-  it('shows the Premium upsell and never opens the picker when not premium', async () => {
-    useAppStore.setState({ isPremium: false });
-    const property = seedProperty();
-    const { result } = renderHook(() => useDocumentImport(property.id));
-
-    await result.current.requestImport(property.documents[0].id);
-
-    expect(mockPick).not.toHaveBeenCalled();
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Fonctionnalité Premium',
-      "L'import de documents directement dans l'app est réservé à Premium.",
-    );
-    expect(useAppStore.getState().properties[0].documents[0].status).not.toBe(
-      'received',
-    );
-  });
-
-  it('imports the picked file and marks the document received when premium', async () => {
-    useAppStore.setState({ isPremium: true });
+  it('imports the picked file and marks the document received', async () => {
     const property = seedProperty();
     const documentId = property.documents[0].id;
     mockPick.mockResolvedValue([{ uri: 'file:///doc.pdf' }]);
@@ -73,7 +55,6 @@ describe('useDocumentImport', () => {
   });
 
   it('stays silent when the user cancels the picker', async () => {
-    useAppStore.setState({ isPremium: true });
     const property = seedProperty();
     mockPick.mockRejectedValue({ code: 'OPERATION_CANCELED' });
 
@@ -84,7 +65,6 @@ describe('useDocumentImport', () => {
   });
 
   it('shows an error alert when the picker fails for a reason other than cancellation', async () => {
-    useAppStore.setState({ isPremium: true });
     const property = seedProperty();
     mockPick.mockRejectedValue(new Error('disk error'));
 

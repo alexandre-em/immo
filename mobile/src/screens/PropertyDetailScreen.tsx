@@ -16,7 +16,6 @@ import { BudgetBadge } from '../components/BudgetBadge';
 import { DetailTab, DetailTabs } from '../components/DetailTabs';
 import { MapPlaceholder } from '../components/MapPlaceholder';
 import { AmenityGrid } from '../components/AmenityGrid';
-import { PremiumImportBanner } from '../components/PremiumImportBanner';
 import { DocumentCategorySection } from '../components/DocumentCategorySection';
 import { DocumentCategory } from '../types/property';
 import { formatPrice, formatPricePerM2 } from '../utils/format';
@@ -33,7 +32,6 @@ export function PropertyDetailScreen({ route }: Props) {
     s.properties.find(p => p.id === propertyId),
   );
   const budget = useAppStore(s => s.budget);
-  const isPremium = useAppStore(s => s.isPremium);
   const { requestImport } = useDocumentImport(propertyId);
 
   const [tab, setTab] = useState<DetailTab>('documents');
@@ -118,8 +116,6 @@ export function PropertyDetailScreen({ route }: Props) {
 
           {tab === 'documents' && (
             <View style={styles.tabContent}>
-              <PremiumImportBanner isPremium={isPremium} />
-
               {(Object.keys(grouped) as DocumentCategory[]).map(category => (
                 <DocumentCategorySection
                   key={category}

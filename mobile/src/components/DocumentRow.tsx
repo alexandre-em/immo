@@ -85,10 +85,10 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 9,
     borderRadius: 8,
-    backgroundColor: colors.premiumSoft,
+    backgroundColor: colors.accentDeepSoft,
   },
   importLabel: {
-    color: colors.premium,
+    color: colors.accentDeep,
     fontFamily: fonts.semibold,
     fontSize: 10.5,
   },

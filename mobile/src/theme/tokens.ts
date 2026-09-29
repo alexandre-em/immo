@@ -20,9 +20,8 @@ export const colors = {
   critical: '#B33F3F',
   criticalSoft: '#F6E4E2',
 
-  premium: '#0C4A6E',
-  premiumStrong: '#073048',
-  premiumSoft: '#DCEAF3',
+  accentDeep: '#0C4A6E',
+  accentDeepSoft: '#DCEAF3',
 
   white: '#FFFFFF',
 } as const;

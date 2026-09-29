@@ -1,21 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
 import { colors, fonts, radius, spacing } from '../theme/tokens';
-import { FREE_TIER_LIMIT, useAppStore } from '../store/useAppStore';
+import { useAppStore } from '../store/useAppStore';
 import { Chip } from '../components/Chip';
 import { PropertyCard } from '../components/PropertyCard';
-import { FreemiumBanner } from '../components/FreemiumBanner';
 import { PropertyStatus } from '../types/property';
 import { RootStackParamList } from '../navigation/types';
 import { getManualRankPosition } from '../utils/ranking';
@@ -39,9 +31,7 @@ export function PropertiesListScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const properties = useAppStore(s => s.properties);
   const budget = useAppStore(s => s.budget);
-  const isPremium = useAppStore(s => s.isPremium);
   const moveRank = useAppStore(s => s.moveRank);
-  const canAddProperty = useAppStore(s => s.canAddProperty);
 
   const [filter, setFilter] = useState<Filter>('all');
   const [sortMode, setSortMode] = useState<SortMode>('rank');
@@ -56,14 +46,6 @@ export function PropertiesListScreen() {
   }, [properties, filter, sortMode]);
 
   const handleAdd = () => {
-    if (!canAddProperty()) {
-      Alert.alert(
-        'Limite atteinte',
-        `Le forfait gratuit est limité à ${FREE_TIER_LIMIT} biens. Passez Premium pour en suivre plus.`,
-        [{ text: 'OK' }],
-      );
-      return;
-    }
     navigation.navigate('AddProperty');
   };
 
@@ -98,13 +80,6 @@ export function PropertiesListScreen() {
         </Pressable>
       </View>
 
-      {!isPremium && (
-        <FreemiumBanner
-          propertyCount={properties.length}
-          limit={FREE_TIER_LIMIT}
-        />
-      )}
-
       <FlatList
         data={filtered}
         keyExtractor={p => p.id}
@@ -127,13 +102,11 @@ export function PropertiesListScreen() {
         }
       />
 
-      {!isPremium && (
-        <View style={styles.adStrip}>
-          <Text style={styles.adLabel}>Publicité</Text>
-          <View style={styles.adDivider} />
-          <Text style={styles.adCta}>Retirer les pubs · 1,50 €</Text>
-        </View>
-      )}
+      <View style={styles.adStrip}>
+        <Text style={styles.adLabel}>Publicité</Text>
+        <View style={styles.adDivider} />
+        <Text style={styles.adCta}>Retirer les pubs · 1,50 €</Text>
+      </View>
 
       <Pressable
         accessibilityLabel="Ajouter un bien"

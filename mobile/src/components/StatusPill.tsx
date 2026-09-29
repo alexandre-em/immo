@@ -14,7 +14,7 @@ const STATUS_LABEL: Record<PropertyStatus, string> = {
 const STATUS_COLOR: Record<PropertyStatus, string> = {
   to_visit: colors.warn,
   visited: colors.good,
-  negotiating: colors.premium,
+  negotiating: colors.accentDeep,
   abandoned: colors.inkMuted,
 };
 

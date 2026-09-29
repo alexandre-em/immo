@@ -56,7 +56,7 @@ export function PropertyCard({
                 backgroundColor:
                   property.transaction === 'buy'
                     ? colors.accentSoft
-                    : colors.premiumSoft,
+                    : colors.accentDeepSoft,
               },
             ]}
           >
@@ -67,7 +67,7 @@ export function PropertyCard({
                   color:
                     property.transaction === 'buy'
                       ? colors.accentStrong
-                      : colors.premium,
+                      : colors.accentDeep,
                 },
               ]}
             >

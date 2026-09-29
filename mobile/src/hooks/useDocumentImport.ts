@@ -8,17 +8,9 @@ const CANCEL_CODES = new Set([
 ]);
 
 export function useDocumentImport(propertyId: string) {
-  const isPremium = useAppStore(s => s.isPremium);
   const importDocument = useAppStore(s => s.importDocument);
 
   const requestImport = async (documentId: string) => {
-    if (!isPremium) {
-      Alert.alert(
-        'Fonctionnalité Premium',
-        "L'import de documents directement dans l'app est réservé à Premium.",
-      );
-      return;
-    }
     try {
       const [result] = await pick({ type: ['application/pdf', 'image/*'] });
       if (result?.uri) {

@@ -8,8 +8,6 @@ import { buildSeedProperties } from '../data/seed';
 import { generateId } from '../utils/id';
 import { buildDocumentChecklist } from '../utils/documents';
 
-export const FREE_TIER_LIMIT = 5;
-
 export interface NewPropertyInput {
   address: string;
   kind: Property['kind'];
@@ -23,7 +21,6 @@ export interface NewPropertyInput {
 interface AppState {
   properties: Property[];
   budget: BudgetState;
-  isPremium: boolean;
 
   addProperty: (input: NewPropertyInput) => Property;
   setStatus: (id: string, status: PropertyStatus) => void;
@@ -39,9 +36,6 @@ interface AppState {
   importDocument: (propertyId: string, documentId: string, uri: string) => void;
 
   setBudget: (partial: Partial<BudgetState>) => void;
-  togglePremium: () => void;
-
-  canAddProperty: () => boolean;
 }
 
 export const useAppStore = create<AppState>()(
@@ -49,12 +43,6 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       properties: buildSeedProperties(),
       budget: {},
-      isPremium: false,
-
-      canAddProperty: () => {
-        const { properties, isPremium } = get();
-        return isPremium || properties.length < FREE_TIER_LIMIT;
-      },
 
       addProperty: input => {
         const property: Property = {
@@ -165,8 +153,6 @@ export const useAppStore = create<AppState>()(
 
       setBudget: partial =>
         set(state => ({ budget: { ...state.budget, ...partial } })),
-
-      togglePremium: () => set(state => ({ isPremium: !state.isPremium })),
     }),
     {
       name: 'appartment-looker-storage',
