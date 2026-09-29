@@ -5,6 +5,7 @@ import { BudgetState } from '../types/budget';
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return {
     id: 'p1',
+    syncStatus: 'synced',
     address: '1 rue Test',
     kind: 'apartment',
     transaction: 'buy',

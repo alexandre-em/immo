@@ -17,6 +17,7 @@ export function buildSeedProperties(): Property[] {
   return [
     {
       id: generateId('prop'),
+      syncStatus: 'synced',
       address: '12 rue des Lilas, Lyon 6e',
       kind: 'apartment',
       transaction: 'buy',
@@ -82,6 +83,7 @@ export function buildSeedProperties(): Property[] {
     },
     {
       id: generateId('prop'),
+      syncStatus: 'synced',
       address: '5 impasse du Parc, Villeurbanne',
       kind: 'house',
       transaction: 'buy',
@@ -120,6 +122,7 @@ export function buildSeedProperties(): Property[] {
     },
     {
       id: generateId('prop'),
+      syncStatus: 'synced',
       address: '48 avenue Foch, Lyon 3e',
       kind: 'apartment',
       transaction: 'rent',
