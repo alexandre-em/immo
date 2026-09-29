@@ -8,8 +8,15 @@ export interface PropertiesRepository {
   countByOwner(userId: string): Promise<number>;
 
   /** Ownership is NOT checked here — callers compare `property.userId` themselves,
-   * so a "not found" and a "not yours" can be told apart (404 vs 403). */
+   * so a "not found" and a "not yours" can be told apart (404 vs 403). A
+   * soft-deleted property is excluded — it behaves as not-found everywhere
+   * this method is used, without every use case needing its own check. */
   findById(id: string): Promise<Property | null>;
+
+  /** Same as `findById`, but also returns a soft-deleted property. Only
+   * DeletePropertyUseCase should need this — permanent erasure must still
+   * work on a property the owner already soft-deleted. */
+  findByIdIncludingDeleted(id: string): Promise<Property | null>;
 
   save(property: Property): Promise<void>;
 

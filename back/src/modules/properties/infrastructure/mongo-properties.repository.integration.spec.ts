@@ -129,6 +129,30 @@ describe('MongoPropertiesRepository (integration)', () => {
     });
   });
 
+  describe('soft-deleted properties', () => {
+    it('is excluded from findById but still reachable via findByIdIncludingDeleted', async () => {
+      const created = await new CreatePropertyUseCase(repository).execute({
+        userId: 'u1',
+        address: '12 rue des Lilas, Lyon 6e',
+        kind: 'apartment',
+        transaction: 'buy',
+        price: 285000,
+        surface: 62,
+        rooms: 3,
+      });
+      if (!created.ok) throw created.error;
+
+      await repository.save(created.value.property.withSoftDeleted());
+
+      expect(await repository.findById(created.value.property.id)).toBeNull();
+      const stillThere = await repository.findByIdIncludingDeleted(
+        created.value.property.id,
+      );
+      expect(stillThere).not.toBeNull();
+      expect(stillThere?.deletedAt).toBeInstanceOf(Date);
+    });
+  });
+
   describe('deleteById', () => {
     it('removes the row so a subsequent findById returns null', async () => {
       const created = await new CreatePropertyUseCase(repository).execute({

@@ -47,7 +47,11 @@ export class DeletePropertyUseCase {
   ) {}
 
   async execute(input: DeletePropertyInput): Promise<DeleteResult> {
-    const property = await this.repository.findById(input.propertyId);
+    // Not the plain findById: a property the owner already soft-deleted must
+    // still be reachable here, or erasure requests could never finish it off.
+    const property = await this.repository.findByIdIncludingDeleted(
+      input.propertyId,
+    );
     if (!property) {
       return Result.fail(new PropertyNotFoundError(input.propertyId));
     }

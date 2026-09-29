@@ -17,6 +17,14 @@ export class MongoPropertiesRepository implements PropertiesRepository {
   }
 
   async findById(id: string): Promise<Property | null> {
+    const doc = await this.propertyModel.findOne({
+      _id: id,
+      deletedAt: { $exists: false },
+    });
+    return doc ? toDomain(doc) : null;
+  }
+
+  async findByIdIncludingDeleted(id: string): Promise<Property | null> {
     const doc = await this.propertyModel.findById(id);
     return doc ? toDomain(doc) : null;
   }
@@ -44,6 +52,7 @@ export class MongoPropertiesRepository implements PropertiesRepository {
         notes: property.notes,
         tags: property.tags,
         createdAt: property.createdAt,
+        deletedAt: property.deletedAt,
       },
       { upsert: true },
     );
@@ -93,5 +102,6 @@ function toDomain(doc: PropertyDocument): Property {
       sentiment: t.sentiment,
     })),
     createdAt: doc.createdAt,
+    deletedAt: doc.deletedAt,
   });
 }

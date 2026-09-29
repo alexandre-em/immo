@@ -53,6 +53,7 @@ export interface PropertyDocument extends Document<string> {
   notes: string;
   tags: TagSubdocument[];
   createdAt: Date;
+  deletedAt?: Date;
 }
 
 const DocumentItemSchema = new Schema<DocumentItemSubdocument>(
@@ -123,6 +124,7 @@ export const PropertySchema = new Schema<PropertyDocument>(
     notes: { type: String, default: '' },
     tags: { type: [TagSchema], default: [] },
     createdAt: { type: Date, required: true },
+    deletedAt: { type: Date },
   },
   { collection: 'properties', versionKey: false },
 );
