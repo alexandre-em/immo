@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -16,6 +16,7 @@ import { colors, fonts, radius, spacing } from '../theme/tokens';
 import { useAppStore } from '../store/useAppStore';
 import { RootStackParamList } from '../navigation/types';
 import { PurchaseRow } from '../components/PurchaseRow';
+import { getBalance } from '../services/api/credits';
 import {
   CREDITS_PACKS,
   purchaseCreditsPack,
@@ -28,10 +29,20 @@ export function PurchasesScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const adsRemoved = useAppStore(s => s.adsRemoved);
   const credits = useAppStore(s => s.credits);
+  const setCredits = useAppStore(s => s.setCredits);
 
   const [purchasePending, setPurchasePending] = useState(false);
   const [restorePending, setRestorePending] = useState(false);
   const [pendingPackId, setPendingPackId] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Best-effort reconciliation against the backend's authoritative
+    // balance — the local count (shown immediately, works offline) stands
+    // if this fails or the backend isn't reachable.
+    getBalance()
+      .then(({ balance }) => setCredits(balance))
+      .catch(() => {});
+  }, [setCredits]);
 
   const handlePurchase = async () => {
     setPurchasePending(true);

@@ -48,6 +48,7 @@ interface AppState {
   setBudget: (partial: Partial<BudgetState>) => void;
   setAdsRemoved: (value: boolean) => void;
   addCredits: (amount: number) => void;
+  setCredits: (amount: number) => void;
 
   /** One drain pass over the offline outbox — safe to call anytime (on
    * enqueue, on app foreground, from a manual retry action); never throws,
@@ -241,6 +242,11 @@ export const useAppStore = create<AppState>()(
       setAdsRemoved: value => set({ adsRemoved: value }),
 
       addCredits: amount => set(state => ({ credits: state.credits + amount })),
+
+      // Sets the balance outright — used to reconcile with the backend's
+      // authoritative count after a grant call, rather than trusting local
+      // addition to stay correct forever.
+      setCredits: amount => set({ credits: amount }),
 
       drainQueue: async () => {
         const { syncQueue, properties } = get();

@@ -1,4 +1,5 @@
 import { useAppStore } from '../store/useAppStore';
+import { grantCredits } from './api/credits';
 
 // MOCK implementation — no store products exist yet in Play Console / App
 // Store Connect. Real wiring plugs in here once they do:
@@ -36,16 +37,27 @@ export const CREDITS_PACKS: CreditsPack[] = [
   { id: 'credits_100', credits: 100, priceLabel: '19,99 €' },
 ];
 
-// MOCK — credit packs are CONSUMABLE, a fundamentally different case from
-// "remove ads" above. A consumable purchase leaves no restorable record on
-// the store side once consumed, so the balance can never be trusted from
+// MOCK IAP — credit packs are CONSUMABLE, a fundamentally different case
+// from "remove ads" above. A consumable purchase leaves no restorable record
+// on the store side once consumed, so the balance can never be trusted from
 // local/client state alone (uninstall+reinstall would regenerate free
 // credits). The real implementation is server-side: the client sends the
 // purchase token/receipt to the backend, the backend verifies it via the
-// Google Play Developer API / Apple App Store Server API and credits a
-// server-held ledger tied to the user's account — this local mock (adding
-// straight to the Zustand store) is a stand-in for that ledger write and
-// must not be mistaken for a production-safe pattern.
+// Google Play Developer API / Apple App Store Server API before crediting
+// its ledger — that receipt-verification step doesn't exist yet (see
+// back/'s credits module), so this still calls the backend's open
+// `POST /credits/grant` directly once the mock IAP "succeeds", which is a
+// stand-in for that verified flow, not a production-safe pattern on its own.
+//
+// The local balance is bumped immediately (works offline, matches this
+// app's local-first UI), then reconciled against the backend's authoritative
+// count once the grant call resolves. If that call fails (offline, or the
+// backend rejects it), the optimistic local bump stands rather than being
+// rolled back — this mock's "purchase" already succeeded from the user's
+// point of view, so undoing it would be a worse experience than a balance
+// that's briefly out of sync with the backend. No retry queue for this
+// (unlike properties) — a genuinely failed grant needs a real reconciliation
+// story once purchases are real, not a naive infinite retry of a raw amount.
 export async function purchaseCreditsPack(
   packId: string,
 ): Promise<{ credits: number }> {
@@ -55,5 +67,17 @@ export async function purchaseCreditsPack(
   }
   await delay(MOCK_DELAY_MS);
   useAppStore.getState().addCredits(pack.credits);
+
+  try {
+    const { balance } = await grantCredits({
+      amount: pack.credits,
+      referenceId: packId,
+      reason: 'purchase',
+    });
+    useAppStore.getState().setCredits(balance);
+  } catch {
+    // Offline or backend rejection — keep the optimistic local balance.
+  }
+
   return { credits: useAppStore.getState().credits };
 }
