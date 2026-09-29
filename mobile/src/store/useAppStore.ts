@@ -9,6 +9,7 @@ import { generateId } from '../utils/id';
 import { buildDocumentChecklist } from '../utils/documents';
 import { QueuedMutation, QueuedMutationInput } from '../sync/types';
 import { processQueue } from '../sync/processQueue';
+import { ThemeMode } from '../theme/resolveTheme';
 
 export interface NewPropertyInput {
   address: string;
@@ -26,6 +27,7 @@ interface AppState {
   adsRemoved: boolean;
   credits: number;
   syncQueue: QueuedMutation[];
+  themeMode: ThemeMode;
 
   addProperty: (input: NewPropertyInput) => Property;
   setStatus: (id: string, status: PropertyStatus) => void;
@@ -49,6 +51,7 @@ interface AppState {
   setAdsRemoved: (value: boolean) => void;
   addCredits: (amount: number) => void;
   setCredits: (amount: number) => void;
+  setThemeMode: (mode: ThemeMode) => void;
 
   /** One drain pass over the offline outbox — safe to call anytime (on
    * enqueue, on app foreground, from a manual retry action); never throws,
@@ -71,6 +74,7 @@ export const useAppStore = create<AppState>()(
       adsRemoved: false,
       credits: 0,
       syncQueue: [],
+      themeMode: 'system',
 
       addProperty: input => {
         const property: Property = {
@@ -270,6 +274,8 @@ export const useAppStore = create<AppState>()(
       // authoritative count after a grant call, rather than trusting local
       // addition to stay correct forever.
       setCredits: amount => set({ credits: amount }),
+
+      setThemeMode: mode => set({ themeMode: mode }),
 
       drainQueue: async () => {
         const { syncQueue, properties } = get();

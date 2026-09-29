@@ -180,3 +180,11 @@ describe('budget', () => {
     });
   });
 });
+
+describe('themeMode', () => {
+  it('defaults to system and updates via setThemeMode', () => {
+    expect(useAppStore.getState().themeMode).toBe('system');
+    useAppStore.getState().setThemeMode('dark');
+    expect(useAppStore.getState().themeMode).toBe('dark');
+  });
+});
