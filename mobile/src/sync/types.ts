@@ -39,3 +39,13 @@ export type QueuedMutation =
       fileUri: string;
       mimeType: string;
     };
+
+// Plain `Omit<QueuedMutation, 'id'>` collapses to the union's *common* keys
+// only (keyof of a union is an intersection) — this distributes over each
+// member instead, so a caller building e.g. a 'document' mutation still gets
+// `category`/`label`/etc. in the resulting type.
+type DistributiveOmit<T, K extends string | number | symbol> = T extends unknown
+  ? Omit<T, K>
+  : never;
+
+export type QueuedMutationInput = DistributiveOmit<QueuedMutation, 'id'>;

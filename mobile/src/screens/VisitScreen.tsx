@@ -59,7 +59,9 @@ export function VisitScreen({ route }: Props) {
     });
     if (result.didCancel || !result.assets) return;
     result.assets.forEach(asset => {
-      if (asset.uri) addPhoto(property.id, asset.uri);
+      if (asset.uri) {
+        addPhoto(property.id, asset.uri, asset.type ?? 'image/jpeg');
+      }
     });
   };
 

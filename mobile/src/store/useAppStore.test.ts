@@ -78,7 +78,12 @@ describe('importDocument', () => {
 
     useAppStore
       .getState()
-      .importDocument(property.id, documentId, 'file:///doc.pdf');
+      .importDocument(
+        property.id,
+        documentId,
+        'file:///doc.pdf',
+        'application/pdf',
+      );
 
     const updated = useAppStore.getState().properties[0].documents[0];
     expect(updated.status).toBe('received');

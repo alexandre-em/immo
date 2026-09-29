@@ -14,7 +14,12 @@ export function useDocumentImport(propertyId: string) {
     try {
       const [result] = await pick({ type: ['application/pdf', 'image/*'] });
       if (result?.uri) {
-        importDocument(propertyId, documentId, result.uri);
+        importDocument(
+          propertyId,
+          documentId,
+          result.uri,
+          result.type ?? 'application/pdf',
+        );
       }
     } catch (err: unknown) {
       const code = (err as { code?: string } | undefined)?.code;
