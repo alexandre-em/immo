@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { StorageModule } from '../../shared/storage/storage.module';
 import { CreatePropertyUseCase } from './application/create-property.use-case';
+import { UploadPropertyDocumentUseCase } from './application/upload-property-document.use-case';
+import { UploadPropertyPhotoUseCase } from './application/upload-property-photo.use-case';
 import { PROPERTIES_REPOSITORY } from './domain/properties-repository.port';
 import {
   PROPERTY_MODEL,
@@ -14,11 +17,14 @@ import { PropertiesController } from './interface/properties.controller';
     MongooseModule.forFeature([
       { name: PROPERTY_MODEL, schema: PropertySchema },
     ]),
+    StorageModule,
   ],
   controllers: [PropertiesController],
   providers: [
     { provide: PROPERTIES_REPOSITORY, useClass: MongoPropertiesRepository },
     CreatePropertyUseCase,
+    UploadPropertyDocumentUseCase,
+    UploadPropertyPhotoUseCase,
   ],
 })
 export class PropertiesModule {}

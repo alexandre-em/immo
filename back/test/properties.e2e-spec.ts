@@ -3,6 +3,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import * as request from 'supertest';
 import { AppModule } from './../src/app.module';
+import { FakeFileStorage } from './../src/shared/storage/fake-file-storage';
+import { FILE_STORAGE } from './../src/shared/storage/file-storage.port';
 
 jest.setTimeout(60_000);
 
@@ -19,13 +21,19 @@ describe('Properties (e2e)', () => {
     rooms: 3,
   };
 
+  let storage: FakeFileStorage;
+
   beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
     process.env.MONGODB_URI = mongod.getUri();
 
+    storage = new FakeFileStorage();
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(FILE_STORAGE)
+      .useValue(storage)
+      .compile();
 
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(
@@ -98,5 +106,124 @@ describe('Properties (e2e)', () => {
       .set('x-user-id', 'user-e2e-4')
       .send({ ...validPayload, kind: 'castle' })
       .expect(400);
+  });
+
+  describe('document upload', () => {
+    it('uploads a document and marks the checklist entry as received', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-doc')
+        .send(validPayload)
+        .expect(201);
+
+      const response = await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/documents`)
+        .set('x-user-id', 'user-e2e-doc')
+        .field('category', 'energy')
+        .field('label', 'DPE')
+        .attach('file', Buffer.from('%PDF-1.4 fake'), {
+          filename: 'dpe.pdf',
+          contentType: 'application/pdf',
+        })
+        .expect(201);
+
+      expect(response.body.documents).toEqual([
+        expect.objectContaining({
+          category: 'energy',
+          label: 'DPE',
+          status: 'received',
+        }),
+      ]);
+      expect(storage.uploaded).toHaveLength(1);
+    });
+
+    it('rejects a disallowed file type with 400', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-doc-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/documents`)
+        .set('x-user-id', 'user-e2e-doc-2')
+        .field('category', 'energy')
+        .field('label', 'DPE')
+        .attach('file', Buffer.from('#!/bin/sh'), {
+          filename: 'script.sh',
+          contentType: 'application/x-sh',
+        })
+        .expect(400);
+    });
+
+    it('returns 404 for an unknown property', () => {
+      return request(app.getHttpServer())
+        .post('/properties/does-not-exist/documents')
+        .set('x-user-id', 'user-e2e-doc-3')
+        .field('category', 'energy')
+        .field('label', 'DPE')
+        .attach('file', Buffer.from('%PDF-1.4'), {
+          filename: 'dpe.pdf',
+          contentType: 'application/pdf',
+        })
+        .expect(404);
+    });
+
+    it("returns 403 when the caller doesn't own the property", async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/documents`)
+        .set('x-user-id', 'someone-else')
+        .field('category', 'energy')
+        .field('label', 'DPE')
+        .attach('file', Buffer.from('%PDF-1.4'), {
+          filename: 'dpe.pdf',
+          contentType: 'application/pdf',
+        })
+        .expect(403);
+    });
+  });
+
+  describe('photo upload', () => {
+    it('uploads a photo and appends it to the property', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-photo')
+        .send(validPayload)
+        .expect(201);
+
+      const response = await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/photos`)
+        .set('x-user-id', 'user-e2e-photo')
+        .attach('file', Buffer.from('fake-jpeg-bytes'), {
+          filename: 'visit.jpg',
+          contentType: 'image/jpeg',
+        })
+        .expect(201);
+
+      expect(response.body.photos).toHaveLength(1);
+    });
+
+    it('rejects a disallowed file type with 400', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-photo-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/photos`)
+        .set('x-user-id', 'user-e2e-photo-2')
+        .attach('file', Buffer.from('%PDF-1.4'), {
+          filename: 'not-a-photo.pdf',
+          contentType: 'application/pdf',
+        })
+        .expect(400);
+    });
   });
 });
