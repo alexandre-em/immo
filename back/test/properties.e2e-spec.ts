@@ -380,4 +380,132 @@ describe('Properties (e2e)', () => {
         .expect(401);
     });
   });
+
+  describe('soft delete property', () => {
+    it('soft-deletes the property; a subsequent get returns 404', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-soft-delete')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/soft-delete`)
+        .set('x-user-id', 'user-e2e-soft-delete')
+        .expect(204);
+
+      await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-soft-delete')
+        .expect(404);
+    });
+
+    it('does not touch storage — unlike hard delete', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-soft-delete-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/photos`)
+        .set('x-user-id', 'user-e2e-soft-delete-2')
+        .attach('file', Buffer.from('fake-jpeg-bytes'), {
+          filename: 'visit.jpg',
+          contentType: 'image/jpeg',
+        })
+        .expect(201);
+
+      const deletedBefore = storage.deleted.length;
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/soft-delete`)
+        .set('x-user-id', 'user-e2e-soft-delete-2')
+        .expect(204);
+
+      expect(storage.deleted.length).toBe(deletedBefore);
+    });
+
+    it('a soft-deleted property can still be permanently erased afterwards', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-soft-then-hard')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/photos`)
+        .set('x-user-id', 'user-e2e-soft-then-hard')
+        .attach('file', Buffer.from('fake-jpeg-bytes'), {
+          filename: 'visit.jpg',
+          contentType: 'image/jpeg',
+        })
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/soft-delete`)
+        .set('x-user-id', 'user-e2e-soft-then-hard')
+        .expect(204);
+
+      await request(app.getHttpServer())
+        .delete(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-soft-then-hard')
+        .expect(204);
+    });
+
+    it('returns 404 for an unknown property', () => {
+      return request(app.getHttpServer())
+        .post('/properties/does-not-exist/soft-delete')
+        .set('x-user-id', 'user-e2e-soft-delete-3')
+        .expect(404);
+    });
+
+    it('returns 404 for an already soft-deleted property', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-soft-delete-4')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/soft-delete`)
+        .set('x-user-id', 'user-e2e-soft-delete-4')
+        .expect(204);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/soft-delete`)
+        .set('x-user-id', 'user-e2e-soft-delete-4')
+        .expect(404);
+    });
+
+    it("returns 403 when the caller doesn't own the property, and does not delete it", async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-soft-delete')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/soft-delete`)
+        .set('x-user-id', 'someone-else')
+        .expect(403);
+
+      await request(app.getHttpServer())
+        .get(`/properties/${created.body.id}`)
+        .set('x-user-id', 'owner-soft-delete')
+        .expect(200);
+    });
+
+    it('rejects requests with no x-user-id header', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'owner-soft-delete-2')
+        .send(validPayload)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post(`/properties/${created.body.id}/soft-delete`)
+        .expect(401);
+    });
+  });
 });

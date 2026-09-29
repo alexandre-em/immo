@@ -19,6 +19,7 @@ import { UserId } from '../../../shared/http/user-id.decorator';
 import { CreatePropertyUseCase } from '../application/create-property.use-case';
 import { DeletePropertyUseCase } from '../application/delete-property.use-case';
 import { GetPropertyUseCase } from '../application/get-property.use-case';
+import { SoftDeletePropertyUseCase } from '../application/soft-delete-property.use-case';
 import { UploadPropertyDocumentUseCase } from '../application/upload-property-document.use-case';
 import { UploadPropertyPhotoUseCase } from '../application/upload-property-photo.use-case';
 import {
@@ -52,6 +53,7 @@ export class PropertiesController {
     private readonly uploadDocument: UploadPropertyDocumentUseCase,
     private readonly uploadPhoto: UploadPropertyPhotoUseCase,
     private readonly deleteProperty: DeletePropertyUseCase,
+    private readonly softDeleteProperty: SoftDeletePropertyUseCase,
     private readonly responseMapper: PropertyResponseMapper,
   ) {}
 
@@ -108,6 +110,18 @@ export class PropertiesController {
     return this.responseMapper.toResponse(result.value.property);
   }
 
+  @Post(':id/soft-delete')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async softDelete(@UserId() userId: string, @Param('id') propertyId: string) {
+    const result = await this.softDeleteProperty.execute({
+      userId,
+      propertyId,
+    });
+    if (!result.ok) throwFor(result.error);
+  }
+
+  /** Permanent erasure (files + row) — see DeletePropertyUseCase. For the
+   * normal "remove from my list" action, use POST :id/soft-delete instead. */
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@UserId() userId: string, @Param('id') propertyId: string) {
