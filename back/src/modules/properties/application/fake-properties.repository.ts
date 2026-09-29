@@ -21,4 +21,8 @@ export class FakePropertiesRepository implements PropertiesRepository {
       this.saved.push(property);
     }
   }
+
+  async deleteById(id: string): Promise<void> {
+    this.saved = this.saved.filter((p) => p.id !== id);
+  }
 }

@@ -12,4 +12,7 @@ export interface PropertiesRepository {
   findById(id: string): Promise<Property | null>;
 
   save(property: Property): Promise<void>;
+
+  /** Ownership is NOT checked here either — callers must verify via `findById` first. */
+  deleteById(id: string): Promise<void>;
 }

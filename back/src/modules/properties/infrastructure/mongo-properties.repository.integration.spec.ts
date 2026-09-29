@@ -128,4 +128,29 @@ describe('MongoPropertiesRepository (integration)', () => {
       ]);
     });
   });
+
+  describe('deleteById', () => {
+    it('removes the row so a subsequent findById returns null', async () => {
+      const created = await new CreatePropertyUseCase(repository).execute({
+        userId: 'u1',
+        address: '12 rue des Lilas, Lyon 6e',
+        kind: 'apartment',
+        transaction: 'buy',
+        price: 285000,
+        surface: 62,
+        rooms: 3,
+      });
+      if (!created.ok) throw created.error;
+
+      await repository.deleteById(created.value.property.id);
+
+      expect(await repository.findById(created.value.property.id)).toBeNull();
+    });
+
+    it('is a no-op for an id that does not exist', async () => {
+      await expect(
+        repository.deleteById('does-not-exist'),
+      ).resolves.toBeUndefined();
+    });
+  });
 });

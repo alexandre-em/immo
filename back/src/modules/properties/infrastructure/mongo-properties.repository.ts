@@ -48,6 +48,10 @@ export class MongoPropertiesRepository implements PropertiesRepository {
       { upsert: true },
     );
   }
+
+  async deleteById(id: string): Promise<void> {
+    await this.propertyModel.findByIdAndDelete(id);
+  }
 }
 
 function toDomain(doc: PropertyDocument): Property {
