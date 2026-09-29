@@ -21,6 +21,8 @@ export interface NewPropertyInput {
 interface AppState {
   properties: Property[];
   budget: BudgetState;
+  adsRemoved: boolean;
+  credits: number;
 
   addProperty: (input: NewPropertyInput) => Property;
   setStatus: (id: string, status: PropertyStatus) => void;
@@ -36,6 +38,8 @@ interface AppState {
   importDocument: (propertyId: string, documentId: string, uri: string) => void;
 
   setBudget: (partial: Partial<BudgetState>) => void;
+  setAdsRemoved: (value: boolean) => void;
+  addCredits: (amount: number) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -43,6 +47,8 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       properties: buildSeedProperties(),
       budget: {},
+      adsRemoved: false,
+      credits: 0,
 
       addProperty: input => {
         const property: Property = {
@@ -153,6 +159,10 @@ export const useAppStore = create<AppState>()(
 
       setBudget: partial =>
         set(state => ({ budget: { ...state.budget, ...partial } })),
+
+      setAdsRemoved: value => set({ adsRemoved: value }),
+
+      addCredits: amount => set(state => ({ credits: state.credits + amount })),
     }),
     {
       name: 'appartment-looker-storage',

@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
 
 import { colors, fonts, radius, spacing } from '../theme/tokens';
 import { useAppStore } from '../store/useAppStore';
 import { FormField } from '../components/FormField';
 import { parseDigits } from '../utils/format';
+import { RootStackParamList } from '../navigation/types';
 
 export function ProfileScreen() {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const budget = useAppStore(s => s.budget);
   const setBudget = useAppStore(s => s.setBudget);
 
@@ -87,6 +92,16 @@ export function ProfileScreen() {
             <Text style={styles.saveLabel}>Enregistrer le budget</Text>
           </Pressable>
         </View>
+
+        <Pressable
+          style={styles.card}
+          onPress={() => navigation.navigate('Purchases')}
+        >
+          <Text style={styles.cardTitle}>Achats</Text>
+          <Text style={styles.cardHint}>
+            Retirer les pubs, acheter des crédits, restaurer vos achats.
+          </Text>
+        </Pressable>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>À propos</Text>

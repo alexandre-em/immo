@@ -3,6 +3,7 @@ export type RootStackParamList = {
   AddProperty: undefined;
   Visit: { propertyId: string };
   PropertyDetail: { propertyId: string };
+  Purchases: undefined;
 };
 
 export type TabParamList = {

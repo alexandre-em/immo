@@ -32,6 +32,7 @@ export function PropertiesListScreen() {
   const properties = useAppStore(s => s.properties);
   const budget = useAppStore(s => s.budget);
   const moveRank = useAppStore(s => s.moveRank);
+  const adsRemoved = useAppStore(s => s.adsRemoved);
 
   const [filter, setFilter] = useState<Filter>('all');
   const [sortMode, setSortMode] = useState<SortMode>('rank');
@@ -102,11 +103,13 @@ export function PropertiesListScreen() {
         }
       />
 
-      <View style={styles.adStrip}>
-        <Text style={styles.adLabel}>Publicité</Text>
-        <View style={styles.adDivider} />
-        <Text style={styles.adCta}>Retirer les pubs · 1,50 €</Text>
-      </View>
+      {!adsRemoved && (
+        <View style={styles.adStrip}>
+          <Text style={styles.adLabel}>Publicité</Text>
+          <View style={styles.adDivider} />
+          <Text style={styles.adCta}>Retirer les pubs · 1,50 €</Text>
+        </View>
+      )}
 
       <Pressable
         accessibilityLabel="Ajouter un bien"
