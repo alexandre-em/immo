@@ -163,32 +163,55 @@ export const useAppStore = create<AppState>()(
         void get().drainQueue();
       },
 
-      // Not synced yet — the backend has no tags endpoint (see back/'s
-      // properties module: explicitly out of scope so far). Local-only
-      // until that exists.
-      addTag: (id, label, sentiment) =>
+      addTag: (id, label, sentiment) => {
+        const localTagId = generateId('tag');
         set(state => ({
           properties: state.properties.map(p =>
             p.id === id
               ? {
                   ...p,
-                  tags: [
-                    ...p.tags,
-                    { id: generateId('tag'), label, sentiment },
-                  ],
+                  tags: [...p.tags, { id: localTagId, label, sentiment }],
                 }
               : p,
           ),
-        })),
+          syncQueue: enqueue(state.syncQueue, {
+            propertyId: id,
+            type: 'add-tag',
+            localTagId,
+            label,
+            sentiment,
+          }),
+        }));
+        void get().drainQueue();
+      },
 
-      removeTag: (id, tagId) =>
+      removeTag: (id, tagId) => {
+        const tag = get()
+          .properties.find(p => p.id === id)
+          ?.tags.find(t => t.id === tagId);
+
         set(state => ({
           properties: state.properties.map(p =>
             p.id === id
               ? { ...p, tags: p.tags.filter(t => t.id !== tagId) }
               : p,
           ),
-        })),
+          // A tag already synced gets a real remove queued against its
+          // server id. One that hasn't synced yet has nothing to remove
+          // server-side — cancel its still-queued add-tag instead of
+          // queuing a remove for a tag the backend never learned about.
+          syncQueue: tag?.serverId
+            ? enqueue(state.syncQueue, {
+                propertyId: id,
+                type: 'remove-tag',
+                tagId: tag.serverId,
+              })
+            : state.syncQueue.filter(
+                item => !(item.type === 'add-tag' && item.localTagId === tagId),
+              ),
+        }));
+        void get().drainQueue();
+      },
 
       addPhoto: (id, uri, mimeType) => {
         set(state => ({
@@ -275,6 +298,14 @@ export const useAppStore = create<AppState>()(
               serverId: patch.serverId ?? p.serverId,
               syncStatus: patch.syncStatus,
               syncError: patch.syncError,
+              tags: patch.resolvedTagIds
+                ? p.tags.map(t => {
+                    const resolved = patch.resolvedTagIds!.find(
+                      r => r.localTagId === t.id,
+                    );
+                    return resolved ? { ...t, serverId: resolved.serverId } : t;
+                  })
+                : p.tags,
             };
           }),
         }));

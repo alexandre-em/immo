@@ -92,7 +92,7 @@ describe('importDocument', () => {
 });
 
 describe('tags', () => {
-  it('adds and removes a tag', () => {
+  it('adds and removes a tag locally', () => {
     const property = useAppStore.getState().addProperty(baseInput);
     useAppStore.setState({ properties: [property] });
 
@@ -101,6 +101,70 @@ describe('tags', () => {
     expect(withTag.tags).toHaveLength(1);
 
     useAppStore.getState().removeTag(property.id, withTag.tags[0].id);
+    expect(useAppStore.getState().properties[0].tags).toHaveLength(0);
+  });
+
+  it('queues an add-tag mutation for the offline sync outbox', () => {
+    const property = useAppStore.getState().addProperty(baseInput);
+    useAppStore.setState({ properties: [property], syncQueue: [] });
+
+    useAppStore.getState().addTag(property.id, 'Lumineux', 'positive');
+
+    const localTagId = useAppStore.getState().properties[0].tags[0].id;
+    const queued = useAppStore
+      .getState()
+      .syncQueue.find(item => item.type === 'add-tag');
+    expect(queued).toMatchObject({
+      propertyId: property.id,
+      type: 'add-tag',
+      localTagId,
+      label: 'Lumineux',
+      sentiment: 'positive',
+    });
+  });
+
+  it('removing an unsynced tag cancels its queued add-tag instead of queuing a remove', () => {
+    const property = useAppStore.getState().addProperty(baseInput);
+    useAppStore.setState({ properties: [property], syncQueue: [] });
+    useAppStore.getState().addTag(property.id, 'Lumineux', 'positive');
+    const localTagId = useAppStore.getState().properties[0].tags[0].id;
+
+    useAppStore.getState().removeTag(property.id, localTagId);
+
+    const queue = useAppStore.getState().syncQueue;
+    expect(queue.find(item => item.type === 'add-tag')).toBeUndefined();
+    expect(queue.find(item => item.type === 'remove-tag')).toBeUndefined();
+  });
+
+  it('removing an already-synced tag queues a remove-tag against its server id', () => {
+    const property = useAppStore.getState().addProperty(baseInput);
+    useAppStore.setState({
+      properties: [
+        {
+          ...property,
+          tags: [
+            {
+              id: 'local-tag-1',
+              serverId: 'remote-tag-1',
+              label: 'Bruit',
+              sentiment: 'negative',
+            },
+          ],
+        },
+      ],
+      syncQueue: [],
+    });
+
+    useAppStore.getState().removeTag(property.id, 'local-tag-1');
+
+    const queue = useAppStore.getState().syncQueue;
+    expect(queue).toContainEqual(
+      expect.objectContaining({
+        propertyId: property.id,
+        type: 'remove-tag',
+        tagId: 'remote-tag-1',
+      }),
+    );
     expect(useAppStore.getState().properties[0].tags).toHaveLength(0);
   });
 });
