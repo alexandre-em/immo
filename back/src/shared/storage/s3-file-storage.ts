@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
   FileStoragePort,
   UploadFileInput,
@@ -17,6 +22,7 @@ export class S3FileStorage implements FileStoragePort {
   private readonly client: S3Client;
   private readonly bucket: string;
   private readonly publicUrl: string;
+  private readonly signedUrlTtlSeconds: number;
 
   constructor(config: ConfigService) {
     const endpoint = config.get<string>('S3_ENDPOINT', 'http://localhost:9000');
@@ -26,6 +32,9 @@ export class S3FileStorage implements FileStoragePort {
     this.publicUrl = config.get<string>(
       'S3_PUBLIC_URL',
       `${endpoint}/${this.bucket}`,
+    );
+    this.signedUrlTtlSeconds = Number(
+      config.get<string>('S3_SIGNED_URL_TTL_SECONDS', '900'),
     );
 
     this.client = new S3Client({
@@ -56,5 +65,13 @@ export class S3FileStorage implements FileStoragePort {
     );
 
     return { key: input.key, url: `${this.publicUrl}/${input.key}` };
+  }
+
+  async getUrl(key: string): Promise<string> {
+    return getSignedUrl(
+      this.client,
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      { expiresIn: this.signedUrlTtlSeconds },
+    );
   }
 }

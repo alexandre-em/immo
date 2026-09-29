@@ -12,8 +12,15 @@ jest.mock('@aws-sdk/client-s3', () => {
   return {
     S3Client: jest.fn().mockImplementation(() => ({ send })),
     PutObjectCommand: jest.fn().mockImplementation((input) => ({ input })),
+    GetObjectCommand: jest.fn().mockImplementation((input) => ({ input })),
   };
 });
+
+jest.mock('@aws-sdk/s3-request-presigner', () => ({
+  getSignedUrl: jest
+    .fn()
+    .mockResolvedValue('https://signed.example/properties/p1/documents/d1'),
+}));
 
 describe('S3FileStorage', () => {
   const config = new ConfigService({
@@ -45,5 +52,21 @@ describe('S3FileStorage', () => {
       key: 'properties/p1/documents/d1',
       url: 'http://localhost:9000/test-bucket/properties/p1/documents/d1',
     });
+  });
+
+  it('resolves a key to a presigned, time-limited URL', async () => {
+    const { getSignedUrl } = jest.requireMock('@aws-sdk/s3-request-presigner');
+    const storage = new S3FileStorage(config);
+
+    const url = await storage.getUrl('properties/p1/documents/d1');
+
+    expect(url).toBe('https://signed.example/properties/p1/documents/d1');
+    expect(getSignedUrl).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        input: { Bucket: 'test-bucket', Key: 'properties/p1/documents/d1' },
+      }),
+      { expiresIn: 900 },
+    );
   });
 });

@@ -21,4 +21,11 @@ export interface UploadFileOutput {
  */
 export interface FileStoragePort {
   upload(input: UploadFileInput): Promise<UploadFileOutput>;
+
+  /**
+   * Resolves a stored key to a time-limited, directly-usable URL. Callers
+   * (property responses, ...) must never hand a raw storage key to a client —
+   * always go through this first.
+   */
+  getUrl(key: string): Promise<string>;
 }
