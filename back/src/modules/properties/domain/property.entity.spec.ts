@@ -204,4 +204,97 @@ describe('Property', () => {
       expect(updated.deletedAt).toEqual(at);
     });
   });
+
+  describe('update', () => {
+    it('changes only the fields present in the patch', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({ price: 300000 });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value.price).toBe(300000);
+      expect(result.value.address).toBe(property.value.address);
+      expect(result.value.rooms).toBe(property.value.rooms);
+      // immutable: the original is untouched
+      expect(property.value.price).toBe(285000);
+    });
+
+    it('applies several fields at once', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({
+        status: 'negotiating',
+        notes: 'Bruit rue le soir',
+        contact: 'agence@example.com',
+      });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value.status).toBe('negotiating');
+      expect(result.value.notes).toBe('Bruit rue le soir');
+      expect(result.value.contact).toBe('agence@example.com');
+    });
+
+    it('leaves an optional field untouched when absent from the patch', () => {
+      const property = Property.create(validProps({ floor: 2 }));
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({ price: 290000 });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value.floor).toBe(2);
+    });
+
+    it('rejects a patch that would make the price non-positive', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({ price: -1 });
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error).toBeInstanceOf(InvalidPropertyFieldError);
+      expect(result.error.field).toBe('price');
+      // rejected update never mutates the original
+      expect(property.value.price).toBe(285000);
+    });
+
+    it('rejects a patch that would make the address empty', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({ address: '   ' });
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error.field).toBe('address');
+    });
+
+    it('rejects a patch that would make floor negative', () => {
+      const property = Property.create(validProps({ floor: 2 }));
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({ floor: -1 });
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error.field).toBe('floor');
+    });
+
+    it('an empty patch changes nothing and still passes validation', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({});
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value.price).toBe(property.value.price);
+      expect(result.value.address).toBe(property.value.address);
+    });
+  });
 });

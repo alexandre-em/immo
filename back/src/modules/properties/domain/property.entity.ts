@@ -81,48 +81,83 @@ export type NewPropertyProps = Pick<
   | 'manualRank'
 > & { createdAt?: Date };
 
+/**
+ * A caller's editable fields for an existing property (PATCH semantics — a
+ * key that's `undefined` here means "leave unchanged", not "clear it").
+ * documents/photos/tags/manualRank are deliberately excluded: they each have
+ * their own dedicated use case, not general field editing.
+ */
+export type PropertyUpdateProps = Partial<
+  Pick<
+    PropertyProps,
+    | 'address'
+    | 'kind'
+    | 'transaction'
+    | 'price'
+    | 'surface'
+    | 'rooms'
+    | 'floor'
+    | 'chargesMonthly'
+    | 'dpe'
+    | 'contact'
+    | 'status'
+    | 'notes'
+  >
+>;
+
+type ValidatableScalars = Pick<
+  PropertyProps,
+  'address' | 'price' | 'surface' | 'rooms' | 'floor' | 'chargesMonthly'
+>;
+
 export class Property extends Entity<string> {
   private constructor(private readonly props: PropertyProps) {
     super(props.id);
+  }
+
+  /**
+   * The invariants both `create` and `update` must hold — kept in one place
+   * so the two can't drift on what counts as a valid property.
+   */
+  private static validateScalars(
+    props: ValidatableScalars,
+  ): InvalidPropertyFieldError | null {
+    if (props.address.trim().length === 0) {
+      return new InvalidPropertyFieldError(
+        'address',
+        'Address must not be empty',
+      );
+    }
+    if (props.price <= 0) {
+      return new InvalidPropertyFieldError('price', 'Price must be positive');
+    }
+    if (props.surface <= 0) {
+      return new InvalidPropertyFieldError(
+        'surface',
+        'Surface must be positive',
+      );
+    }
+    if (props.rooms <= 0) {
+      return new InvalidPropertyFieldError('rooms', 'Rooms must be at least 1');
+    }
+    if (props.floor !== undefined && props.floor < 0) {
+      return new InvalidPropertyFieldError('floor', 'Floor cannot be negative');
+    }
+    if (props.chargesMonthly !== undefined && props.chargesMonthly < 0) {
+      return new InvalidPropertyFieldError(
+        'chargesMonthly',
+        'Monthly charges cannot be negative',
+      );
+    }
+    return null;
   }
 
   /** Validates business invariants; use this for anything originating outside the system. */
   static create(
     props: NewPropertyProps,
   ): Result<Property, InvalidPropertyFieldError> {
-    if (props.address.trim().length === 0) {
-      return Result.fail(
-        new InvalidPropertyFieldError('address', 'Address must not be empty'),
-      );
-    }
-    if (props.price <= 0) {
-      return Result.fail(
-        new InvalidPropertyFieldError('price', 'Price must be positive'),
-      );
-    }
-    if (props.surface <= 0) {
-      return Result.fail(
-        new InvalidPropertyFieldError('surface', 'Surface must be positive'),
-      );
-    }
-    if (props.rooms <= 0) {
-      return Result.fail(
-        new InvalidPropertyFieldError('rooms', 'Rooms must be at least 1'),
-      );
-    }
-    if (props.floor !== undefined && props.floor < 0) {
-      return Result.fail(
-        new InvalidPropertyFieldError('floor', 'Floor cannot be negative'),
-      );
-    }
-    if (props.chargesMonthly !== undefined && props.chargesMonthly < 0) {
-      return Result.fail(
-        new InvalidPropertyFieldError(
-          'chargesMonthly',
-          'Monthly charges cannot be negative',
-        ),
-      );
-    }
+    const error = Property.validateScalars(props);
+    if (error) return Result.fail(error);
 
     return Result.ok(
       new Property({
@@ -277,5 +312,40 @@ export class Property extends Entity<string> {
    */
   withSoftDeleted(deletedAt: Date = new Date()): Property {
     return new Property({ ...this.props, deletedAt });
+  }
+
+  /**
+   * Applies a partial edit (PATCH semantics: a key absent from `patch`, i.e.
+   * `undefined`, leaves that field unchanged) and re-validates the resulting
+   * state with the same rules `create` enforces — an update can never produce
+   * a property `create` would have rejected. Returns a new Property, or the
+   * validation failure without mutating this instance.
+   */
+  update(
+    patch: PropertyUpdateProps,
+  ): Result<Property, InvalidPropertyFieldError> {
+    const merged: PropertyProps = {
+      ...this.props,
+      address: patch.address ?? this.props.address,
+      kind: patch.kind ?? this.props.kind,
+      transaction: patch.transaction ?? this.props.transaction,
+      price: patch.price ?? this.props.price,
+      surface: patch.surface ?? this.props.surface,
+      rooms: patch.rooms ?? this.props.rooms,
+      floor: patch.floor !== undefined ? patch.floor : this.props.floor,
+      chargesMonthly:
+        patch.chargesMonthly !== undefined
+          ? patch.chargesMonthly
+          : this.props.chargesMonthly,
+      dpe: patch.dpe !== undefined ? patch.dpe : this.props.dpe,
+      contact: patch.contact !== undefined ? patch.contact : this.props.contact,
+      status: patch.status ?? this.props.status,
+      notes: patch.notes ?? this.props.notes,
+    };
+
+    const error = Property.validateScalars(merged);
+    if (error) return Result.fail(error);
+
+    return Result.ok(new Property(merged));
   }
 }
