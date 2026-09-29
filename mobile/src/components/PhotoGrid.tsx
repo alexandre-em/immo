@@ -25,15 +25,21 @@ export function PhotoGrid({ photos, onAdd }: PhotoGridProps) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  grid: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
   tile: {
-    width: '31%',
+    flexBasis: '31%',
     aspectRatio: 1,
     borderRadius: radius.sm,
     backgroundColor: colors.surface2,
   },
   addTile: {
-    width: '31%',
+    flexBasis: '31%',
     aspectRatio: 1,
     borderRadius: radius.sm,
     borderWidth: 1.5,
@@ -42,5 +48,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addGlyph: { fontSize: 22, color: colors.inkMuted },
+  addGlyph: {
+    fontSize: 22,
+    color: colors.inkMuted,
+    lineHeight: 26,
+    includeFontPadding: false,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+  },
 });
