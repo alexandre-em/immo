@@ -89,6 +89,7 @@ describe('Property', () => {
         chargesMonthly: 180,
         dpe: 'C',
         contact: 'agence@example.com',
+        listingUrl: 'https://www.seloger.com/annonces/12345',
       }),
     );
 
@@ -98,6 +99,38 @@ describe('Property', () => {
     expect(result.value.chargesMonthly).toBe(180);
     expect(result.value.dpe).toBe('C');
     expect(result.value.contact).toBe('agence@example.com');
+    expect(result.value.listingUrl).toBe(
+      'https://www.seloger.com/annonces/12345',
+    );
+  });
+
+  it('accepts a property with no listing URL', () => {
+    const result = Property.create(validProps());
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.listingUrl).toBeUndefined();
+  });
+
+  it('rejects a listing URL that is not a valid absolute http(s) URL', () => {
+    const result = Property.create(
+      validProps({ listingUrl: 'not-a-url' }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toBeInstanceOf(InvalidPropertyFieldError);
+    expect(result.error.field).toBe('listingUrl');
+  });
+
+  it('rejects a listing URL using a non-http(s) scheme', () => {
+    const result = Property.create(
+      validProps({ listingUrl: 'javascript:alert(1)' }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.field).toBe('listingUrl');
   });
 
   describe('withDocumentReceived', () => {
@@ -348,6 +381,32 @@ describe('Property', () => {
       expect(result.ok).toBe(false);
       if (result.ok) return;
       expect(result.error.field).toBe('floor');
+    });
+
+    it('sets the listing URL', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({
+        listingUrl: 'https://www.seloger.com/annonces/12345',
+      });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value.listingUrl).toBe(
+        'https://www.seloger.com/annonces/12345',
+      );
+    });
+
+    it('rejects a patch with an invalid listing URL', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.update({ listingUrl: 'not-a-url' });
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error.field).toBe('listingUrl');
     });
 
     it('an empty patch changes nothing and still passes validation', () => {

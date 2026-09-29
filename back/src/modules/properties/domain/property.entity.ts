@@ -50,6 +50,8 @@ interface PropertyProps {
   chargesMonthly?: number;
   dpe?: DpeGrade;
   contact?: string;
+  /** URL of the original listing/ad, so the owner can reopen it quickly. */
+  listingUrl?: string;
   status: PropertyStatus;
   manualRank: number;
   documents: DocumentItem[];
@@ -78,6 +80,7 @@ export type NewPropertyProps = Pick<
   | 'chargesMonthly'
   | 'dpe'
   | 'contact'
+  | 'listingUrl'
   | 'manualRank'
 > & { createdAt?: Date };
 
@@ -100,6 +103,7 @@ export type PropertyUpdateProps = Partial<
     | 'chargesMonthly'
     | 'dpe'
     | 'contact'
+    | 'listingUrl'
     | 'status'
     | 'notes'
   >
@@ -107,7 +111,13 @@ export type PropertyUpdateProps = Partial<
 
 type ValidatableScalars = Pick<
   PropertyProps,
-  'address' | 'price' | 'surface' | 'rooms' | 'floor' | 'chargesMonthly'
+  | 'address'
+  | 'price'
+  | 'surface'
+  | 'rooms'
+  | 'floor'
+  | 'chargesMonthly'
+  | 'listingUrl'
 >;
 
 export class Property extends Entity<string> {
@@ -149,7 +159,25 @@ export class Property extends Entity<string> {
         'Monthly charges cannot be negative',
       );
     }
+    if (
+      props.listingUrl !== undefined &&
+      !Property.isAbsoluteHttpUrl(props.listingUrl)
+    ) {
+      return new InvalidPropertyFieldError(
+        'listingUrl',
+        'Listing URL must be a valid absolute http(s) URL',
+      );
+    }
     return null;
+  }
+
+  private static isAbsoluteHttpUrl(value: string): boolean {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch {
+      return false;
+    }
   }
 
   /** Validates business invariants; use this for anything originating outside the system. */
@@ -220,6 +248,10 @@ export class Property extends Entity<string> {
 
   get contact(): string | undefined {
     return this.props.contact;
+  }
+
+  get listingUrl(): string | undefined {
+    return this.props.listingUrl;
   }
 
   get status(): PropertyStatus {
@@ -386,6 +418,10 @@ export class Property extends Entity<string> {
           : this.props.chargesMonthly,
       dpe: patch.dpe !== undefined ? patch.dpe : this.props.dpe,
       contact: patch.contact !== undefined ? patch.contact : this.props.contact,
+      listingUrl:
+        patch.listingUrl !== undefined
+          ? patch.listingUrl
+          : this.props.listingUrl,
       status: patch.status ?? this.props.status,
       notes: patch.notes ?? this.props.notes,
     };
