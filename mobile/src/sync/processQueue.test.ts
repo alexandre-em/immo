@@ -261,6 +261,122 @@ describe('processQueue — document and photo uploads', () => {
   });
 });
 
+describe('processQueue — tags', () => {
+  it('adds a tag and resolves the local id to the backend-assigned one', async () => {
+    const property = makeProperty({ serverId: 'server-9' });
+    api.addPropertyTag.mockResolvedValue({
+      tags: [{ id: 'remote-tag-1', label: 'Lumineux', sentiment: 'positive' }],
+    } as never);
+
+    const result = await processQueue(
+      [
+        {
+          id: 'q1',
+          propertyId: property.id,
+          type: 'add-tag',
+          localTagId: 'local-tag-1',
+          label: 'Lumineux',
+          sentiment: 'positive',
+        },
+      ],
+      [property],
+    );
+
+    expect(api.addPropertyTag).toHaveBeenCalledWith('server-9', {
+      label: 'Lumineux',
+      sentiment: 'positive',
+    });
+    expect(result.removedItemIds).toEqual(['q1']);
+    expect(
+      result.propertyPatches.find(p => p.localId === property.id)
+        ?.resolvedTagIds,
+    ).toEqual([{ localTagId: 'local-tag-1', serverId: 'remote-tag-1' }]);
+  });
+
+  it('identifies the new tag among several already-known ones by diffing, not by position', async () => {
+    const property = makeProperty({
+      serverId: 'server-9',
+      tags: [
+        {
+          id: 'local-a',
+          serverId: 'remote-a',
+          label: 'Bruit',
+          sentiment: 'negative',
+        },
+      ],
+    });
+    api.addPropertyTag.mockResolvedValue({
+      tags: [
+        { id: 'remote-a', label: 'Bruit', sentiment: 'negative' },
+        { id: 'remote-b', label: 'Lumineux', sentiment: 'positive' },
+      ],
+    } as never);
+
+    const result = await processQueue(
+      [
+        {
+          id: 'q1',
+          propertyId: property.id,
+          type: 'add-tag',
+          localTagId: 'local-b',
+          label: 'Lumineux',
+          sentiment: 'positive',
+        },
+      ],
+      [property],
+    );
+
+    expect(
+      result.propertyPatches.find(p => p.localId === property.id)
+        ?.resolvedTagIds,
+    ).toEqual([{ localTagId: 'local-b', serverId: 'remote-b' }]);
+  });
+
+  it('removes a tag by its server id', async () => {
+    const property = makeProperty({ serverId: 'server-9' });
+    api.removePropertyTag.mockResolvedValue({} as never);
+
+    const result = await processQueue(
+      [
+        {
+          id: 'q1',
+          propertyId: property.id,
+          type: 'remove-tag',
+          tagId: 'remote-tag-1',
+        },
+      ],
+      [property],
+    );
+
+    expect(api.removePropertyTag).toHaveBeenCalledWith(
+      'server-9',
+      'remote-tag-1',
+    );
+    expect(result.removedItemIds).toEqual(['q1']);
+  });
+
+  it('does not sync a tag mutation until the property has a serverId', async () => {
+    const property = makeProperty();
+
+    const result = await processQueue(
+      [
+        {
+          id: 'q1',
+          propertyId: property.id,
+          type: 'add-tag',
+          localTagId: 'local-tag-1',
+          label: 'Lumineux',
+          sentiment: 'positive',
+        },
+      ],
+      [property],
+    );
+
+    expect(api.addPropertyTag).not.toHaveBeenCalled();
+    expect(result.removedItemIds).toEqual([]);
+  });
+});
+
 describe('processQueue — orphaned items', () => {
   it('drops an item whose property no longer exists locally, without patching anything', async () => {
     const result = await processQueue([createMutation('ghost')], []);

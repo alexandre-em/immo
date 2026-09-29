@@ -8,6 +8,9 @@ export interface PropertySyncPatch {
   serverId?: string;
   syncStatus: SyncStatus;
   syncError?: string;
+  /** Local tag ids resolved to their real backend id this pass — see the
+   * 'add-tag' branch below for how the new tag is identified. */
+  resolvedTagIds?: Array<{ localTagId: string; serverId: string }>;
 }
 
 export interface ProcessQueueResult {
@@ -34,6 +37,19 @@ export async function processQueue(
   const serverIdByLocalId = new Map<string, string | undefined>(
     properties.map(p => [p.id, p.serverId]),
   );
+  // Seeded from tags already known to be synced, then updated as each
+  // 'add-tag' item in this pass resolves — lets several queued adds for the
+  // same property in one drain each correctly identify their own new tag.
+  const knownServerTagIds = new Map<string, Set<string>>(
+    properties.map(p => [
+      p.id,
+      new Set(p.tags.map(t => t.serverId).filter((id): id is string => !!id)),
+    ]),
+  );
+  const resolvedTagIdsByLocalId = new Map<
+    string,
+    Array<{ localTagId: string; serverId: string }>
+  >();
 
   for (const item of queue) {
     const property = properties.find(p => p.id === item.propertyId);
@@ -69,11 +85,27 @@ export async function processQueue(
           fileUri: item.fileUri,
           mimeType: item.mimeType,
         });
-      } else {
+      } else if (item.type === 'photo') {
         await propertiesApi.uploadPropertyPhoto(serverId as string, {
           fileUri: item.fileUri,
           mimeType: item.mimeType,
         });
+      } else if (item.type === 'add-tag') {
+        const before = knownServerTagIds.get(item.propertyId) ?? new Set();
+        const remote = await propertiesApi.addPropertyTag(serverId as string, {
+          label: item.label,
+          sentiment: item.sentiment,
+        });
+        const newTag = remote.tags.find(t => !before.has(t.id));
+        if (newTag) {
+          before.add(newTag.id);
+          knownServerTagIds.set(item.propertyId, before);
+          const list = resolvedTagIdsByLocalId.get(item.propertyId) ?? [];
+          list.push({ localTagId: item.localTagId, serverId: newTag.id });
+          resolvedTagIdsByLocalId.set(item.propertyId, list);
+        }
+      } else {
+        await propertiesApi.removePropertyTag(serverId as string, item.tagId);
       }
       removedItemIds.push(item.id);
       erroredLocalIds.delete(item.propertyId);
@@ -110,11 +142,16 @@ export async function processQueue(
       ? 'pending'
       : 'synced';
 
+    const resolvedTagIds = resolvedTagIdsByLocalId.get(localId);
+
     propertyPatches.push({
       localId,
       serverId: serverIdChanged ? resolvedServerId : undefined,
       syncStatus,
       syncError: hasError ? erroredLocalIds.get(localId) : undefined,
+      ...(resolvedTagIds && resolvedTagIds.length > 0
+        ? { resolvedTagIds }
+        : {}),
     });
   }
 
