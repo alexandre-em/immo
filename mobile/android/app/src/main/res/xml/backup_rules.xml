@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Legacy Auto Backup rules, used on API 23-30 (API 31+ uses
+  data_extraction_rules.xml instead — both files are referenced from the
+  manifest and Android picks the right one for the device's API level).
+
+  Same intent as data_extraction_rules.xml: keep the app's SQLite databases
+  (where AsyncStorage, and therefore our on-device id from
+  src/services/deviceId.ts, lives) included in backup so it survives an
+  uninstall/reinstall via the user's Google account backup, with no login.
+
+  DO NOT encrypt this value with the Android Keystore — see the longer
+  explanation in data_extraction_rules.xml. Keystore keys don't survive
+  backup/restore, plain AsyncStorage + OS backup does.
+-->
+<full-backup-content>
+    <include domain="database" path="." />
+</full-backup-content>

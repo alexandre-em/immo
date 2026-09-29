@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ (API 31+) backup/transfer rules.
+
+  We explicitly include the app's SQLite databases (this is where
+  @react-native-async-storage/async-storage keeps its data, database name
+  "AsyncStorage" — see node_modules/@react-native-async-storage/async-storage
+  /android/.../LegacyStorageSupplier.kt) so the on-device id we generate in
+  src/services/deviceId.ts survives an uninstall/reinstall via the user's
+  normal Google account backup, with no login of any kind.
+
+  DO NOT encrypt this value with an Android Keystore-derived key (e.g. by
+  routing it through react-native-keychain the way we do on iOS). Keystore
+  keys are hardware-bound and are never included in backup or device-transfer
+  — a Keystore-encrypted blob restores fine, but the key to decrypt it does
+  not, so the value becomes permanently unreadable after a restore. Keep the
+  Android device id in plain AsyncStorage; the OS-level backup below is the
+  durability mechanism on this platform, not app-level encryption.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="." />
+    </device-transfer>
+</data-extraction-rules>
