@@ -16,6 +16,9 @@ export interface DocumentItem {
   category: DocumentCategory;
   label: string;
   status: DocumentStatus;
+  /** Only set once a file has actually been uploaded for this checklist item. */
+  fileKey?: string;
+  fileUrl?: string;
 }
 
 export type AmenityType = 'shop' | 'school' | 'townhall' | 'gym' | 'transit';
@@ -211,5 +214,48 @@ export class Property extends Entity<string> {
 
   get createdAt(): Date {
     return this.props.createdAt;
+  }
+
+  /** Existing checklist entry's id for this category+label, if this property already has one. */
+  documentIdFor(category: DocumentCategory, label: string): string | undefined {
+    return this.props.documents.find(
+      (d) => d.category === category && d.label === label,
+    )?.id;
+  }
+
+  /**
+   * Marks a checklist entry as received with its uploaded file, creating it if
+   * `input.id` doesn't match an existing entry (see `documentIdFor`) or replacing
+   * it in place otherwise. Returns a new Property — this entity is immutable.
+   */
+  withDocumentReceived(input: {
+    id: string;
+    category: DocumentCategory;
+    label: string;
+    fileKey: string;
+    fileUrl: string;
+  }): Property {
+    const doc: DocumentItem = {
+      id: input.id,
+      category: input.category,
+      label: input.label,
+      status: 'received',
+      fileKey: input.fileKey,
+      fileUrl: input.fileUrl,
+    };
+    const existingIndex = this.props.documents.findIndex(
+      (d) => d.id === input.id,
+    );
+    const documents =
+      existingIndex >= 0
+        ? this.props.documents.map((d, i) => (i === existingIndex ? doc : d))
+        : [...this.props.documents, doc];
+
+    return new Property({ ...this.props, documents });
+  }
+
+  /** Appends an uploaded visit photo's URL. Returns a new Property — immutable. */
+  withPhotoAdded(url: string): Property {
+    return new Property({ ...this.props, photos: [...this.props.photos, url] });
   }
 }

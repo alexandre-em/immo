@@ -86,4 +86,46 @@ describe('MongoPropertiesRepository (integration)', () => {
     expect(await repository.countByOwner('u1')).toBe(2);
     expect(await repository.countByOwner('u2')).toBe(1);
   });
+
+  describe('findById', () => {
+    it('returns null for an id that does not exist', async () => {
+      expect(await repository.findById('does-not-exist')).toBeNull();
+    });
+
+    it('round-trips a saved property, including a document update', async () => {
+      const created = await new CreatePropertyUseCase(repository).execute({
+        userId: 'u1',
+        address: '12 rue des Lilas, Lyon 6e',
+        kind: 'apartment',
+        transaction: 'buy',
+        price: 285000,
+        surface: 62,
+        rooms: 3,
+      });
+      if (!created.ok) throw created.error;
+
+      const withDoc = created.value.property.withDocumentReceived({
+        id: 'doc1',
+        category: 'energy',
+        label: 'DPE',
+        fileKey: 'k',
+        fileUrl: 'u',
+      });
+      await repository.save(withDoc);
+
+      const reloaded = await repository.findById(created.value.property.id);
+
+      expect(reloaded).not.toBeNull();
+      expect(reloaded?.documents).toEqual([
+        {
+          id: 'doc1',
+          category: 'energy',
+          label: 'DPE',
+          status: 'received',
+          fileKey: 'k',
+          fileUrl: 'u',
+        },
+      ]);
+    });
+  });
 });

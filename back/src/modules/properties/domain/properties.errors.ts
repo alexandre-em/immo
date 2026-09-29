@@ -10,3 +10,22 @@ export class InvalidPropertyFieldError extends DomainError {
     super(message);
   }
 }
+
+export class PropertyNotFoundError extends DomainError {
+  readonly code = 'PROPERTY_NOT_FOUND';
+
+  constructor(public readonly propertyId: string) {
+    super(`Property ${propertyId} not found`);
+  }
+}
+
+export class PropertyOwnershipError extends DomainError {
+  readonly code = 'PROPERTY_NOT_OWNED';
+
+  constructor(
+    public readonly propertyId: string,
+    public readonly userId: string,
+  ) {
+    super(`Property ${propertyId} is not owned by user ${userId}`);
+  }
+}

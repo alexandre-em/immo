@@ -9,7 +9,16 @@ export class FakePropertiesRepository implements PropertiesRepository {
     return this.saved.filter((p) => p.userId === userId).length;
   }
 
+  async findById(id: string): Promise<Property | null> {
+    return this.saved.find((p) => p.id === id) ?? null;
+  }
+
   async save(property: Property): Promise<void> {
-    this.saved.push(property);
+    const index = this.saved.findIndex((p) => p.id === property.id);
+    if (index >= 0) {
+      this.saved[index] = property;
+    } else {
+      this.saved.push(property);
+    }
   }
 }

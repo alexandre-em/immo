@@ -17,6 +17,8 @@ interface DocumentItemSubdocument {
   category: DocumentCategory;
   label: string;
   status: DocumentStatus;
+  fileKey?: string;
+  fileUrl?: string;
 }
 
 interface AmenitySubdocument {
@@ -67,6 +69,8 @@ const DocumentItemSchema = new Schema<DocumentItemSubdocument>(
       required: true,
       enum: ['received', 'requested', 'missing'],
     },
+    fileKey: { type: String },
+    fileUrl: { type: String },
   },
   { _id: false },
 );

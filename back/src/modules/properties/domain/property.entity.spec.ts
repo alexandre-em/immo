@@ -99,4 +99,86 @@ describe('Property', () => {
     expect(result.value.dpe).toBe('C');
     expect(result.value.contact).toBe('agence@example.com');
   });
+
+  describe('withDocumentReceived', () => {
+    it('creates a new checklist entry when no id matches an existing one', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const updated = property.value.withDocumentReceived({
+        id: 'doc1',
+        category: 'energy',
+        label: 'DPE',
+        fileKey: 'properties/p1/documents/doc1',
+        fileUrl: 'http://storage.local/properties/p1/documents/doc1',
+      });
+
+      expect(updated.documents).toEqual([
+        {
+          id: 'doc1',
+          category: 'energy',
+          label: 'DPE',
+          status: 'received',
+          fileKey: 'properties/p1/documents/doc1',
+          fileUrl: 'http://storage.local/properties/p1/documents/doc1',
+        },
+      ]);
+      // immutable: the original is untouched
+      expect(property.value.documents).toEqual([]);
+    });
+
+    it('replaces the matching entry in place when the id already exists', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const first = property.value.withDocumentReceived({
+        id: 'doc1',
+        category: 'energy',
+        label: 'DPE',
+        fileKey: 'k1',
+        fileUrl: 'u1',
+      });
+      const second = first.withDocumentReceived({
+        id: 'doc1',
+        category: 'energy',
+        label: 'DPE',
+        fileKey: 'k2',
+        fileUrl: 'u2',
+      });
+
+      expect(second.documents).toHaveLength(1);
+      expect(second.documents[0].fileKey).toBe('k2');
+    });
+  });
+
+  describe('documentIdFor', () => {
+    it('finds the existing id for a matching category+label', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+      const withDoc = property.value.withDocumentReceived({
+        id: 'doc1',
+        category: 'tax',
+        label: 'Taxe foncière',
+        fileKey: 'k',
+        fileUrl: 'u',
+      });
+
+      expect(withDoc.documentIdFor('tax', 'Taxe foncière')).toBe('doc1');
+      expect(withDoc.documentIdFor('tax', 'Other label')).toBeUndefined();
+    });
+  });
+
+  describe('withPhotoAdded', () => {
+    it('appends the URL without touching the original', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const updated = property.value.withPhotoAdded(
+        'http://storage.local/p1.jpg',
+      );
+
+      expect(updated.photos).toEqual(['http://storage.local/p1.jpg']);
+      expect(property.value.photos).toEqual([]);
+    });
+  });
 });
