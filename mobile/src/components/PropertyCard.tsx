@@ -6,6 +6,7 @@ import { BudgetState } from '../types/budget';
 import { StatusPill } from './StatusPill';
 import { RankControls } from './RankControls';
 import { BudgetBadge } from './BudgetBadge';
+import { SyncStatusBadge } from './SyncStatusBadge';
 import { formatPrice } from '../utils/format';
 
 interface PropertyCardProps {
@@ -84,6 +85,7 @@ export function PropertyCard({
 
         <View style={styles.statusRow}>
           <StatusPill status={property.status} />
+          <SyncStatusBadge status={property.syncStatus} />
           <Text style={styles.docs}>
             Docs {docsReceived}/{property.documents.length}
           </Text>
