@@ -315,6 +315,53 @@ export class Property extends Entity<string> {
   }
 
   /**
+   * Appends a new tag with a server-assigned id. Validated like any other
+   * caller-supplied input (see `validateScalars`'s sibling reasoning) —
+   * label must be non-empty, sentiment must be one of the two allowed
+   * values — so an invalid tag can't be created even by a direct domain
+   * call that bypassed DTO validation. Returns a new Property, or the
+   * validation failure without mutating this instance.
+   */
+  withTagAdded(
+    id: string,
+    label: string,
+    sentiment: TagSentiment,
+  ): Result<Property, InvalidPropertyFieldError> {
+    if (label.trim().length === 0) {
+      return Result.fail(
+        new InvalidPropertyFieldError('label', 'Tag label must not be empty'),
+      );
+    }
+    if (sentiment !== 'positive' && sentiment !== 'negative') {
+      return Result.fail(
+        new InvalidPropertyFieldError(
+          'sentiment',
+          'Tag sentiment must be "positive" or "negative"',
+        ),
+      );
+    }
+
+    const tag: Tag = { id, label, sentiment };
+    return Result.ok(
+      new Property({ ...this.props, tags: [...this.props.tags, tag] }),
+    );
+  }
+
+  /**
+   * Removes a tag by id. Removing an id that isn't present is a clean
+   * no-op (returns an equivalent Property) rather than an error — there's
+   * nothing meaningfully wrong with a caller trying to remove a tag that's
+   * already gone (e.g. a retried or racing request). Returns a new
+   * Property — immutable, like every other mutation here.
+   */
+  withTagRemoved(tagId: string): Property {
+    return new Property({
+      ...this.props,
+      tags: this.props.tags.filter((t) => t.id !== tagId),
+    });
+  }
+
+  /**
    * Applies a partial edit (PATCH semantics: a key absent from `patch`, i.e.
    * `undefined`, leaves that field unchanged) and re-validates the resulting
    * state with the same rules `create` enforces — an update can never produce

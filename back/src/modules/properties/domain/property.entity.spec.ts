@@ -205,6 +205,71 @@ describe('Property', () => {
     });
   });
 
+  describe('withTagAdded', () => {
+    it('appends a tag with the given id without touching the original', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.withTagAdded('t1', 'Lumineux', 'positive');
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value.tags).toEqual([
+        { id: 't1', label: 'Lumineux', sentiment: 'positive' },
+      ]);
+      expect(property.value.tags).toEqual([]);
+    });
+
+    it('rejects an empty label', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      const result = property.value.withTagAdded('t1', '   ', 'positive');
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error).toBeInstanceOf(InvalidPropertyFieldError);
+      expect(result.error.field).toBe('label');
+    });
+
+    it('rejects a sentiment outside the allowed set', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+
+      // @ts-expect-error deliberately invalid, mirrors what an unchecked caller could pass
+      const result = property.value.withTagAdded('t1', 'Bruit', 'neutral');
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error.field).toBe('sentiment');
+    });
+  });
+
+  describe('withTagRemoved', () => {
+    it('removes the matching tag without touching the original', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+      const added = property.value.withTagAdded('t1', 'Lumineux', 'positive');
+      if (!added.ok) throw added.error;
+
+      const updated = added.value.withTagRemoved('t1');
+
+      expect(updated.tags).toEqual([]);
+      expect(added.value.tags).toHaveLength(1);
+    });
+
+    it('is a no-op when the tag id does not exist', () => {
+      const property = Property.create(validProps());
+      if (!property.ok) throw property.error;
+      const added = property.value.withTagAdded('t1', 'Lumineux', 'positive');
+      if (!added.ok) throw added.error;
+
+      const updated = added.value.withTagRemoved('does-not-exist');
+
+      expect(updated.tags).toEqual(added.value.tags);
+    });
+  });
+
   describe('update', () => {
     it('changes only the fields present in the patch', () => {
       const property = Property.create(validProps());
