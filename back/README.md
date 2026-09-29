@@ -2,21 +2,25 @@
 
 NestJS + TypeScript + MongoDB, structured as Clean Architecture. This backend exists to do the
 things the mobile app (`../mobile`) can't safely do on its own: hold a user's credit balance
-(consumable, so it must live server-side or a reinstall would regenerate free credits) and, later,
-proxy the actual AI calls that credits pay for.
+(consumable, so it must live server-side or a reinstall would regenerate free credits), store
+uploaded property documents/photos in S3-compatible storage, and, later, proxy the actual AI calls
+that credits pay for.
 
 ## Running it locally
 
 ```bash
 cp .env.example .env          # defaults are fine for local dev
-docker compose up -d          # starts MongoDB as a single-node replica set
+docker compose up -d          # starts MongoDB + MinIO (S3-compatible storage)
 npm install
 npm run start:dev
 ```
 
 MongoDB needs a replica set even for one local node — multi-document transactions (used by the
 credits ledger, see below) require it. `docker-compose.yml`'s healthcheck initiates the replica set
-automatically on first boot; nothing to do by hand.
+automatically on first boot; nothing to do by hand. Likewise, a one-shot `minio-init` container
+creates the app's bucket and makes it publicly readable (fine for local dev — see `S3FileStorage`
+for what a real deployment would do differently, e.g. signed URLs) — nothing to do by hand there
+either.
 
 ```bash
 npm run typecheck   # tsc --noEmit
@@ -59,18 +63,27 @@ exceptional program state. `if (!result.ok) { ... }` is how callers branch on it
 `interface/` layer translates a failed `Result` into an HTTP exception (`BadRequestException`,
 `ConflictException`, etc.) — `domain/` and `application/` never know about HTTP status codes.
 
-**Auth, deliberately stubbed for now**: `interface/user-id.decorator.ts` in the `credits` module
-reads a trusted `x-user-id` header — a placeholder until real Google/Apple Sign-In exists. Every
-use case just takes a plain `userId: string` and has no idea how it was authenticated. When real
-auth is wired up, only this one file (the `interface` layer) should need to change.
+**Auth, deliberately stubbed for now**: `shared/http/user-id.decorator.ts` reads a trusted
+`x-user-id` header — a placeholder until real Google/Apple Sign-In exists. Every use case just
+takes a plain `userId: string` and has no idea how it was authenticated. It lives in `shared/`
+(not inside one module) because every module that needs a caller's identity uses this same
+decorator — `credits` and `properties` both do already. When real auth is wired up, only this one
+file should need to change.
+
+**File storage**: `shared/storage/file-storage.port.ts` is the same kind of cross-module port, for
+files instead of identity — `properties`' document/photo upload use cases depend on
+`FileStoragePort`, never on `@aws-sdk/client-s3` directly. `shared/storage/s3-file-storage.ts` is
+the one concrete adapter (works against MinIO locally and real S3/R2 in other environments, purely
+via the `S3_*` env vars in `.env.example`).
 
 ## Adding a new module
 
-Copy the shape of `src/modules/credits/` — it's a complete, real example, not a stub. New modules
-this backend will need: **auth/users** (Google/Apple Sign-In, issuing the `userId` the other
-modules already expect), **purchases** (verifying Play/App Store receipts server-side before
-calling `GrantCreditsUseCase`), and an **AI proxy** (the actual LLM calls, debiting credits via
-`DebitCreditsUseCase` atomically around each call).
+Copy the shape of `src/modules/credits/` (ledger + transactions) or `src/modules/properties/`
+(entity with immutable mutations, file uploads via a port) — both are complete, real examples, not
+stubs. New modules this backend will still need: **auth/users** (Google/Apple Sign-In, issuing the
+`userId` the other modules already expect), **purchases** (verifying Play/App Store receipts
+server-side before calling `GrantCreditsUseCase`), and an **AI proxy** (the actual LLM calls,
+debiting credits via `DebitCreditsUseCase` atomically around each call).
 
 ## Why MongoDB (not the more obvious Postgres choice for a ledger)
 
