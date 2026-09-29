@@ -57,13 +57,11 @@ describe('apiClient', () => {
   });
 
   it('resolves undefined on a 204 response', async () => {
-    globalThis.fetch = jest
-      .fn()
-      .mockResolvedValue({
-        status: 204,
-        ok: true,
-        text: () => Promise.resolve(''),
-      }) as unknown as typeof fetch;
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      status: 204,
+      ok: true,
+      text: () => Promise.resolve(''),
+    }) as unknown as typeof fetch;
 
     const result = await apiClient.del('/properties/1');
 

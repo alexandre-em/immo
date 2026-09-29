@@ -107,8 +107,8 @@ export async function processQueue(
     const syncStatus: SyncStatus = hasError
       ? 'error'
       : stillQueued
-        ? 'pending'
-        : 'synced';
+      ? 'pending'
+      : 'synced';
 
     propertyPatches.push({
       localId,

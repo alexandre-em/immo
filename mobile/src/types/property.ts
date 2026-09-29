@@ -1,7 +1,10 @@
 export type PropertyKind = 'apartment' | 'house';
 export type TransactionType = 'buy' | 'rent';
 export type PropertyStatus =
-  'to_visit' | 'visited' | 'negotiating' | 'abandoned';
+  | 'to_visit'
+  | 'visited'
+  | 'negotiating'
+  | 'abandoned';
 
 export type DocumentCategory = 'condo' | 'tax' | 'energy';
 export type DocumentStatus = 'received' | 'requested' | 'missing';
