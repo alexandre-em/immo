@@ -29,6 +29,11 @@ export type TagSentiment = 'positive' | 'negative';
 
 export interface Tag {
   id: string;
+  /** Set once this tag's own add-tag mutation has synced — see
+   * src/sync/processQueue.ts. Removing a tag that has no serverId yet just
+   * cancels its still-queued add, rather than queuing a remove for
+   * something the backend never learned about. */
+  serverId?: string;
   label: string;
   sentiment: TagSentiment;
 }

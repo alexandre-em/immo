@@ -1,4 +1,4 @@
-import { DocumentCategory } from '../types/property';
+import { DocumentCategory, TagSentiment } from '../types/property';
 import {
   CreatePropertyPayload,
   UpdatePropertyPayload,
@@ -38,6 +38,24 @@ export type QueuedMutation =
       type: 'photo';
       fileUri: string;
       mimeType: string;
+    }
+  | {
+      id: string;
+      propertyId: string;
+      type: 'add-tag';
+      /** This tag's stable LOCAL id — reconciled to the backend's real tag
+       * id once this mutation syncs (see processQueue's tag resolution). */
+      localTagId: string;
+      label: string;
+      sentiment: TagSentiment;
+    }
+  | {
+      id: string;
+      propertyId: string;
+      type: 'remove-tag';
+      /** Always a SERVER tag id — removing a tag whose add hasn't synced
+       * yet just cancels the queued add-tag instead (see useAppStore). */
+      tagId: string;
     };
 
 // Plain `Omit<QueuedMutation, 'id'>` collapses to the union's *common* keys

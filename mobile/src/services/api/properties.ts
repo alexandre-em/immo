@@ -4,6 +4,7 @@ import {
   DpeGrade,
   PropertyKind,
   PropertyStatus,
+  TagSentiment,
   TransactionType,
 } from '../../types/property';
 
@@ -36,7 +37,7 @@ export interface RemoteProperty {
   amenities: unknown[];
   photos: string[];
   notes: string;
-  tags: unknown[];
+  tags: Array<{ id: string; label: string; sentiment: TagSentiment }>;
   createdAt: string;
 }
 
@@ -90,6 +91,20 @@ export function updateProperty(
 
 export function softDeleteProperty(serverId: string): Promise<void> {
   return apiClient.post<void>(`/properties/${serverId}/soft-delete`);
+}
+
+export function addPropertyTag(
+  serverId: string,
+  input: { label: string; sentiment: TagSentiment },
+): Promise<RemoteProperty> {
+  return apiClient.post<RemoteProperty>(`/properties/${serverId}/tags`, input);
+}
+
+export function removePropertyTag(
+  serverId: string,
+  tagId: string,
+): Promise<RemoteProperty> {
+  return apiClient.del<RemoteProperty>(`/properties/${serverId}/tags/${tagId}`);
 }
 
 function fileNameFromUri(uri: string, fallbackExt: string): string {
