@@ -11,14 +11,18 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { useSyncOnForeground } from './src/sync/useSyncOnForeground';
+import { useResolvedTheme } from './src/theme/useThemeColors';
 
 function App() {
   useSyncOnForeground();
+  const theme = useResolvedTheme();
 
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <StatusBar barStyle="dark-content" />
+        <StatusBar
+          barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
+        />
         <RootNavigator />
       </SafeAreaProvider>
     </GestureHandlerRootView>
