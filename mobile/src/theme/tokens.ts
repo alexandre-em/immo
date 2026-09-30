@@ -1,4 +1,25 @@
-export const lightColors = {
+export interface ColorTokens {
+  bg: string;
+  surface: string;
+  surface2: string;
+  ink: string;
+  inkMuted: string;
+  line: string;
+  accent: string;
+  accentStrong: string;
+  accentSoft: string;
+  good: string;
+  goodSoft: string;
+  warn: string;
+  warnSoft: string;
+  critical: string;
+  criticalSoft: string;
+  accentDeep: string;
+  accentDeepSoft: string;
+  white: string;
+}
+
+export const lightColors: ColorTokens = {
   bg: '#F3F4F6',
   surface: '#FFFFFF',
   surface2: '#EBEDF1',
@@ -24,9 +45,9 @@ export const lightColors = {
   accentDeepSoft: '#DCEAF3',
 
   white: '#FFFFFF',
-} as const;
+};
 
-export const darkColors = {
+export const darkColors: ColorTokens = {
   bg: '#10141A',
   surface: '#181D24',
   surface2: '#222831',
@@ -52,9 +73,7 @@ export const darkColors = {
   accentDeepSoft: '#14324A',
 
   white: '#FFFFFF',
-} as const;
-
-export type ColorTokens = typeof lightColors;
+};
 
 export const fonts = {
   display: 'PlusJakartaSans-Bold',
