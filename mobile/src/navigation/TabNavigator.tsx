@@ -7,6 +7,7 @@ import { useThemeColors } from '../theme/useThemeColors';
 import { TabParamList } from './types';
 import { PropertiesListScreen } from '../screens/PropertiesListScreen';
 import { ComparisonScreen } from '../screens/ComparisonScreen';
+import { PurchasesScreen } from '../screens/PurchasesScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -16,6 +17,7 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const TAB_GLYPH: Record<keyof TabParamList, string> = {
   Properties: '⌂',
   Compare: '▤',
+  Purchases: '€',
   Profile: '☺',
 };
 
@@ -23,6 +25,7 @@ const TAB_GLYPH: Record<keyof TabParamList, string> = {
 const TAB_LABEL: Record<keyof TabParamList, string> = {
   Properties: 'Biens',
   Compare: 'Comparer',
+  Purchases: 'Achats',
   Profile: 'Profil',
 };
 
@@ -76,6 +79,7 @@ export function TabNavigator() {
     >
       <Tab.Screen name="Properties" component={PropertiesListScreen} />
       <Tab.Screen name="Compare" component={ComparisonScreen} />
+      <Tab.Screen name="Purchases" component={PurchasesScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

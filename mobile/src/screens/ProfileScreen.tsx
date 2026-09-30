@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
 
 import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
 import { useThemeColors } from '../theme/useThemeColors';
@@ -10,13 +8,10 @@ import { useAppStore } from '../store/useAppStore';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { FormField } from '../components/FormField';
 import { parseDigits } from '../utils/format';
-import { RootStackParamList } from '../navigation/types';
 
 export function ProfileScreen() {
   const colors = useThemeColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const budget = useAppStore(s => s.budget);
   const setBudget = useAppStore(s => s.setBudget);
   const themeMode = useAppStore(s => s.themeMode);
@@ -113,19 +108,6 @@ export function ProfileScreen() {
 
           <Pressable onPress={handleSaveBudget} style={styles.saveButton}>
             <Text style={styles.saveLabel}>Enregistrer le budget</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Achats</Text>
-          <Text style={styles.cardHint}>
-            Retirer les pubs, acheter des crédits, restaurer vos achats.
-          </Text>
-          <Pressable
-            style={styles.saveButton}
-            onPress={() => navigation.navigate('Purchases')}
-          >
-            <Text style={styles.saveLabel}>Gérer les achats</Text>
           </Pressable>
         </View>
 

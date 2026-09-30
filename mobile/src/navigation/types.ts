@@ -3,11 +3,11 @@ export type RootStackParamList = {
   AddProperty: undefined;
   Visit: { propertyId: string };
   PropertyDetail: { propertyId: string };
-  Purchases: undefined;
 };
 
 export type TabParamList = {
   Properties: undefined;
   Compare: undefined;
+  Purchases: undefined;
   Profile: undefined;
 };

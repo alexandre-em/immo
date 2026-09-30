@@ -9,13 +9,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
 
 import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
 import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
-import { RootStackParamList } from '../navigation/types';
 import { PurchaseRow } from '../components/PurchaseRow';
 import { getBalance } from '../services/api/credits';
 import {
@@ -28,8 +25,6 @@ import {
 export function PurchasesScreen() {
   const colors = useThemeColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const adsRemoved = useAppStore(s => s.adsRemoved);
   const credits = useAppStore(s => s.credits);
   const setCredits = useAppStore(s => s.setCredits);
@@ -85,13 +80,6 @@ export function PurchasesScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Pressable
-          accessibilityLabel="Retour"
-          onPress={() => navigation.goBack()}
-          style={styles.back}
-        >
-          <Text style={styles.backGlyph}>‹</Text>
-        </Pressable>
         <Text style={styles.title}>Achats</Text>
       </View>
 
@@ -170,17 +158,6 @@ const makeStyles = (colors: ColorTokens) =>
       paddingTop: spacing.sm,
       paddingBottom: spacing.md,
     },
-    back: {
-      width: 36,
-      height: 36,
-      borderRadius: radius.circle,
-      borderWidth: 1,
-      borderColor: colors.line,
-      backgroundColor: colors.surface,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    backGlyph: { fontSize: 20, color: colors.ink, marginTop: -2 },
     title: {
       fontFamily: fonts.displayExtraBold,
       fontSize: 19,

@@ -11,7 +11,6 @@ import { TabNavigator } from './TabNavigator';
 import { AddPropertyScreen } from '../screens/AddPropertyScreen';
 import { VisitScreen } from '../screens/VisitScreen';
 import { PropertyDetailScreen } from '../screens/PropertyDetailScreen';
-import { PurchasesScreen } from '../screens/PurchasesScreen';
 import { useResolvedTheme, useThemeColors } from '../theme/useThemeColors';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -52,7 +51,6 @@ export function RootNavigator() {
         <Stack.Screen name="AddProperty" component={AddPropertyScreen} />
         <Stack.Screen name="Visit" component={VisitScreen} />
         <Stack.Screen name="PropertyDetail" component={PropertyDetailScreen} />
-        <Stack.Screen name="Purchases" component={PurchasesScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
