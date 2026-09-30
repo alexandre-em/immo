@@ -1,20 +1,26 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { FormField } from '../components/FormField';
 import { parseDigits } from '../utils/format';
 import { RootStackParamList } from '../navigation/types';
 
 export function ProfileScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const budget = useAppStore(s => s.budget);
   const setBudget = useAppStore(s => s.setBudget);
+  const themeMode = useAppStore(s => s.themeMode);
+  const setThemeMode = useAppStore(s => s.setThemeMode);
 
   const [idealBuy, setIdealBuy] = useState(budget.idealBuy?.toString() ?? '');
   const [maxBuy, setMaxBuy] = useState(budget.maxBuy?.toString() ?? '');
@@ -36,6 +42,23 @@ export function ProfileScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Profil</Text>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Apparence</Text>
+          <Text style={styles.cardHint}>
+            Choisissez le thème de l'application, ou suivez le réglage de votre
+            téléphone.
+          </Text>
+          <SegmentedControl
+            value={themeMode}
+            onChange={setThemeMode}
+            options={[
+              { value: 'light', label: 'Clair' },
+              { value: 'dark', label: 'Sombre' },
+              { value: 'system', label: 'Système' },
+            ]}
+          />
+        </View>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Mon budget</Text>
@@ -117,50 +140,59 @@ export function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: spacing.xxl },
-  title: {
-    fontFamily: fonts.displayExtraBold,
-    fontSize: 24,
-    color: colors.ink,
-    marginBottom: spacing.xs,
-  },
-  card: {
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    gap: spacing.sm,
-  },
-  cardTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  cardHint: {
-    fontFamily: fonts.regular,
-    fontSize: 11.5,
-    color: colors.inkMuted,
-    lineHeight: 16,
-    marginTop: -4,
-  },
-  flexItem: { flex: 1 },
-  groupLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: 11,
-    color: colors.inkMuted,
-    marginTop: spacing.xs,
-  },
-  row: { flexDirection: 'row', gap: spacing.md },
-  saveButton: {
-    marginTop: spacing.sm,
-    padding: 12,
-    borderRadius: radius.md,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-  },
-  saveLabel: { color: colors.white, fontFamily: fonts.semibold, fontSize: 13 },
-  aboutText: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    color: colors.inkMuted,
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    content: {
+      padding: spacing.xl,
+      gap: spacing.lg,
+      paddingBottom: spacing.xxl,
+    },
+    title: {
+      fontFamily: fonts.displayExtraBold,
+      fontSize: 24,
+      color: colors.ink,
+      marginBottom: spacing.xs,
+    },
+    card: {
+      padding: spacing.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+      gap: spacing.sm,
+    },
+    cardTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+    cardHint: {
+      fontFamily: fonts.regular,
+      fontSize: 11.5,
+      color: colors.inkMuted,
+      lineHeight: 16,
+      marginTop: -4,
+    },
+    flexItem: { flex: 1 },
+    groupLabel: {
+      fontFamily: fonts.semibold,
+      fontSize: 11,
+      color: colors.inkMuted,
+      marginTop: spacing.xs,
+    },
+    row: { flexDirection: 'row', gap: spacing.md },
+    saveButton: {
+      marginTop: spacing.sm,
+      padding: 12,
+      borderRadius: radius.md,
+      backgroundColor: colors.accent,
+      alignItems: 'center',
+    },
+    saveLabel: {
+      color: colors.white,
+      fontFamily: fonts.semibold,
+      fontSize: 13,
+    },
+    aboutText: {
+      fontFamily: fonts.regular,
+      fontSize: 12,
+      color: colors.inkMuted,
+    },
+  });
