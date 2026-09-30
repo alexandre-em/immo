@@ -44,6 +44,7 @@ export class MongoPropertiesRepository implements PropertiesRepository {
         chargesMonthly: property.chargesMonthly,
         dpe: property.dpe,
         contact: property.contact,
+        listingUrl: property.listingUrl,
         status: property.status,
         manualRank: property.manualRank,
         documents: property.documents,
@@ -77,6 +78,7 @@ function toDomain(doc: PropertyDocument): Property {
     chargesMonthly: doc.chargesMonthly,
     dpe: doc.dpe,
     contact: doc.contact,
+    listingUrl: doc.listingUrl,
     status: doc.status,
     manualRank: doc.manualRank,
     // Mongoose subdocuments aren't plain objects (they carry their own methods/

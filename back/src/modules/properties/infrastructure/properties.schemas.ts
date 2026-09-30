@@ -45,6 +45,7 @@ export interface PropertyDocument extends Document<string> {
   chargesMonthly?: number;
   dpe?: DpeGrade;
   contact?: string;
+  listingUrl?: string;
   status: PropertyStatus;
   manualRank: number;
   documents: DocumentItemSubdocument[];
@@ -112,6 +113,7 @@ export const PropertySchema = new Schema<PropertyDocument>(
     chargesMonthly: { type: Number },
     dpe: { type: String, enum: ['A', 'B', 'C', 'D', 'E', 'F', 'G'] },
     contact: { type: String },
+    listingUrl: { type: String },
     status: {
       type: String,
       required: true,

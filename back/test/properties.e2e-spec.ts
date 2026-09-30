@@ -76,6 +76,29 @@ describe('Properties (e2e)', () => {
     expect(response.body.createdAt).toEqual(expect.any(String));
   });
 
+  it('creates a property with a listing URL and returns it as-is', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/properties')
+      .set('x-user-id', 'user-e2e-listing-url')
+      .send({
+        ...validPayload,
+        listingUrl: 'https://www.seloger.com/annonces/12345',
+      })
+      .expect(201);
+
+    expect(response.body.listingUrl).toBe(
+      'https://www.seloger.com/annonces/12345',
+    );
+  });
+
+  it('rejects a malformed listing URL with 400', () => {
+    return request(app.getHttpServer())
+      .post('/properties')
+      .set('x-user-id', 'user-e2e-listing-url-bad')
+      .send({ ...validPayload, listingUrl: 'not-a-url' })
+      .expect(400);
+  });
+
   it('increments manualRank per owner across successive creations', async () => {
     await request(app.getHttpServer())
       .post('/properties')
@@ -535,6 +558,24 @@ describe('Properties (e2e)', () => {
 
       expect(fetched.body.price).toBe(300000);
       expect(fetched.body.status).toBe('negotiating');
+    });
+
+    it('sets the listing URL', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/properties')
+        .set('x-user-id', 'user-e2e-update-listing-url')
+        .send(validPayload)
+        .expect(201);
+
+      const response = await request(app.getHttpServer())
+        .patch(`/properties/${created.body.id}`)
+        .set('x-user-id', 'user-e2e-update-listing-url')
+        .send({ listingUrl: 'https://www.seloger.com/annonces/12345' })
+        .expect(200);
+
+      expect(response.body.listingUrl).toBe(
+        'https://www.seloger.com/annonces/12345',
+      );
     });
 
     it('rejects a patch that would produce an invalid state with 400', async () => {

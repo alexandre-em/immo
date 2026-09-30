@@ -53,6 +53,28 @@ describe('PropertyResponseMapper', () => {
     expect(JSON.stringify(response)).not.toContain('fake://');
   });
 
+  it('includes the listing URL when the property has one', async () => {
+    const repo = new FakePropertiesRepository();
+    const storage = new FakeFileStorage();
+    const mapper = new PropertyResponseMapper(storage);
+
+    const created = await new CreatePropertyUseCase(repo).execute({
+      userId: 'u1',
+      address: '12 rue des Lilas, Lyon 6e',
+      kind: 'apartment',
+      transaction: 'buy',
+      price: 285000,
+      surface: 62,
+      rooms: 3,
+      listingUrl: 'https://www.seloger.com/annonces/12345',
+    });
+    if (!created.ok) throw created.error;
+
+    const response = await mapper.toResponse(created.value.property);
+
+    expect(response.listingUrl).toBe('https://www.seloger.com/annonces/12345');
+  });
+
   it('returns empty documents/photos without calling the storage port', async () => {
     const repo = new FakePropertiesRepository();
     const storage = new FakeFileStorage();

@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsPositive,
   IsString,
+  IsUrl,
   Min,
   MinLength,
 } from 'class-validator';
@@ -53,4 +54,8 @@ export class CreatePropertyDto {
   @IsOptional()
   @IsString()
   contact?: string;
+
+  @IsOptional()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  listingUrl?: string;
 }

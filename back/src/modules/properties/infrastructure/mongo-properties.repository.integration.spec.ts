@@ -127,6 +127,26 @@ describe('MongoPropertiesRepository (integration)', () => {
         },
       ]);
     });
+
+    it('round-trips the listing URL', async () => {
+      const created = await new CreatePropertyUseCase(repository).execute({
+        userId: 'u1',
+        address: '12 rue des Lilas, Lyon 6e',
+        kind: 'apartment',
+        transaction: 'buy',
+        price: 285000,
+        surface: 62,
+        rooms: 3,
+        listingUrl: 'https://www.seloger.com/annonces/12345',
+      });
+      if (!created.ok) throw created.error;
+
+      const reloaded = await repository.findById(created.value.property.id);
+
+      expect(reloaded?.listingUrl).toBe(
+        'https://www.seloger.com/annonces/12345',
+      );
+    });
   });
 
   describe('soft-deleted properties', () => {

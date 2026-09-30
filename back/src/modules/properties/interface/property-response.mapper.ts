@@ -46,6 +46,7 @@ export class PropertyResponseMapper {
       chargesMonthly: property.chargesMonthly,
       dpe: property.dpe,
       contact: property.contact,
+      listingUrl: property.listingUrl,
       status: property.status,
       manualRank: property.manualRank,
       documents,

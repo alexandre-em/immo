@@ -113,9 +113,7 @@ describe('Property', () => {
   });
 
   it('rejects a listing URL that is not a valid absolute http(s) URL', () => {
-    const result = Property.create(
-      validProps({ listingUrl: 'not-a-url' }),
-    );
+    const result = Property.create(validProps({ listingUrl: 'not-a-url' }));
 
     expect(result.ok).toBe(false);
     if (result.ok) return;

@@ -25,6 +25,7 @@ export interface CreatePropertyInput {
   chargesMonthly?: number;
   dpe?: DpeGrade;
   contact?: string;
+  listingUrl?: string;
 }
 
 export interface CreatePropertyOutput {
