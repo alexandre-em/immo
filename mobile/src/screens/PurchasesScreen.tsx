@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -12,7 +12,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
 import { RootStackParamList } from '../navigation/types';
 import { PurchaseRow } from '../components/PurchaseRow';
@@ -25,6 +26,8 @@ import {
 } from '../services/purchases';
 
 export function PurchasesScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const adsRemoved = useAppStore(s => s.adsRemoved);
@@ -156,102 +159,111 @@ export function PurchasesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-  },
-  back: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.circle,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backGlyph: { fontSize: 20, color: colors.ink, marginTop: -2 },
-  title: {
-    fontFamily: fonts.displayExtraBold,
-    fontSize: 19,
-    color: colors.ink,
-  },
-  content: { padding: spacing.xl, gap: spacing.lg, paddingBottom: spacing.xxl },
-  section: { gap: spacing.sm },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-  },
-  sectionTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  balance: {
-    fontFamily: fonts.monoSemibold,
-    fontSize: 12.5,
-    color: colors.accentDeep,
-  },
-  sectionHint: {
-    fontFamily: fonts.regular,
-    fontSize: 11.5,
-    color: colors.inkMuted,
-    lineHeight: 16,
-  },
-  packGrid: { flexDirection: 'row', gap: spacing.sm },
-  packCard: {
-    flex: 1,
-    minHeight: 84,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    padding: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-  },
-  packCredits: {
-    fontFamily: fonts.displayExtraBold,
-    fontSize: 18,
-    color: colors.ink,
-  },
-  packUnit: {
-    fontFamily: fonts.regular,
-    fontSize: 10.5,
-    color: colors.inkMuted,
-  },
-  packPrice: {
-    fontFamily: fonts.monoSemibold,
-    fontSize: 12,
-    color: colors.accentStrong,
-    marginTop: 4,
-  },
-  restoreCard: {
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.accentDeepSoft,
-    gap: spacing.sm,
-  },
-  restoreHint: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    color: colors.accentDeep,
-    lineHeight: 17,
-  },
-  restoreButton: {
-    alignSelf: 'flex-start',
-    paddingVertical: 10,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.accentDeep,
-  },
-  restoreLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: 12.5,
-    color: colors.white,
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.sm,
+      paddingBottom: spacing.md,
+    },
+    back: {
+      width: 36,
+      height: 36,
+      borderRadius: radius.circle,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    backGlyph: { fontSize: 20, color: colors.ink, marginTop: -2 },
+    title: {
+      fontFamily: fonts.displayExtraBold,
+      fontSize: 19,
+      color: colors.ink,
+    },
+    content: {
+      padding: spacing.xl,
+      gap: spacing.lg,
+      paddingBottom: spacing.xxl,
+    },
+    section: { gap: spacing.sm },
+    sectionHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+    },
+    sectionTitle: {
+      fontFamily: fonts.semibold,
+      fontSize: 14,
+      color: colors.ink,
+    },
+    balance: {
+      fontFamily: fonts.monoSemibold,
+      fontSize: 12.5,
+      color: colors.accentDeep,
+    },
+    sectionHint: {
+      fontFamily: fonts.regular,
+      fontSize: 11.5,
+      color: colors.inkMuted,
+      lineHeight: 16,
+    },
+    packGrid: { flexDirection: 'row', gap: spacing.sm },
+    packCard: {
+      flex: 1,
+      minHeight: 84,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 2,
+      padding: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+    },
+    packCredits: {
+      fontFamily: fonts.displayExtraBold,
+      fontSize: 18,
+      color: colors.ink,
+    },
+    packUnit: {
+      fontFamily: fonts.regular,
+      fontSize: 10.5,
+      color: colors.inkMuted,
+    },
+    packPrice: {
+      fontFamily: fonts.monoSemibold,
+      fontSize: 12,
+      color: colors.accentStrong,
+      marginTop: 4,
+    },
+    restoreCard: {
+      padding: spacing.lg,
+      borderRadius: radius.lg,
+      backgroundColor: colors.accentDeepSoft,
+      gap: spacing.sm,
+    },
+    restoreHint: {
+      fontFamily: fonts.regular,
+      fontSize: 12,
+      color: colors.accentDeep,
+      lineHeight: 17,
+    },
+    restoreButton: {
+      alignSelf: 'flex-start',
+      paddingVertical: 10,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.accentDeep,
+    },
+    restoreLabel: {
+      fontFamily: fonts.semibold,
+      fontSize: 12.5,
+      color: colors.white,
+    },
+  });

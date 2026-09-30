@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, fonts, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
 import { computeScore } from '../utils/score';
 import { sortByManualRank } from '../utils/ranking';
@@ -11,6 +12,8 @@ import { ComparisonTable } from '../components/ComparisonTable';
 import { WeightedScoreBar } from '../components/WeightedScoreBar';
 
 export function ComparisonScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const properties = useAppStore(s => s.properties);
   const budget = useAppStore(s => s.budget);
   const moveRank = useAppStore(s => s.moveRank);
@@ -81,39 +84,40 @@ export function ComparisonScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  empty: {
-    padding: spacing.xl,
-    fontFamily: fonts.regular,
-    color: colors.inkMuted,
-    textAlign: 'center',
-    marginTop: spacing.xxl,
-  },
-  header: { padding: spacing.xl, paddingBottom: spacing.sm },
-  title: {
-    fontFamily: fonts.displayExtraBold,
-    fontSize: 19,
-    color: colors.ink,
-  },
-  content: { padding: spacing.xl, paddingTop: spacing.sm, gap: spacing.xxl },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: spacing.sm,
-  },
-  sectionLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: colors.inkMuted,
-    marginBottom: spacing.sm,
-  },
-  sectionHint: {
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    color: colors.inkMuted,
-  },
-  rankList: { gap: spacing.sm },
-  scoreList: { gap: spacing.md },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    empty: {
+      padding: spacing.xl,
+      fontFamily: fonts.regular,
+      color: colors.inkMuted,
+      textAlign: 'center',
+      marginTop: spacing.xxl,
+    },
+    header: { padding: spacing.xl, paddingBottom: spacing.sm },
+    title: {
+      fontFamily: fonts.displayExtraBold,
+      fontSize: 19,
+      color: colors.ink,
+    },
+    content: { padding: spacing.xl, paddingTop: spacing.sm, gap: spacing.xxl },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      marginBottom: spacing.sm,
+    },
+    sectionLabel: {
+      fontFamily: fonts.semibold,
+      fontSize: 12,
+      color: colors.inkMuted,
+      marginBottom: spacing.sm,
+    },
+    sectionHint: {
+      fontFamily: fonts.regular,
+      fontSize: 11,
+      color: colors.inkMuted,
+    },
+    rankList: { gap: spacing.sm },
+    scoreList: { gap: spacing.md },
+  });

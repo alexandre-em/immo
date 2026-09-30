@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -11,7 +11,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { FormField } from '../components/FormField';
@@ -20,6 +21,8 @@ import { PropertyKind, TransactionType } from '../types/property';
 import { parseDigits } from '../utils/format';
 
 export function AddPropertyScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const addProperty = useAppStore(s => s.addProperty);
@@ -160,68 +163,69 @@ export function AddPropertyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.xl,
-    paddingBottom: spacing.sm,
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.circle,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backGlyph: { fontSize: 20, color: colors.ink, marginTop: -2 },
-  title: {
-    fontFamily: fonts.displayExtraBold,
-    fontSize: 20,
-    color: colors.ink,
-  },
-  form: { padding: spacing.xl, gap: spacing.lg + 2 },
-  row: { flexDirection: 'row', gap: spacing.md },
-  flexItem: { flex: 1 },
-  label: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: colors.inkMuted,
-    marginBottom: 6,
-  },
-  infoBox: {
-    flexDirection: 'row',
-    padding: spacing.md + 2,
-    borderRadius: radius.lg,
-    backgroundColor: colors.accentSoft,
-  },
-  infoText: {
-    flex: 1,
-    fontFamily: fonts.regular,
-    fontSize: 12.5,
-    color: colors.accentStrong,
-    lineHeight: 18,
-  },
-  footer: {
-    padding: spacing.xl,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  submitButton: {
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-  },
-  submitLabel: {
-    color: colors.white,
-    fontFamily: fonts.semibold,
-    fontSize: 14.5,
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: spacing.xl,
+      paddingBottom: spacing.sm,
+    },
+    backButton: {
+      width: 36,
+      height: 36,
+      borderRadius: radius.circle,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    backGlyph: { fontSize: 20, color: colors.ink, marginTop: -2 },
+    title: {
+      fontFamily: fonts.displayExtraBold,
+      fontSize: 20,
+      color: colors.ink,
+    },
+    form: { padding: spacing.xl, gap: spacing.lg + 2 },
+    row: { flexDirection: 'row', gap: spacing.md },
+    flexItem: { flex: 1 },
+    label: {
+      fontFamily: fonts.semibold,
+      fontSize: 12,
+      color: colors.inkMuted,
+      marginBottom: 6,
+    },
+    infoBox: {
+      flexDirection: 'row',
+      padding: spacing.md + 2,
+      borderRadius: radius.lg,
+      backgroundColor: colors.accentSoft,
+    },
+    infoText: {
+      flex: 1,
+      fontFamily: fonts.regular,
+      fontSize: 12.5,
+      color: colors.accentStrong,
+      lineHeight: 18,
+    },
+    footer: {
+      padding: spacing.xl,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    submitButton: {
+      padding: 14,
+      borderRadius: radius.md,
+      backgroundColor: colors.accent,
+      alignItems: 'center',
+    },
+    submitLabel: {
+      color: colors.white,
+      fontFamily: fonts.semibold,
+      fontSize: 14.5,
+    },
+  });

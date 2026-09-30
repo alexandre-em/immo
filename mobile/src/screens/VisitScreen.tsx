@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Alert,
   Pressable,
@@ -16,7 +16,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { launchImageLibrary } from 'react-native-image-picker';
 
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
 import { RootStackParamList } from '../navigation/types';
 import { PhotoGrid } from '../components/PhotoGrid';
@@ -27,6 +28,8 @@ import { ChecklistPreview } from '../components/ChecklistPreview';
 type Props = NativeStackScreenProps<RootStackParamList, 'Visit'>;
 
 export function VisitScreen({ route }: Props) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { propertyId } = route.params;
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -147,89 +150,90 @@ export function VisitScreen({ route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  missing: {
-    padding: spacing.xl,
-    fontFamily: fonts.regular,
-    color: colors.inkMuted,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.xl,
-    paddingBottom: spacing.sm,
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.circle,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backGlyph: { fontSize: 20, color: colors.ink, marginTop: -2 },
-  title: {
-    fontFamily: fonts.displayExtraBold,
-    fontSize: 19,
-    color: colors.ink,
-  },
-  subtitle: {
-    fontFamily: fonts.regular,
-    fontSize: 11.5,
-    color: colors.inkMuted,
-  },
-  content: { padding: spacing.xl, gap: spacing.xxl },
-  section: { gap: spacing.sm },
-  sectionLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: colors.inkMuted,
-    marginBottom: spacing.sm,
-  },
-  voiceButton: {
-    alignSelf: 'flex-start',
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accentSoft,
-    marginBottom: spacing.sm,
-  },
-  voiceLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: 12.5,
-    color: colors.accentStrong,
-  },
-  textarea: {
-    minHeight: 72,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 9,
-    padding: 12,
-    fontFamily: fonts.regular,
-    fontSize: 13.5,
-    color: colors.ink,
-    backgroundColor: colors.surface,
-    textAlignVertical: 'top',
-  },
-  footer: {
-    padding: spacing.xl,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  finishButton: {
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-  },
-  finishLabel: {
-    color: colors.white,
-    fontFamily: fonts.semibold,
-    fontSize: 14.5,
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    missing: {
+      padding: spacing.xl,
+      fontFamily: fonts.regular,
+      color: colors.inkMuted,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: spacing.xl,
+      paddingBottom: spacing.sm,
+    },
+    backButton: {
+      width: 36,
+      height: 36,
+      borderRadius: radius.circle,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    backGlyph: { fontSize: 20, color: colors.ink, marginTop: -2 },
+    title: {
+      fontFamily: fonts.displayExtraBold,
+      fontSize: 19,
+      color: colors.ink,
+    },
+    subtitle: {
+      fontFamily: fonts.regular,
+      fontSize: 11.5,
+      color: colors.inkMuted,
+    },
+    content: { padding: spacing.xl, gap: spacing.xxl },
+    section: { gap: spacing.sm },
+    sectionLabel: {
+      fontFamily: fonts.semibold,
+      fontSize: 12,
+      color: colors.inkMuted,
+      marginBottom: spacing.sm,
+    },
+    voiceButton: {
+      alignSelf: 'flex-start',
+      paddingVertical: 9,
+      paddingHorizontal: 14,
+      borderRadius: radius.pill,
+      backgroundColor: colors.accentSoft,
+      marginBottom: spacing.sm,
+    },
+    voiceLabel: {
+      fontFamily: fonts.semibold,
+      fontSize: 12.5,
+      color: colors.accentStrong,
+    },
+    textarea: {
+      minHeight: 72,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 9,
+      padding: 12,
+      fontFamily: fonts.regular,
+      fontSize: 13.5,
+      color: colors.ink,
+      backgroundColor: colors.surface,
+      textAlignVertical: 'top',
+    },
+    footer: {
+      padding: spacing.xl,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    finishButton: {
+      padding: 14,
+      borderRadius: radius.md,
+      backgroundColor: colors.accent,
+      alignItems: 'center',
+    },
+    finishLabel: {
+      color: colors.white,
+      fontFamily: fonts.semibold,
+      fontSize: 14.5,
+    },
+  });

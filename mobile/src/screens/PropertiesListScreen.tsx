@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
 import { Chip } from '../components/Chip';
 import { PropertyCard } from '../components/PropertyCard';
@@ -22,11 +23,13 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'negotiating', label: 'Négociation' },
 ];
 
-function ItemSeparator() {
+function Separator({ styles }: { styles: ReturnType<typeof makeStyles> }) {
   return <View style={styles.separator} />;
 }
 
 export function PropertiesListScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const properties = useAppStore(s => s.properties);
@@ -97,7 +100,8 @@ export function PropertiesListScreen() {
             onRankDown={() => moveRank(item.id, 1)}
           />
         )}
-        ItemSeparatorComponent={ItemSeparator}
+        // eslint-disable-next-line react/no-unstable-nested-components -- required render-prop shape from FlatList's API; Separator itself is a stable, module-level component.
+        ItemSeparatorComponent={() => <Separator styles={styles} />}
         ListEmptyComponent={
           <Text style={styles.empty}>Aucun bien dans cette catégorie.</Text>
         }
@@ -122,103 +126,104 @@ export function PropertiesListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
-  },
-  greeting: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    color: colors.inkMuted,
-    marginBottom: 2,
-  },
-  title: {
-    fontFamily: fonts.displayExtraBold,
-    fontSize: 24,
-    color: colors.ink,
-  },
-  filterRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
-  },
-  sortRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.sm,
-  },
-  sortCount: {
-    fontFamily: fonts.regular,
-    fontSize: 11.5,
-    color: colors.inkMuted,
-  },
-  sortToggle: {
-    fontFamily: fonts.semibold,
-    fontSize: 11.5,
-    color: colors.accentStrong,
-  },
-  separator: { height: spacing.sm + 2 },
-  list: { paddingHorizontal: spacing.xl, paddingBottom: 140 },
-  empty: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    color: colors.inkMuted,
-    textAlign: 'center',
-    marginTop: spacing.xxl,
-  },
-  adStrip: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 38,
-    backgroundColor: colors.surface2,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  adLabel: {
-    fontFamily: fonts.medium,
-    fontSize: 10,
-    letterSpacing: 0.5,
-    color: colors.inkMuted,
-    textTransform: 'uppercase',
-  },
-  adDivider: { width: 1, height: 12, backgroundColor: colors.line },
-  adCta: {
-    fontFamily: fonts.semibold,
-    fontSize: 11,
-    color: colors.accentStrong,
-  },
-  fab: {
-    position: 'absolute',
-    right: spacing.xl,
-    bottom: 56,
-    width: 56,
-    height: 56,
-    borderRadius: radius.circle,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.ink,
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
-  },
-  fabGlyph: {
-    color: colors.white,
-    fontSize: 26,
-    fontFamily: fonts.medium,
-    marginTop: -2,
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    header: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.sm,
+      paddingBottom: spacing.xs,
+    },
+    greeting: {
+      fontFamily: fonts.regular,
+      fontSize: 12,
+      color: colors.inkMuted,
+      marginBottom: 2,
+    },
+    title: {
+      fontFamily: fonts.displayExtraBold,
+      fontSize: 24,
+      color: colors.ink,
+    },
+    filterRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.sm,
+    },
+    sortRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: spacing.xl,
+      paddingBottom: spacing.sm,
+    },
+    sortCount: {
+      fontFamily: fonts.regular,
+      fontSize: 11.5,
+      color: colors.inkMuted,
+    },
+    sortToggle: {
+      fontFamily: fonts.semibold,
+      fontSize: 11.5,
+      color: colors.accentStrong,
+    },
+    separator: { height: spacing.sm + 2 },
+    list: { paddingHorizontal: spacing.xl, paddingBottom: 140 },
+    empty: {
+      fontFamily: fonts.regular,
+      fontSize: 13,
+      color: colors.inkMuted,
+      textAlign: 'center',
+      marginTop: spacing.xxl,
+    },
+    adStrip: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: 38,
+      backgroundColor: colors.surface2,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+    },
+    adLabel: {
+      fontFamily: fonts.medium,
+      fontSize: 10,
+      letterSpacing: 0.5,
+      color: colors.inkMuted,
+      textTransform: 'uppercase',
+    },
+    adDivider: { width: 1, height: 12, backgroundColor: colors.line },
+    adCta: {
+      fontFamily: fonts.semibold,
+      fontSize: 11,
+      color: colors.accentStrong,
+    },
+    fab: {
+      position: 'absolute',
+      right: spacing.xl,
+      bottom: 56,
+      width: 56,
+      height: 56,
+      borderRadius: radius.circle,
+      backgroundColor: colors.accent,
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: colors.ink,
+      shadowOpacity: 0.28,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 4,
+    },
+    fabGlyph: {
+      color: colors.white,
+      fontSize: 26,
+      fontFamily: fonts.medium,
+      marginTop: -2,
+    },
+  });

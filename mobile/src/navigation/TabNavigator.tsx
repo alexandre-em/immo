@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { colors, fonts } from '../theme/tokens';
+import { ColorTokens, fonts } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { TabParamList } from './types';
 import { PropertiesListScreen } from '../screens/PropertiesListScreen';
 import { ComparisonScreen } from '../screens/ComparisonScreen';
@@ -28,9 +29,13 @@ const TAB_LABEL: Record<keyof TabParamList, string> = {
 function TabIcon({
   route,
   focused,
+  colors,
+  styles,
 }: {
   route: keyof TabParamList;
   focused: boolean;
+  colors: ColorTokens;
+  styles: ReturnType<typeof makeStyles>;
 }) {
   const color = focused ? colors.accent : colors.inkMuted;
   return (
@@ -49,6 +54,9 @@ function TabIcon({
 }
 
 export function TabNavigator() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -57,7 +65,12 @@ export function TabNavigator() {
         tabBarStyle: styles.tabBar,
         // eslint-disable-next-line react/no-unstable-nested-components -- required render-prop shape from React Navigation's screenOptions API; TabIcon itself is a stable, module-level component.
         tabBarIcon: ({ focused }) => (
-          <TabIcon route={route.name as keyof TabParamList} focused={focused} />
+          <TabIcon
+            route={route.name as keyof TabParamList}
+            focused={focused}
+            colors={colors}
+            styles={styles}
+          />
         ),
       })}
     >
@@ -68,14 +81,15 @@ export function TabNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabBar: {
-    height: 66,
-    backgroundColor: colors.surface,
-    borderTopColor: colors.line,
-    borderTopWidth: 1,
-  },
-  iconWrap: { alignItems: 'center', gap: 3, paddingTop: 6 },
-  glyph: { fontSize: 18 },
-  label: { fontSize: 10 },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    tabBar: {
+      height: 66,
+      backgroundColor: colors.surface,
+      borderTopColor: colors.line,
+      borderTopWidth: 1,
+    },
+    iconWrap: { alignItems: 'center', gap: 3, paddingTop: 6 },
+    glyph: { fontSize: 18 },
+    label: { fontSize: 10 },
+  });
