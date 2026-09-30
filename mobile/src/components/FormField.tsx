@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   KeyboardTypeOptions,
   StyleProp,
@@ -8,7 +8,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { colors, fonts } from '../theme/tokens';
+import { ColorTokens, fonts } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 
 interface FormFieldProps {
   label: string;
@@ -31,6 +32,9 @@ export function FormField({
   style,
   onSubmitEditing,
 }: FormFieldProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   return (
     <View style={style}>
       <Text style={styles.label}>{label}</Text>
@@ -47,28 +51,29 @@ export function FormField({
   );
 }
 
-const styles = StyleSheet.create({
-  label: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: colors.inkMuted,
-    marginBottom: 6,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 9,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    fontSize: 14.5,
-    fontFamily: fonts.regular,
-    color: colors.ink,
-    backgroundColor: colors.surface,
-  },
-  inputMono: {
-    fontFamily: fonts.mono,
-    fontSize: 13,
-    paddingVertical: 10,
-    backgroundColor: colors.bg,
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    label: {
+      fontFamily: fonts.semibold,
+      fontSize: 12,
+      color: colors.inkMuted,
+      marginBottom: 6,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 9,
+      paddingVertical: 12,
+      paddingHorizontal: 14,
+      fontSize: 14.5,
+      fontFamily: fonts.regular,
+      color: colors.ink,
+      backgroundColor: colors.surface,
+    },
+    inputMono: {
+      fontFamily: fonts.mono,
+      fontSize: 13,
+      paddingVertical: 10,
+      backgroundColor: colors.bg,
+    },
+  });

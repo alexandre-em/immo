@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius } from '../theme/tokens';
+import { fonts, radius } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { BudgetState, getBudgetFit, getBudgetFor } from '../types/budget';
 import { TransactionType } from '../types/property';
 
@@ -10,21 +11,22 @@ interface BudgetBadgeProps {
   transaction: TransactionType;
 }
 
-const FIT_COLOR = {
-  under_budget: colors.good,
-  within_budget: colors.warn,
-  over_budget: colors.critical,
-};
-
-const FIT_SOFT = {
-  under_budget: colors.goodSoft,
-  within_budget: colors.warnSoft,
-  over_budget: colors.criticalSoft,
-};
-
 export function BudgetBadge({ price, budget, transaction }: BudgetBadgeProps) {
+  const colors = useThemeColors();
+
   const fit = getBudgetFit(price, budget, transaction);
   if (!fit) return null;
+
+  const fitColor = {
+    under_budget: colors.good,
+    within_budget: colors.warn,
+    over_budget: colors.critical,
+  };
+  const fitSoft = {
+    under_budget: colors.goodSoft,
+    within_budget: colors.warnSoft,
+    over_budget: colors.criticalSoft,
+  };
 
   const { max } = getBudgetFor(budget, transaction);
   const label =
@@ -35,8 +37,8 @@ export function BudgetBadge({ price, budget, transaction }: BudgetBadgeProps) {
       : 'Dans le budget';
 
   return (
-    <View style={[styles.badge, { backgroundColor: FIT_SOFT[fit] }]}>
-      <Text style={[styles.label, { color: FIT_COLOR[fit] }]}>{label}</Text>
+    <View style={[styles.badge, { backgroundColor: fitSoft[fit] }]}>
+      <Text style={[styles.label, { color: fitColor[fit] }]}>{label}</Text>
     </View>
   );
 }

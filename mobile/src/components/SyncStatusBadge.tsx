@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius } from '../theme/tokens';
+import { fonts, radius } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { SyncStatus } from '../types/property';
 
 // Deliberately quiet: nothing shows for the common case ('synced'), and even
@@ -10,16 +11,17 @@ const LABEL: Partial<Record<SyncStatus, string>> = {
   error: 'Erreur sync',
 };
 
-const COLOR: Partial<Record<SyncStatus, string>> = {
-  pending: colors.warn,
-  error: colors.critical,
-};
-
 export function SyncStatusBadge({ status }: { status: SyncStatus }) {
+  const colors = useThemeColors();
   const label = LABEL[status];
   if (!label) return null;
 
-  const color = COLOR[status];
+  const colorByStatus: Partial<Record<SyncStatus, string>> = {
+    pending: colors.warn,
+    error: colors.critical,
+  };
+  const color = colorByStatus[status];
+
   return (
     <View style={styles.row}>
       <View style={[styles.dot, { backgroundColor: color }]} />

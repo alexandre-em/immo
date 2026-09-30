@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius } from '../theme/tokens';
+import { ColorTokens, fonts, radius } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 
 interface RankControlsProps {
   rank: number;
@@ -9,6 +10,9 @@ interface RankControlsProps {
 }
 
 export function RankControls({ rank, onUp, onDown }: RankControlsProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   return (
     <View style={styles.row}>
       <View style={styles.badge}>
@@ -36,26 +40,27 @@ export function RankControls({ rank, onUp, onDown }: RankControlsProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  badge: {
-    width: 22,
-    height: 22,
-    borderRadius: radius.circle,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeLabel: { color: colors.white, fontFamily: fonts.mono, fontSize: 11 },
-  arrows: { gap: 3 },
-  arrowButton: {
-    width: 22,
-    height: 18,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  arrowGlyph: { fontSize: 8, color: colors.ink },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    badge: {
+      width: 22,
+      height: 22,
+      borderRadius: radius.circle,
+      backgroundColor: colors.accent,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    badgeLabel: { color: colors.white, fontFamily: fonts.mono, fontSize: 11 },
+    arrows: { gap: 3 },
+    arrowButton: {
+      width: 22,
+      height: 18,
+      borderRadius: 6,
+      borderWidth: 1,
+      borderColor: colors.line,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    arrowGlyph: { fontSize: 8, color: colors.ink },
+  });

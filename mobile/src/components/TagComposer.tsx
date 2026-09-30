@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { TagSentiment } from '../types/property';
 
 interface TagComposerProps {
@@ -8,6 +9,8 @@ interface TagComposerProps {
 }
 
 export function TagComposer({ onSubmit }: TagComposerProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [label, setLabel] = useState('');
   const [sentiment, setSentiment] = useState<TagSentiment>('positive');
   const positive = sentiment === 'positive';
@@ -54,33 +57,38 @@ export function TagComposer({ onSubmit }: TagComposerProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 9,
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    color: colors.ink,
-    backgroundColor: colors.surface,
-  },
-  toggle: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  toggleGlyph: { fontFamily: fonts.semibold, fontSize: 13 },
-  addButton: {
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: radius.sm,
-    backgroundColor: colors.accent,
-  },
-  addLabel: { color: colors.white, fontFamily: fonts.semibold, fontSize: 12.5 },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
+    input: {
+      flex: 1,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 9,
+      paddingVertical: 9,
+      paddingHorizontal: 12,
+      fontFamily: fonts.regular,
+      fontSize: 13,
+      color: colors.ink,
+      backgroundColor: colors.surface,
+    },
+    toggle: {
+      width: 36,
+      height: 36,
+      borderRadius: radius.sm,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    toggleGlyph: { fontFamily: fonts.semibold, fontSize: 13 },
+    addButton: {
+      paddingVertical: 9,
+      paddingHorizontal: 14,
+      borderRadius: radius.sm,
+      backgroundColor: colors.accent,
+    },
+    addLabel: {
+      color: colors.white,
+      fontFamily: fonts.semibold,
+      fontSize: 12.5,
+    },
+  });

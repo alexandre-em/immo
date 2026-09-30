@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../theme/tokens';
+import { ColorTokens, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 
 interface PhotoGridProps {
   photos: string[];
@@ -8,6 +9,9 @@ interface PhotoGridProps {
 }
 
 export function PhotoGrid({ photos, onAdd }: PhotoGridProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   return (
     <View style={styles.grid}>
       {photos.map(uri => (
@@ -24,36 +28,37 @@ export function PhotoGrid({ photos, onAdd }: PhotoGridProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  grid: {
-    width: '100%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  tile: {
-    flexBasis: '31%',
-    aspectRatio: 1,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface2,
-  },
-  addTile: {
-    flexBasis: '31%',
-    aspectRatio: 1,
-    borderRadius: radius.sm,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addGlyph: {
-    fontSize: 22,
-    color: colors.inkMuted,
-    lineHeight: 26,
-    includeFontPadding: false,
-    textAlign: 'center',
-    textAlignVertical: 'center',
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    grid: {
+      width: '100%',
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+    },
+    tile: {
+      flexBasis: '31%',
+      aspectRatio: 1,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface2,
+    },
+    addTile: {
+      flexBasis: '31%',
+      aspectRatio: 1,
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      borderColor: colors.line,
+      borderStyle: 'dashed',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    addGlyph: {
+      fontSize: 22,
+      color: colors.inkMuted,
+      lineHeight: 26,
+      includeFontPadding: false,
+      textAlign: 'center',
+      textAlignVertical: 'center',
+    },
+  });

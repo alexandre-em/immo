@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { Property } from '../types/property';
 import { BudgetState } from '../types/budget';
 import { StatusPill } from './StatusPill';
@@ -26,6 +27,8 @@ export function PropertyCard({
   onRankUp,
   onRankDown,
 }: PropertyCardProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const docsReceived = property.documents.filter(
     d => d.status === 'received',
   ).length;
@@ -95,53 +98,54 @@ export function PropertyCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md + 2,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    alignItems: 'flex-start',
-  },
-  thumb: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  thumbGlyph: { fontSize: 26, color: colors.inkMuted },
-  info: { flex: 1, gap: 4 },
-  address: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  sub: { fontFamily: fonts.regular, fontSize: 11.5, color: colors.inkMuted },
-  priceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 1,
-  },
-  price: { fontFamily: fonts.mono, fontSize: 13.5, color: colors.ink },
-  transactionPill: {
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: 10,
-  },
-  transactionLabel: { fontFamily: fonts.semibold, fontSize: 10 },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 1,
-  },
-  docs: {
-    fontFamily: fonts.regular,
-    fontSize: 10.5,
-    color: colors.inkMuted,
-    marginLeft: 'auto',
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: 'row',
+      gap: spacing.md,
+      padding: spacing.md + 2,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+      alignItems: 'flex-start',
+    },
+    thumb: {
+      width: 72,
+      height: 72,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 2,
+    },
+    thumbGlyph: { fontSize: 26, color: colors.inkMuted },
+    info: { flex: 1, gap: 4 },
+    address: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+    sub: { fontFamily: fonts.regular, fontSize: 11.5, color: colors.inkMuted },
+    priceRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginTop: 1,
+    },
+    price: { fontFamily: fonts.mono, fontSize: 13.5, color: colors.ink },
+    transactionPill: {
+      paddingVertical: 2,
+      paddingHorizontal: 8,
+      borderRadius: 10,
+    },
+    transactionLabel: { fontFamily: fonts.semibold, fontSize: 10 },
+    statusRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginTop: 1,
+    },
+    docs: {
+      fontFamily: fonts.regular,
+      fontSize: 10.5,
+      color: colors.inkMuted,
+      marginLeft: 'auto',
+    },
+  });

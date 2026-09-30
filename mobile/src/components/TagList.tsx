@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, spacing } from '../theme/tokens';
+import { fonts, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { Tag } from '../types/property';
 
 interface TagListProps {
@@ -9,6 +10,8 @@ interface TagListProps {
 }
 
 export function TagList({ tags, onRemove }: TagListProps) {
+  const colors = useThemeColors();
+
   return (
     <View style={styles.wrap}>
       {tags.map(tag => {

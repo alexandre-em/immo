@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -6,7 +6,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 
 interface PurchaseRowProps {
   title: string;
@@ -25,6 +26,9 @@ export function PurchaseRow({
   pending,
   onPress,
 }: PurchaseRowProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   return (
     <View style={styles.row}>
       <View style={styles.textCol}>
@@ -48,41 +52,42 @@ export function PurchaseRow({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-  },
-  textCol: { flex: 1, gap: 2 },
-  title: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  description: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    color: colors.inkMuted,
-    lineHeight: 16,
-  },
-  button: {
-    minWidth: 96,
-    paddingVertical: 10,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonOwned: {
-    backgroundColor: colors.goodSoft,
-  },
-  buttonLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: 12.5,
-    color: colors.white,
-  },
-  buttonLabelOwned: { color: colors.good },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: spacing.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+    },
+    textCol: { flex: 1, gap: 2 },
+    title: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+    description: {
+      fontFamily: fonts.regular,
+      fontSize: 12,
+      color: colors.inkMuted,
+      lineHeight: 16,
+    },
+    button: {
+      minWidth: 96,
+      paddingVertical: 10,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.accent,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    buttonOwned: {
+      backgroundColor: colors.goodSoft,
+    },
+    buttonLabel: {
+      fontFamily: fonts.semibold,
+      fontSize: 12.5,
+      color: colors.white,
+    },
+    buttonLabelOwned: { color: colors.good },
+  });

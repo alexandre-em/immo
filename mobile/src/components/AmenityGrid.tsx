@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { Amenity, AmenityType } from '../types/property';
 
 // Display labels stay French — the app's audience is French speakers.
@@ -13,6 +14,9 @@ const AMENITY_LABEL: Record<AmenityType, string> = {
 };
 
 export function AmenityGrid({ amenities }: { amenities: Amenity[] }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   if (amenities.length === 0) {
     return (
       <Text style={styles.empty}>
@@ -33,22 +37,23 @@ export function AmenityGrid({ amenities }: { amenities: Amenity[] }) {
   );
 }
 
-const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  empty: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted },
-  card: {
-    width: '48%',
-    padding: 11,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg - 1,
-    backgroundColor: colors.surface,
-  },
-  label: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.ink },
-  sub: {
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    color: colors.inkMuted,
-    marginTop: 1,
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    empty: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted },
+    card: {
+      width: '48%',
+      padding: 11,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radius.lg - 1,
+      backgroundColor: colors.surface,
+    },
+    label: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.ink },
+    sub: {
+      fontFamily: fonts.regular,
+      fontSize: 11,
+      color: colors.inkMuted,
+      marginTop: 1,
+    },
+  });

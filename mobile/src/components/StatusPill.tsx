@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius } from '../theme/tokens';
+import { fonts, radius } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { PropertyStatus } from '../types/property';
 
 // Display labels stay French — the app's audience is French speakers.
@@ -11,15 +12,17 @@ const STATUS_LABEL: Record<PropertyStatus, string> = {
   abandoned: 'Abandonné',
 };
 
-const STATUS_COLOR: Record<PropertyStatus, string> = {
-  to_visit: colors.warn,
-  visited: colors.good,
-  negotiating: colors.accentDeep,
-  abandoned: colors.inkMuted,
-};
-
 export function StatusPill({ status }: { status: PropertyStatus }) {
-  const color = STATUS_COLOR[status];
+  const colors = useThemeColors();
+
+  const statusColor: Record<PropertyStatus, string> = {
+    to_visit: colors.warn,
+    visited: colors.good,
+    negotiating: colors.accentDeep,
+    abandoned: colors.inkMuted,
+  };
+  const color = statusColor[status];
+
   return (
     <View style={styles.row}>
       <View style={[styles.dot, { backgroundColor: color }]} />

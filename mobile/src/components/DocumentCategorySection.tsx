@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius } from '../theme/tokens';
+import { ColorTokens, fonts, radius } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { DocumentCategory, DocumentItem } from '../types/property';
 import { DocumentRow } from './DocumentRow';
 
@@ -22,6 +23,8 @@ export function DocumentCategorySection({
   documents,
   onImport,
 }: DocumentCategorySectionProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const received = documents.filter(d => d.status === 'received').length;
 
   return (
@@ -46,20 +49,21 @@ export function DocumentCategorySection({
   );
 }
 
-const styles = StyleSheet.create({
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 8,
-  },
-  label: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
-  count: { fontFamily: fonts.regular, fontSize: 11, color: colors.inkMuted },
-  list: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    overflow: 'hidden',
-  },
-});
+const makeStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    headerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      marginBottom: 8,
+    },
+    label: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
+    count: { fontFamily: fonts.regular, fontSize: 11, color: colors.inkMuted },
+    list: {
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+      overflow: 'hidden',
+    },
+  });
