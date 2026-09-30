@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
 
 import { ColorTokens, fonts, spacing } from '../theme/tokens';
 import { useThemeColors } from '../theme/useThemeColors';
@@ -10,13 +12,18 @@ import { sortByManualRank } from '../utils/ranking';
 import { RankedPropertyRow } from '../components/RankedPropertyRow';
 import { ComparisonTable } from '../components/ComparisonTable';
 import { WeightedScoreBar } from '../components/WeightedScoreBar';
+import { AdBanner } from '../components/AdBanner';
+import { RootStackParamList } from '../navigation/types';
 
 export function ComparisonScreen() {
   const colors = useThemeColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const properties = useAppStore(s => s.properties);
   const budget = useAppStore(s => s.budget);
   const moveRank = useAppStore(s => s.moveRank);
+  const adsRemoved = useAppStore(s => s.adsRemoved);
 
   const ranked = useMemo(() => sortByManualRank(properties), [properties]);
 
@@ -79,6 +86,12 @@ export function ComparisonScreen() {
             ))}
           </View>
         </View>
+
+        {!adsRemoved && (
+          <AdBanner
+            onPress={() => navigation.navigate('Tabs', { screen: 'Purchases' })}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

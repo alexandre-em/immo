@@ -9,6 +9,7 @@ import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
 import { Chip } from '../components/Chip';
 import { PropertyCard } from '../components/PropertyCard';
+import { NativeAdCard } from '../components/NativeAdCard';
 import { PropertyStatus } from '../types/property';
 import { RootStackParamList } from '../navigation/types';
 import { getManualRankPosition } from '../utils/ranking';
@@ -51,6 +52,10 @@ export function PropertiesListScreen() {
 
   const handleAdd = () => {
     navigation.navigate('AddProperty');
+  };
+
+  const handleRemoveAds = () => {
+    navigation.navigate('Tabs', { screen: 'Purchases' });
   };
 
   return (
@@ -105,14 +110,26 @@ export function PropertiesListScreen() {
         ListEmptyComponent={
           <Text style={styles.empty}>Aucun bien dans cette catégorie.</Text>
         }
+        ListFooterComponent={
+          !adsRemoved && filtered.length > 1 ? (
+            <View style={styles.listAd}>
+              <NativeAdCard onPress={handleRemoveAds} />
+            </View>
+          ) : undefined
+        }
       />
 
       {!adsRemoved && (
-        <View style={styles.adStrip}>
+        <Pressable
+          onPress={handleRemoveAds}
+          accessibilityRole="button"
+          accessibilityLabel="Publicité — retirer les pubs pour 1,50 €"
+          style={styles.adStrip}
+        >
           <Text style={styles.adLabel}>Publicité</Text>
           <View style={styles.adDivider} />
           <Text style={styles.adCta}>Retirer les pubs · 1,50 €</Text>
-        </View>
+        </Pressable>
       )}
 
       <Pressable
@@ -170,6 +187,7 @@ const makeStyles = (colors: ColorTokens) =>
     },
     separator: { height: spacing.sm + 2 },
     list: { paddingHorizontal: spacing.xl, paddingBottom: 140 },
+    listAd: { marginTop: spacing.sm + 2 },
     empty: {
       fontFamily: fonts.regular,
       fontSize: 13,

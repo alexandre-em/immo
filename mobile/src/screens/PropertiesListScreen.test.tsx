@@ -14,14 +14,15 @@ beforeEach(() => {
 });
 
 describe('PropertiesListScreen ad banner', () => {
-  it('shows the ad strip when ads have not been removed', () => {
+  it('shows the bottom ad strip and the in-list native ad when ads have not been removed', () => {
     render(<PropertiesListScreen />);
-    expect(screen.getByText('Publicité')).toBeTruthy();
+    // one for the sticky bottom strip, one for the native ad card in the list
+    expect(screen.getAllByText('Publicité')).toHaveLength(2);
   });
 
-  it('hides the ad strip once ads are removed', () => {
+  it('hides both ad formats once ads are removed', () => {
     useAppStore.getState().setAdsRemoved(true);
     render(<PropertiesListScreen />);
-    expect(screen.queryByText('Publicité')).toBeNull();
+    expect(screen.queryAllByText('Publicité')).toHaveLength(0);
   });
 });

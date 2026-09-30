@@ -1,21 +1,28 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
 
 import { ColorTokens, fonts, radius, spacing } from '../theme/tokens';
 import { useThemeColors } from '../theme/useThemeColors';
 import { useAppStore } from '../store/useAppStore';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { FormField } from '../components/FormField';
+import { AdBanner } from '../components/AdBanner';
 import { parseDigits } from '../utils/format';
+import { RootStackParamList } from '../navigation/types';
 
 export function ProfileScreen() {
   const colors = useThemeColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const budget = useAppStore(s => s.budget);
   const setBudget = useAppStore(s => s.setBudget);
   const themeMode = useAppStore(s => s.themeMode);
   const setThemeMode = useAppStore(s => s.setThemeMode);
+  const adsRemoved = useAppStore(s => s.adsRemoved);
 
   const [idealBuy, setIdealBuy] = useState(budget.idealBuy?.toString() ?? '');
   const [maxBuy, setMaxBuy] = useState(budget.maxBuy?.toString() ?? '');
@@ -117,6 +124,12 @@ export function ProfileScreen() {
             Appartment Looker · v0.1.0 (v1 en cours)
           </Text>
         </View>
+
+        {!adsRemoved && (
+          <AdBanner
+            onPress={() => navigation.navigate('Tabs', { screen: 'Purchases' })}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

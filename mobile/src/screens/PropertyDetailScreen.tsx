@@ -18,6 +18,7 @@ import { DetailTab, DetailTabs } from '../components/DetailTabs';
 import { MapPlaceholder } from '../components/MapPlaceholder';
 import { AmenityGrid } from '../components/AmenityGrid';
 import { DocumentCategorySection } from '../components/DocumentCategorySection';
+import { AdBanner } from '../components/AdBanner';
 import { DocumentCategory } from '../types/property';
 import { formatPrice, formatPricePerM2 } from '../utils/format';
 import { groupDocumentsByCategory } from '../utils/documents';
@@ -35,6 +36,7 @@ export function PropertyDetailScreen({ route }: Props) {
     s.properties.find(p => p.id === propertyId),
   );
   const budget = useAppStore(s => s.budget);
+  const adsRemoved = useAppStore(s => s.adsRemoved);
   const { requestImport } = useDocumentImport(propertyId);
 
   const [tab, setTab] = useState<DetailTab>('documents');
@@ -142,6 +144,16 @@ export function PropertyDetailScreen({ route }: Props) {
               ))}
             </View>
           )}
+
+          {!adsRemoved && (
+            <View style={styles.adGap}>
+              <AdBanner
+                onPress={() =>
+                  navigation.navigate('Tabs', { screen: 'Purchases' })
+                }
+              />
+            </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -233,6 +245,7 @@ const makeStyles = (colors: ColorTokens) =>
       color: colors.accent,
     },
     tabContent: { paddingTop: spacing.lg, gap: spacing.xl },
+    adGap: { marginTop: spacing.xl },
     sectionHeaderRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
