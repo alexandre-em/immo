@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react-native';
 import { PurchasesScreen } from './PurchasesScreen';
 import { useAppStore } from '../store/useAppStore';
-import { CREDITS_PACKS } from '../services/purchases';
+import { AD_VIEWS_PER_CREDIT, CREDITS_PACKS } from '../services/purchases';
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn() }),
@@ -62,6 +62,27 @@ describe('PurchasesScreen', () => {
     await waitFor(() => {
       expect(screen.getByText(`Solde : ${pack.credits} crédits`)).toBeTruthy();
     });
+  });
+
+  it('only grants a credit after the required number of ad views', async () => {
+    render(<PurchasesScreen />);
+
+    for (let i = 1; i < AD_VIEWS_PER_CREDIT; i++) {
+      fireEvent.press(screen.getByText('Regarder une pub'));
+      await waitFor(() => {
+        expect(screen.getByText('Regarder une pub')).toBeTruthy();
+      });
+      expect(useAppStore.getState().credits).toBe(0);
+      expect(useAppStore.getState().adRewardProgress).toBe(i);
+    }
+
+    fireEvent.press(screen.getByText('Regarder une pub'));
+
+    await waitFor(() => {
+      expect(useAppStore.getState().credits).toBe(1);
+    });
+    expect(useAppStore.getState().adRewardProgress).toBe(0);
+    expect(screen.getByText('Solde : 1 crédits')).toBeTruthy();
   });
 
   it('calls restorePurchases and shows a confirmation alert', async () => {

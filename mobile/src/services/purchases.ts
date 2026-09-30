@@ -7,7 +7,18 @@ import { getEntitlements, grantEntitlement } from './api/entitlements';
 //   - restorePurchases: Play Billing `queryPurchasesAsync()` / StoreKit
 //     `restoreCompletedTransactions()`, reconciled against the "remove ads" SKU.
 //   - purchaseRemoveAds: launch the real purchase flow for that SKU (non-consumable).
+//   - watchRewardedAd: load and show a real rewarded-video ad (e.g. AdMob's
+//     RewardedAd), only granting the view once its own reward callback fires.
 const MOCK_DELAY_MS = 600;
+
+// A single rewarded view's ad revenue doesn't reliably cover one AI
+// generation's compute cost, so this is intentionally sub-1-credit-per-view
+// rather than a naive 1:1. Placeholder math (no real ad network or AI model
+// wired yet): ~€0.004/view conservative rewarded-video eCPM vs ~€0.010/credit
+// worst-case AI cost — 1:1 could run at a loss, 1 credit per 3 views keeps
+// margin even in that worst case. Recompute once real eCPM/model-cost numbers
+// exist instead of assuming this ratio still holds.
+export const AD_VIEWS_PER_CREDIT = 3;
 
 function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -51,6 +62,40 @@ export async function purchaseRemoveAds(): Promise<{ adsRemoved: boolean }> {
   }
 
   return { adsRemoved: true };
+}
+
+// Same optimistic-then-reconcile shape as purchaseCreditsPack below, but the
+// "purchase" here is watching a video, not paying — the mock still stands in
+// for a real rewarded-ad SDK callback, and the grant call is still the same
+// unauthenticated stand-in as the rest of this file until real receipt/reward
+// verification exists.
+export async function watchRewardedAd(): Promise<{
+  credits: number;
+  progress: number;
+}> {
+  await delay(MOCK_DELAY_MS);
+
+  const nextProgress = (useAppStore.getState().adRewardProgress + 1) % AD_VIEWS_PER_CREDIT;
+  const earnedCredit = nextProgress === 0;
+  useAppStore.getState().setAdRewardProgress(nextProgress);
+
+  if (earnedCredit) {
+    useAppStore.getState().addCredits(1);
+    try {
+      const { balance } = await grantCredits({
+        amount: 1,
+        reason: 'ad_reward',
+      });
+      useAppStore.getState().setCredits(balance);
+    } catch {
+      // Offline or backend rejection — keep the optimistic local balance.
+    }
+  }
+
+  return {
+    credits: useAppStore.getState().credits,
+    progress: useAppStore.getState().adRewardProgress,
+  };
 }
 
 export interface CreditsPack {

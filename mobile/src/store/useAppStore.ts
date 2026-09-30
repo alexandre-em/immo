@@ -26,6 +26,10 @@ interface AppState {
   budget: BudgetState;
   adsRemoved: boolean;
   credits: number;
+  /** Rewarded-video views banked since the last credit was earned. Takes
+   * several views per credit on purpose — a single view's ad revenue
+   * doesn't reliably cover one AI generation's compute cost. */
+  adRewardProgress: number;
   syncQueue: QueuedMutation[];
   themeMode: ThemeMode;
 
@@ -51,6 +55,7 @@ interface AppState {
   setAdsRemoved: (value: boolean) => void;
   addCredits: (amount: number) => void;
   setCredits: (amount: number) => void;
+  setAdRewardProgress: (value: number) => void;
   setThemeMode: (mode: ThemeMode) => void;
 
   /** One drain pass over the offline outbox — safe to call anytime (on
@@ -73,6 +78,7 @@ export const useAppStore = create<AppState>()(
       budget: {},
       adsRemoved: false,
       credits: 0,
+      adRewardProgress: 0,
       syncQueue: [],
       themeMode: 'system',
 
@@ -274,6 +280,8 @@ export const useAppStore = create<AppState>()(
       // authoritative count after a grant call, rather than trusting local
       // addition to stay correct forever.
       setCredits: amount => set({ credits: amount }),
+
+      setAdRewardProgress: value => set({ adRewardProgress: value }),
 
       setThemeMode: mode => set({ themeMode: mode }),
 

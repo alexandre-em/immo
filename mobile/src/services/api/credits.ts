@@ -12,7 +12,7 @@ export function getBalance(): Promise<BalanceResponse> {
 export function grantCredits(input: {
   amount: number;
   referenceId?: string;
-  reason?: 'grant' | 'purchase';
+  reason?: 'grant' | 'purchase' | 'ad_reward';
 }): Promise<BalanceResponse> {
   return apiClient.post<BalanceResponse>('/credits/grant', input);
 }

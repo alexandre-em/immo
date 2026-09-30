@@ -16,10 +16,12 @@ import { useAppStore } from '../store/useAppStore';
 import { PurchaseRow } from '../components/PurchaseRow';
 import { getBalance } from '../services/api/credits';
 import {
+  AD_VIEWS_PER_CREDIT,
   CREDITS_PACKS,
   purchaseCreditsPack,
   purchaseRemoveAds,
   restorePurchases,
+  watchRewardedAd,
 } from '../services/purchases';
 
 export function PurchasesScreen() {
@@ -28,10 +30,12 @@ export function PurchasesScreen() {
   const adsRemoved = useAppStore(s => s.adsRemoved);
   const credits = useAppStore(s => s.credits);
   const setCredits = useAppStore(s => s.setCredits);
+  const adRewardProgress = useAppStore(s => s.adRewardProgress);
 
   const [purchasePending, setPurchasePending] = useState(false);
   const [restorePending, setRestorePending] = useState(false);
   const [pendingPackId, setPendingPackId] = useState<string | null>(null);
+  const [adPending, setAdPending] = useState(false);
 
   useEffect(() => {
     // Best-effort reconciliation against the backend's authoritative
@@ -74,6 +78,15 @@ export function PurchasesScreen() {
       await purchaseCreditsPack(packId);
     } finally {
       setPendingPackId(null);
+    }
+  };
+
+  const handleWatchAd = async () => {
+    setAdPending(true);
+    try {
+      await watchRewardedAd();
+    } finally {
+      setAdPending(false);
     }
   };
 
@@ -124,6 +137,38 @@ export function PurchasesScreen() {
                 </Pressable>
               );
             })}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Gagner des crédits</Text>
+          <Text style={styles.sectionHint}>
+            Regardez une pub pour progresser. 1 crédit toutes les{' '}
+            {AD_VIEWS_PER_CREDIT} pubs vues.
+          </Text>
+          <View style={styles.adRow}>
+            <View style={styles.adDots}>
+              {Array.from({ length: AD_VIEWS_PER_CREDIT }).map((_, i) => (
+                <View
+                  key={i}
+                  style={[
+                    styles.adDot,
+                    i < adRewardProgress && styles.adDotFilled,
+                  ]}
+                />
+              ))}
+            </View>
+            <Pressable
+              disabled={adPending}
+              onPress={handleWatchAd}
+              style={styles.adButton}
+            >
+              {adPending ? (
+                <ActivityIndicator size="small" color={colors.white} />
+              ) : (
+                <Text style={styles.adButtonLabel}>Regarder une pub</Text>
+              )}
+            </Pressable>
           </View>
         </View>
 
@@ -218,6 +263,35 @@ const makeStyles = (colors: ColorTokens) =>
       fontSize: 12,
       color: colors.accentStrong,
       marginTop: 4,
+    },
+    adRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: spacing.xs,
+    },
+    adDots: { flexDirection: 'row', gap: 6 },
+    adDot: {
+      width: 9,
+      height: 9,
+      borderRadius: radius.circle,
+      backgroundColor: colors.surface2,
+      borderWidth: 1,
+      borderColor: colors.line,
+    },
+    adDotFilled: { backgroundColor: colors.accent, borderColor: colors.accent },
+    adButton: {
+      paddingVertical: 9,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.accent,
+      minWidth: 140,
+      alignItems: 'center',
+    },
+    adButtonLabel: {
+      fontFamily: fonts.semibold,
+      fontSize: 12.5,
+      color: colors.white,
     },
     restoreCard: {
       padding: spacing.lg,
