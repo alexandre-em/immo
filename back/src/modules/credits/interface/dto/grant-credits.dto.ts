@@ -10,6 +10,6 @@ export class GrantCreditsDto {
   referenceId?: string;
 
   @IsOptional()
-  @IsIn(['grant', 'purchase'])
-  reason?: 'grant' | 'purchase';
+  @IsIn(['grant', 'purchase', 'ad_reward'])
+  reason?: 'grant' | 'purchase' | 'ad_reward';
 }

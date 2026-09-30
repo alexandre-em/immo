@@ -14,7 +14,7 @@ import {
 export interface GrantCreditsInput {
   userId: string;
   amount: number;
-  reason?: Extract<CreditLedgerReason, 'grant' | 'purchase'>;
+  reason?: Extract<CreditLedgerReason, 'grant' | 'purchase' | 'ad_reward'>;
   referenceId?: string;
 }
 

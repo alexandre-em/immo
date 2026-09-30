@@ -1,6 +1,7 @@
 import { Entity } from '../../../shared/entity';
 
-export type CreditLedgerReason = 'purchase' | 'ai_debit' | 'grant';
+export type CreditLedgerReason =
+  'purchase' | 'ai_debit' | 'grant' | 'ad_reward';
 
 interface CreditLedgerEntryProps {
   id: string;

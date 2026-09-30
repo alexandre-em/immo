@@ -33,7 +33,7 @@ export const CreditLedgerEntrySchema = new Schema<CreditLedgerEntryDocument>(
     reason: {
       type: String,
       required: true,
-      enum: ['purchase', 'ai_debit', 'grant'],
+      enum: ['purchase', 'ai_debit', 'grant', 'ad_reward'],
     },
     referenceId: { type: String },
     createdAt: { type: Date, required: true },
