@@ -77,7 +77,9 @@ export const TextLink: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <View style={{ flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+    <View
+      style={{ flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}
+    >
       <Button variant="primary" size="lg" title="Grand (52px)" />
       <Button variant="primary" size="md" title="Moyen (46px)" />
       <Button variant="primary" size="sm" title="Petit (40px)" />
@@ -87,7 +89,9 @@ export const Sizes: Story = {
 
 export const States: Story = {
   render: () => (
-    <View style={{ flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+    <View
+      style={{ flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}
+    >
       <Button variant="primary" size="md" title="Normal" />
       <Button variant="primary" size="md" title="Désactivé" disabled />
       <Button variant="primary" size="md" title="Analyse en cours" loading />

@@ -16,7 +16,8 @@ const config: StorybookConfig = {
       resolve: {
         alias: {
           'react-native': 'react-native-web',
-          '@react-native/assets-registry/registry': 'react-native-web/dist/modules/AssetRegistry',
+          '@react-native/assets-registry/registry':
+            'react-native-web/dist/modules/AssetRegistry',
         },
         extensions: [
           '.web.tsx',
