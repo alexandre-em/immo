@@ -13,7 +13,12 @@ import {
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'destructive' | 'text';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'accent'
+  | 'destructive'
+  | 'text';
 export type ButtonSize = 'lg' | 'md' | 'sm';
 
 export interface ButtonProps extends Omit<PressableProps, 'style'> {
@@ -111,10 +116,7 @@ export function Button({
     >
       {loading ? (
         <View style={styles.contentRow}>
-          <ActivityIndicator
-            size="small"
-            color={buttonColors.text}
-          />
+          <ActivityIndicator size="small" color={buttonColors.text} />
           <Text
             style={[
               styles.textBase,
@@ -129,7 +131,9 @@ export function Button({
         </View>
       ) : (
         <View style={styles.contentRow}>
-          {icon && iconPosition === 'left' && <View style={styles.iconContainer}>{icon}</View>}
+          {icon && iconPosition === 'left' && (
+            <View style={styles.iconContainer}>{icon}</View>
+          )}
           {(title || children) && (
             <Text
               style={[
@@ -143,7 +147,9 @@ export function Button({
               {title || children}
             </Text>
           )}
-          {icon && iconPosition === 'right' && <View style={styles.iconContainer}>{icon}</View>}
+          {icon && iconPosition === 'right' && (
+            <View style={styles.iconContainer}>{icon}</View>
+          )}
         </View>
       )}
     </Pressable>

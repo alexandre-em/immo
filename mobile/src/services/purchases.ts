@@ -75,7 +75,8 @@ export async function watchRewardedAd(): Promise<{
 }> {
   await delay(MOCK_DELAY_MS);
 
-  const nextProgress = (useAppStore.getState().adRewardProgress + 1) % AD_VIEWS_PER_CREDIT;
+  const nextProgress =
+    (useAppStore.getState().adRewardProgress + 1) % AD_VIEWS_PER_CREDIT;
   const earnedCredit = nextProgress === 0;
   useAppStore.getState().setAdRewardProgress(nextProgress);
 

@@ -33,7 +33,7 @@ const meta: Meta<typeof Icon> = {
   argTypes: {
     name: {
       control: 'select',
-      options: ALL_ICONS.map((i) => i.name),
+      options: ALL_ICONS.map(i => i.name),
       description: 'Nom du glyphe',
     },
     size: {
