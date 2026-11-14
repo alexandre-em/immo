@@ -1,6 +1,6 @@
-import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { View } from 'react-native';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Button } from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -10,12 +10,13 @@ const meta: Meta<typeof Button> = {
     variant: {
       control: 'select',
       options: ['primary', 'secondary', 'accent', 'destructive', 'text'],
-      description: 'Variante visuelle du bouton',
     },
     size: {
       control: 'select',
-      options: ['lg', 'md', 'sm'],
-      description: 'Grand (52px), Moyen (46px), Petit (40px)',
+      options: ['sm', 'md', 'lg'],
+    },
+    block: {
+      control: 'boolean',
     },
     disabled: {
       control: 'boolean',
@@ -23,13 +24,11 @@ const meta: Meta<typeof Button> = {
     loading: {
       control: 'boolean',
     },
-    block: {
-      control: 'boolean',
-    },
   },
 };
 
 export default meta;
+
 type Story = StoryObj<typeof Button>;
 
 export const Primary: Story = {
@@ -77,9 +76,7 @@ export const TextLink: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <View
-      style={{ flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}
-    >
+    <View style={storyStyles.columnContainer}>
       <Button variant="primary" size="lg" title="Grand (52px)" />
       <Button variant="primary" size="md" title="Moyen (46px)" />
       <Button variant="primary" size="sm" title="Petit (40px)" />
@@ -89,12 +86,18 @@ export const Sizes: Story = {
 
 export const States: Story = {
   render: () => (
-    <View
-      style={{ flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}
-    >
+    <View style={storyStyles.columnContainer}>
       <Button variant="primary" size="md" title="Normal" />
       <Button variant="primary" size="md" title="Désactivé" disabled />
       <Button variant="primary" size="md" title="Analyse en cours" loading />
     </View>
   ),
 };
+
+const storyStyles = StyleSheet.create({
+  columnContainer: {
+    flexDirection: 'column',
+    gap: 16,
+    alignItems: 'flex-start',
+  },
+});
