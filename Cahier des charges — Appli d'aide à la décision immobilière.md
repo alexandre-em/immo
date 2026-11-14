@@ -17,9 +17,9 @@ Cette application mobile accompagne un acquéreur immobilier (résidence princip
 **Conventions de lecture**
 
 - **MVP** : Périmètre arrêté pour le lancement initial, centré à 100% sur l'achat immobilier.
-- **v2 (Après MVP)** : Évolutions actées pour la suite (mode location, analyse vidéo, liaison de compte Google Sign-in, partage multi-utilisateurs).
+- **v2 (Après MVP)** : Évolutions actées pour la suite (mode location, adaptation du design pour tablettes/iPad, analyse vidéo pour usage personnel, liaison de compte Google Sign-in, partage multi-utilisateurs).
 - Marché cible : France (vocabulaire légal : compromis, PV d'AG, DPE, taxe foncière). Langue par défaut : français.
-- Plateforme cible : Application mobile en priorité (React Native iOS & Android) avec architecture offline-first pour la visite terrain.
+- Plateforme cible : Application mobile en priorité (React Native iOS & Android) avec architecture offline-first pour la visite terrain. En v2, adaptation complète du design et de l'ergonomie pour l'utilisation sur tablette (iPad & tablettes Android).
 
 ---
 
@@ -67,13 +67,32 @@ Le cœur de cible du MVP est l'acquéreur immobilier individuel.
 
 | Lot | Contenu | Statut |
 | :--- | :--- | :--- |
-| **MVP** | Ajout de bien (mode Achat), visite terrain (photos, notes, tags), checklist de documents optionnelle avec dégradation gracieuse, moteur IA Gemini Flash (audit PV d'AG, DPE, photos), simulateur financier, comparateur avec prix de marché DVF, suivi d'offres, modèle hybride (pubs régulées, In-App suppression pubs, crédits IA avec restauration `orderId`). | **Validé** |
-| **v2 (Après MVP)** | Mode Location (quittances, charges locatives), stockage et lecteur vidéo pour visionnage personnel par l'utilisateur (exclu de l'analyse IA), simulateur de prêt immobilier bancaire complet (taux, durée, assurance, taux d'endettement 35%), liaison optionnelle à un compte Google Sign-In, partage de dossier à plusieurs. | **Planifié v2** |
+| **MVP** | Écran d'accueil / Dashboard avec alertes intelligentes (infos manquantes, prochains RDV, échéances) et top 3 de la sélection, écran dédié « Tous les biens » avec catalogue complet et filtres, ajout de bien (mode Achat), visite terrain (photos, notes, tags), checklist de documents optionnelle avec dégradation gracieuse, moteur IA Gemini Flash (audit PV d'AG, DPE, photos), simulateur financier, comparateur avec prix de marché DVF, suivi d'offres, modèle hybride (pubs régulées, In-App suppression pubs, crédits IA avec restauration `orderId`). | **Validé** |
+| **v2 (Après MVP)** | Mode Location (quittances, charges locatives), adaptation du design et ergonomie pour tablette (iPad / tablettes Android : mise en page multi-colonnes, vue master-detail), stockage et lecteur vidéo pour visionnage personnel par l'utilisateur (exclu de l'analyse IA), simulateur de prêt immobilier bancaire complet (taux, durée, assurance, taux d'endettement 35%), liaison optionnelle à un compte Google Sign-In, partage de dossier à plusieurs. | **Planifié v2** |
 | **Hors périmètre** | Recherche d'annonces (scraping), intermédiation d'agences/courtiers, signature électronique, conseil juridique certifié. | **Exclu** |
 
 ---
 
 ## Parcours utilisateur & Spécifications fonctionnelles
+
+### 00 · Écran d'accueil & Tableau de bord décisionnel
+L'écran d'accueil centralise la vue d'ensemble de la recherche immobilière et oriente l'acquéreur vers les actions et vigilances prioritaires :
+- **Bandeau d'alertes intelligentes & informations utiles** :
+  - *Informations et documents obligatoires manquants* : alertes visuelles prioritaires sur les dossiers incomplets (ex: 3 derniers PV d'AG non collectés avant contre-visite, DPE expiré ou manquant, budget d'acquisition non calibré).
+  - *Prochains rendez-vous & visites planifiées* : rappel chronologique des visites à venir (date, heure, adresse exacte du bien, coordonnées de l'agent ou du vendeur).
+  - *Alertes décisionnelles & échéances clés* : notifications d'analyse IA terminée prête à consulter, délai de rétractation SRU en cours (décompte des 10 jours), date de validité d'une offre d'achat déposée.
+- **Sélection restreinte (Les 3 premiers biens de sa sélection)** :
+  - En dessous du bandeau d'alertes, l'écran d'accueil affiche exclusivement **les 3 premiers biens de la sélection active** (cartes synthétiques : photo, indicateur de porte 0°-90°, adresse, prix affiché et score global) pour une consultation rapide et efficace à une main.
+- **Accès au catalogue complet** :
+  - Bouton d'action direct « Voir tous les biens (N) » pour basculer instantanément vers l'écran dédié exhaustif.
+
+### 00-bis · Écran dédié « Tous les biens » (Catalogue complet)
+- **Rôle** : Écran autonome dédié à la gestion exhaustive du carnet immobilier de l'acquéreur sans restriction de nombre.
+- **Fonctionnalités & Contrôles** :
+  - *Filtres par statut de décision* : sélection rapide via les 4 portes (0° Repéré, 30° Visité, 60° Offre en cours, 90° Sous compromis / Validé).
+  - *Filtres typologiques* : Appartement vs Maison, tranche de budget, surface minimale.
+  - *Outils de tri* : par score global d'opportunité, par date d'ajout/visite, par prix croissant/décroissant.
+  - *Recherche instantanée* : barre de recherche textuelle sur l'adresse, la ville ou le contact vendeur/agence.
 
 ### 01 · Ajout du bien
 - **Entrées** : Adresse, type de bien (`appartement` ou `maison`), prix demandé, surface, nombre de pièces. Le mode de transaction est fixé par défaut à `achat` pour le MVP.
