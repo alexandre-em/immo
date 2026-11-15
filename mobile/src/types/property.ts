@@ -5,3 +5,79 @@ export type PropertyStatus =
   | 'abandoned';
 
 export type DpeGrade = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
+
+export interface PropertyDocument {
+  id: string;
+  category: string;
+  label: string;
+  url?: string;
+}
+
+export interface Property {
+  id: string;
+  title: string;
+  city?: string;
+  price?: number;
+  surface?: number;
+  rooms?: number;
+  status: PropertyStatus;
+  dpe?: DpeGrade;
+  tags: string[];
+  photos: string[];
+  documents: PropertyDocument[];
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreatePropertyPayload {
+  title: string;
+  city?: string;
+  price?: number;
+  surface?: number;
+  rooms?: number;
+  status?: PropertyStatus;
+  dpe?: DpeGrade;
+}
+
+export interface UpdatePropertyPayload {
+  propertyId: string;
+  data: Partial<CreatePropertyPayload> & { notes?: string };
+}
+
+export interface UploadDocumentPayload {
+  propertyId: string;
+  category: string;
+  label: string;
+  fileUri: string;
+  mimeType: string;
+  fileName: string;
+}
+
+export interface UploadPhotoPayload {
+  propertyId: string;
+  fileUri: string;
+  mimeType: string;
+  fileName: string;
+}
+
+export interface PropertyTagPayload {
+  propertyId: string;
+  tag: string;
+}
+
+export interface CreditsBalanceResponse {
+  userId: string;
+  balance: number;
+}
+
+export interface GrantCreditsPayload {
+  amount: number;
+  referenceId: string;
+  reason?: string;
+}
+
+export interface DebitCreditsPayload {
+  amount: number;
+  referenceId: string;
+}
