@@ -1,0 +1,377 @@
+import {
+  createAsyncThunk,
+  createSelector,
+  createSlice,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
+
+import { apiRequest } from '../../services/apiClient';
+import type {
+  CreatePropertyPayload,
+  Property,
+  PropertyTagPayload,
+  UpdatePropertyPayload,
+  UploadDocumentPayload,
+  UploadPhotoPayload,
+} from '../../types/property';
+import {
+  createInitialRequestState,
+  registerThunkStatus,
+  type AsyncRequestState,
+  type AsyncStatus,
+} from '../asyncStatus';
+
+export type PropertyRequestKey =
+  | 'create'
+  | 'fetchById'
+  | 'update'
+  | 'remove'
+  | 'uploadDocument'
+  | 'uploadPhoto'
+  | 'addTag'
+  | 'removeTag';
+
+export interface PropertiesState {
+  items: Record<string, Property>;
+  ids: string[];
+  selectedId: string | null;
+  requests: Record<PropertyRequestKey, AsyncRequestState>;
+}
+
+const initialState: PropertiesState = {
+  items: {},
+  ids: [],
+  selectedId: null,
+  requests: {
+    create: createInitialRequestState(),
+    fetchById: createInitialRequestState(),
+    update: createInitialRequestState(),
+    remove: createInitialRequestState(),
+    uploadDocument: createInitialRequestState(),
+    uploadPhoto: createInitialRequestState(),
+    addTag: createInitialRequestState(),
+    removeTag: createInitialRequestState(),
+  },
+};
+
+export const createPropertyThunk = createAsyncThunk<
+  Property,
+  CreatePropertyPayload,
+  { rejectValue: string }
+>('properties/create', async (payload, { rejectWithValue }) => {
+  try {
+    return await apiRequest<Property>('/properties', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error ? err.message : 'Erreur lors de la création',
+    );
+  }
+});
+
+export const fetchPropertyByIdThunk = createAsyncThunk<
+  Property,
+  string,
+  { rejectValue: string }
+>('properties/fetchById', async (propertyId, { rejectWithValue }) => {
+  try {
+    return await apiRequest<Property>(`/properties/${propertyId}`, {
+      method: 'GET',
+    });
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error ? err.message : 'Erreur lors du chargement',
+    );
+  }
+});
+
+export const updatePropertyThunk = createAsyncThunk<
+  Property,
+  UpdatePropertyPayload,
+  { rejectValue: string }
+>('properties/update', async ({ propertyId, data }, { rejectWithValue }) => {
+  try {
+    return await apiRequest<Property>(`/properties/${propertyId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error ? err.message : 'Erreur lors de la mise à jour',
+    );
+  }
+});
+
+export const deletePropertyThunk = createAsyncThunk<
+  string,
+  string,
+  { rejectValue: string }
+>('properties/remove', async (propertyId, { rejectWithValue }) => {
+  try {
+    await apiRequest<void>(`/properties/${propertyId}`, {
+      method: 'DELETE',
+    });
+    return propertyId;
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error ? err.message : 'Erreur lors de la suppression',
+    );
+  }
+});
+
+export const uploadPropertyDocumentThunk = createAsyncThunk<
+  Property,
+  UploadDocumentPayload,
+  { rejectValue: string }
+>(
+  'properties/uploadDocument',
+  async (
+    { propertyId, category, label, fileUri, mimeType, fileName },
+    { rejectWithValue },
+  ) => {
+    try {
+      const formData = new FormData();
+      formData.append('category', category);
+      formData.append('label', label);
+      formData.append('file', {
+        uri: fileUri,
+        type: mimeType,
+        name: fileName,
+      } as unknown as Blob);
+
+      return await apiRequest<Property>(`/properties/${propertyId}/documents`, {
+        method: 'POST',
+        body: formData,
+      });
+    } catch (err) {
+      return rejectWithValue(
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de l'envoi du document",
+      );
+    }
+  },
+);
+
+export const uploadPropertyPhotoThunk = createAsyncThunk<
+  Property,
+  UploadPhotoPayload,
+  { rejectValue: string }
+>(
+  'properties/uploadPhoto',
+  async ({ propertyId, fileUri, mimeType, fileName }, { rejectWithValue }) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', {
+        uri: fileUri,
+        type: mimeType,
+        name: fileName,
+      } as unknown as Blob);
+
+      return await apiRequest<Property>(`/properties/${propertyId}/photos`, {
+        method: 'POST',
+        body: formData,
+      });
+    } catch (err) {
+      return rejectWithValue(
+        err instanceof Error ? err.message : "Erreur lors de l'envoi photo",
+      );
+    }
+  },
+);
+
+export const addPropertyTagThunk = createAsyncThunk<
+  Property,
+  PropertyTagPayload,
+  { rejectValue: string }
+>('properties/addTag', async ({ propertyId, tag }, { rejectWithValue }) => {
+  try {
+    return await apiRequest<Property>(`/properties/${propertyId}/tags`, {
+      method: 'POST',
+      body: JSON.stringify({ tag }),
+    });
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error ? err.message : "Erreur lors de l'ajout du tag",
+    );
+  }
+});
+
+export const removePropertyTagThunk = createAsyncThunk<
+  Property,
+  PropertyTagPayload,
+  { rejectValue: string }
+>('properties/removeTag', async ({ propertyId, tag }, { rejectWithValue }) => {
+  try {
+    return await apiRequest<Property>(
+      `/properties/${propertyId}/tags/${encodeURIComponent(tag)}`,
+      {
+        method: 'DELETE',
+      },
+    );
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error
+        ? err.message
+        : 'Erreur lors de la suppression du tag',
+    );
+  }
+});
+
+function upsertProperty(state: PropertiesState, property: Property): void {
+  state.items[property.id] = property;
+  if (!state.ids.includes(property.id)) {
+    state.ids.push(property.id);
+  }
+}
+
+const propertiesSlice = createSlice({
+  name: 'properties',
+  initialState,
+  reducers: {
+    selectProperty(state, action: PayloadAction<string | null>) {
+      state.selectedId = action.payload;
+    },
+    resetPropertyRequestStatus(
+      state,
+      action: PayloadAction<PropertyRequestKey>,
+    ) {
+      state.requests[action.payload] = createInitialRequestState();
+    },
+  },
+  extraReducers: builder => {
+    registerThunkStatus(
+      builder,
+      createPropertyThunk,
+      'create',
+      (state, action) => {
+        upsertProperty(state, action.payload);
+      },
+    );
+    registerThunkStatus(
+      builder,
+      fetchPropertyByIdThunk,
+      'fetchById',
+      (state, action) => {
+        upsertProperty(state, action.payload);
+      },
+    );
+    registerThunkStatus(
+      builder,
+      updatePropertyThunk,
+      'update',
+      (state, action) => {
+        upsertProperty(state, action.payload);
+      },
+    );
+    registerThunkStatus(
+      builder,
+      deletePropertyThunk,
+      'remove',
+      (state, action) => {
+        const deletedId = action.payload;
+        delete state.items[deletedId];
+        state.ids = state.ids.filter(id => id !== deletedId);
+        if (state.selectedId === deletedId) {
+          state.selectedId = null;
+        }
+      },
+    );
+    registerThunkStatus(
+      builder,
+      uploadPropertyDocumentThunk,
+      'uploadDocument',
+      (state, action) => {
+        upsertProperty(state, action.payload);
+      },
+    );
+    registerThunkStatus(
+      builder,
+      uploadPropertyPhotoThunk,
+      'uploadPhoto',
+      (state, action) => {
+        upsertProperty(state, action.payload);
+      },
+    );
+    registerThunkStatus(
+      builder,
+      addPropertyTagThunk,
+      'addTag',
+      (state, action) => {
+        upsertProperty(state, action.payload);
+      },
+    );
+    registerThunkStatus(
+      builder,
+      removePropertyTagThunk,
+      'removeTag',
+      (state, action) => {
+        upsertProperty(state, action.payload);
+      },
+    );
+  },
+});
+
+export const { selectProperty, resetPropertyRequestStatus } =
+  propertiesSlice.actions;
+export const propertiesReducer = propertiesSlice.reducer;
+
+type PropertiesRootState = { properties: PropertiesState };
+
+export const selectPropertiesState = (
+  state: PropertiesRootState,
+): PropertiesState => state.properties;
+
+export const selectPropertiesById = (
+  state: PropertiesRootState,
+): Record<string, Property> => state.properties.items;
+
+export const selectPropertyIds = (state: PropertiesRootState): string[] =>
+  state.properties.ids;
+
+export const selectAllProperties = createSelector(
+  [selectPropertyIds, selectPropertiesById],
+  (ids, items): Property[] =>
+    ids.map(id => items[id]).filter((item): item is Property => Boolean(item)),
+);
+
+export const selectPropertyById = (
+  state: PropertiesRootState,
+  propertyId: string,
+): Property | undefined => state.properties.items[propertyId];
+
+export const selectSelectedPropertyId = (
+  state: PropertiesRootState,
+): string | null => state.properties.selectedId;
+
+export const selectSelectedProperty = createSelector(
+  [selectSelectedPropertyId, selectPropertiesById],
+  (selectedId, items): Property | null =>
+    selectedId ? items[selectedId] ?? null : null,
+);
+
+export const selectPropertiesRequests = (
+  state: PropertiesRootState,
+): Record<PropertyRequestKey, AsyncRequestState> => state.properties.requests;
+
+export const selectPropertyRequest = (
+  state: PropertiesRootState,
+  key: PropertyRequestKey,
+): AsyncRequestState => state.properties.requests[key];
+
+export const selectPropertyRequestStatus = (
+  state: PropertiesRootState,
+  key: PropertyRequestKey,
+): AsyncStatus => state.properties.requests[key].status;
+
+export const selectPropertyRequestError = (
+  state: PropertiesRootState,
+  key: PropertyRequestKey,
+): string | null => state.properties.requests[key].error;
+
+export const selectIsPropertyRequestPending = (
+  state: PropertiesRootState,
+  key: PropertyRequestKey,
+): boolean => state.properties.requests[key].status === 'pending';
