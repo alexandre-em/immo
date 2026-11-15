@@ -1,0 +1,67 @@
+---
+export interface Props {
+  angle: 0 | 30 | 60 | 90;
+  size?: number;
+}
+
+const { angle, size = 44 } = Astro.props;
+
+const colorMap = {
+  0: 'var(--ocre)',
+  30: 'var(--persienne)',
+  60: 'var(--bleu)',
+  90: 'var(--safran-deep)',
+} as const;
+
+const color = colorMap[angle];
+---
+
+<svg
+  width={size}
+  height={Math.round(size * 0.75)}
+  viewBox="0 4 24 18"
+  fill="none"
+  aria-hidden="true"
+>
+  <path d="M0 20H5M19 20H24" stroke="var(--ardoise)" stroke-width="1.8"></path>
+  {angle === 0 && <path d="M5 20H19" stroke={color} stroke-width="1.8" stroke-linecap="round" />}
+  {
+    angle === 30 && (
+      <>
+        <path d="M5 20L17.1 13" stroke={color} stroke-width="1.7" stroke-linecap="round" />
+        <path
+          d="M19 20A14 14 0 0 0 17.1 13"
+          stroke={color}
+          stroke-width="0.9"
+          stroke-dasharray="1.4 1.6"
+        />
+      </>
+    )
+  }
+  {
+    angle === 60 && (
+      <>
+        <path d="M5 20L12 7.9" stroke={color} stroke-width="1.7" stroke-linecap="round" />
+        <path
+          d="M19 20A14 14 0 0 0 12 7.9"
+          stroke={color}
+          stroke-width="0.9"
+          stroke-dasharray="1.4 1.6"
+        />
+      </>
+    )
+  }
+  {
+    angle === 90 && (
+      <>
+        <path d="M5 20V6" stroke={color} stroke-width="1.7" stroke-linecap="round" />
+        <path
+          d="M19 20A14 14 0 0 0 5 6"
+          stroke={color}
+          stroke-width="0.9"
+          stroke-dasharray="1.4 1.6"
+        />
+      </>
+    )
+  }
+</svg>

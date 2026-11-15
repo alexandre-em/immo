@@ -1,0 +1,159 @@
+---
+import { SITE } from '../data/site';
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  includeAppSchema?: boolean;
+  faqs?: Array<{ question: string; answer: string }>;
+  breadcrumbs?: BreadcrumbItem[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  ogType = 'website',
+  includeAppSchema = false,
+  faqs = [],
+  breadcrumbs = [],
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const ogImageUrl = new URL('/og-image.svg', SITE.url).toString();
+const robotsContent = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${SITE.url}/#organization`,
+    name: SITE.name,
+    url: SITE.url,
+    email: SITE.email,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL('/favicon.svg', SITE.url).toString(),
+    },
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE.url}/#website`,
+    url: SITE.url,
+    name: SITE.name,
+    description: SITE.description,
+    inLanguage: 'fr-FR',
+    publisher: { '@id': `${SITE.url}/#organization` },
+  },
+];
+
+if (includeAppSchema) {
+  graph.push({
+    '@type': 'SoftwareApplication',
+    '@id': `${SITE.url}/#app`,
+    name: SITE.name,
+    operatingSystem: 'iOS, Android',
+    applicationCategory: 'FinanceApplication',
+    inLanguage: 'fr-FR',
+    description: SITE.description,
+    url: SITE.url,
+    image: ogImageUrl,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'EUR',
+      availability: 'https://schema.org/InStock',
+    },
+    featureList: [
+      'Visites immobilières guidées hors-ligne (photos, notes vocales, checklist)',
+      "Audit IA des PV d'assemblée générale, DPE et taxe foncière",
+      'Comparateur multi-biens avec prix notariés réels DVF',
+      'Stratégie de négociation à 3 seuils et lettre d’offre chiffrée',
+      'Utilisation sans création de compte (Guest-First)',
+    ],
+    publisher: { '@id': `${SITE.url}/#organization` },
+  });
+}
+
+if (faqs.length > 0) {
+  graph.push({
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  });
+}
+
+if (breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: new URL(crumb.url, SITE.url).toString(),
+    })),
+  });
+}
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': graph,
+});
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robotsContent} />
+<meta name="theme-color" content="#1F4D3F" />
+<link rel="canonical" href={canonicalUrl} />
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/favicon.svg" />
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta
+  property="og:image:alt"
+  content="Carnet Immo — Achetez votre bien immobilier sans angle mort"
+/>
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<!-- Fonts (Josefin Sans & Hanken Grotesk) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Josefin+Sans:wght@600;700&display=swap"
+/>
+
+<!-- Structured Data -->
+<script type="application/ld+json" set:html={jsonLd} />

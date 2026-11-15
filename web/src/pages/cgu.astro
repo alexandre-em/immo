@@ -1,0 +1,77 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<LegalLayout
+  title={`Conditions Générales d'Utilisation — ${SITE.name}`}
+  description="Conditions générales d'utilisation de l'application mobile Carnet Immo : nature de l'aide à la décision IA, crédits, achats intégrés et responsabilité."
+  heading="Conditions Générales d'Utilisation"
+  canonicalPath="/cgu/"
+>
+  <p>
+    Les présentes Conditions Générales d'Utilisation (CGU) régissent l'accès et l'utilisation de
+    l'application mobile <strong>{SITE.name}</strong> (iOS et Android) et de son site vitrine. En téléchargeant
+    ou en utilisant l'application, vous acceptez ces conditions sans réserve.
+  </p>
+
+  <h2>1. Objet et nature du service</h2>
+  <p>
+    {SITE.name} est un outil personnel d'aide à la décision immobilière. Il permet d'organiser des visites
+    terrain, de collecter des documents, d'obtenir des synthèses assistées par intelligence artificielle
+    et de comparer des biens avec les données publiques DVF.
+  </p>
+
+  <div class="callout callout--warn">
+    <strong>Avertissement important :</strong> L'IA assiste, l'acquéreur décide. Les analyses, estimations
+    de travaux, scores et fourchettes de négociation fournis par {SITE.name} ont une valeur purement informative
+    et ne constituent ni un conseil juridique, ni un conseil fiscal ou financier, ni une expertise technique
+    ou un diagnostic immobilier certifié.
+  </div>
+
+  <h2>2. Accès gratuit, publicités et achats intégrés</h2>
+  <ul>
+    <li>
+      <strong>Accès gratuit :</strong> les fonctionnalités de suivi de biens, visites hors-ligne et comparaison
+      sont accessibles gratuitement, financées par des formats publicitaires régulés.
+    </li>
+    <li>
+      <strong>Option « Supprimer les publicités » :</strong> achat unique non-consommable (4,99 € TTC)
+      supprimant les bannières et interstitiels à vie, accompagné d'un (1) crédit d'analyse IA offert.
+    </li>
+    <li>
+      <strong>Crédits d'analyse IA :</strong> chaque analyse complète d'un bien consomme 1 crédit. Les
+      crédits peuvent être acquis via des packs intégrés (3, 10 ou 25 crédits) ou obtenus via des vidéos
+      publicitaires récompensées (dans la limite d'un crédit gratuit par tranche de 24h).
+    </li>
+    <li>
+      <strong>Garantie technique :</strong> si une analyse IA échoue pour une raison technique, aucun
+      crédit n'est débité de votre solde.
+    </li>
+    <li>
+      <strong>Restauration des achats :</strong> vos achats et crédits sont restaurables sans compte via
+      votre identifiant de commande Store (<code>orderId</code>) sur Apple App Store ou Google Play.
+    </li>
+  </ul>
+
+  <h2>3. Obligations de l'utilisateur</h2>
+  <p>
+    Vous garantissez disposer du droit d'importer les documents et photographies que vous soumettez
+    dans l'application. Il vous appartient de vérifier toute information critique auprès d'un
+    professionnel qualifié (notaire, diagnostiqueur, architecte, courtier) avant de signer un
+    compromis ou une offre d'achat.
+  </p>
+
+  <h2>4. Propriété intellectuelle</h2>
+  <p>
+    L'application {SITE.name}, son identité visuelle, ses textes, logos et algorithmes sont protégés
+    par le droit de la propriété intellectuelle. Vous conservez l'entière propriété des photos,
+    notes et documents que vous ajoutez.
+  </p>
+
+  <h2>5. Droit applicable</h2>
+  <p>
+    Les présentes CGU sont soumises au droit français. Pour toute question, contactez-nous à{' '}
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+  </p>
+</LegalLayout>
