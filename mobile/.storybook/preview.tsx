@@ -1,7 +1,25 @@
 import React from 'react';
 import type { Preview } from '@storybook/react';
+import { StyleSheet, View } from 'react-native';
+import { ThemeProvider } from '../src/theme/ThemeProvider';
+import { ThemeMode } from '../src/theme/resolveTheme';
 
 const preview: Preview = {
+  globalTypes: {
+    theme: {
+      name: 'Thème',
+      description: 'Thème Carnet Immo V2',
+      defaultValue: 'light',
+      toolbar: {
+        icon: 'mirror',
+        items: [
+          { value: 'light', title: 'Clair (Crépi)' },
+          { value: 'dark', title: 'Sombre (Ardoise)' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
   parameters: {
     actions: { argTypesRegex: '^on[A-Z].*' },
     controls: {
@@ -34,21 +52,33 @@ const preview: Preview = {
     },
   },
   decorators: [
-    Story => (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100%',
-          padding: 16,
-          boxSizing: 'border-box',
-        }}
-      >
-        <Story />
-      </div>
-    ),
+    (Story, context) => {
+      const selectedBg = context.globals?.backgrounds?.value;
+      const toolbarTheme = (context.globals?.theme as ThemeMode) ?? 'light';
+      const effectiveMode: ThemeMode =
+        selectedBg === '#121917' || selectedBg === '#10141A'
+          ? 'dark'
+          : toolbarTheme;
+
+      return (
+        <ThemeProvider mode={effectiveMode} persist={false}>
+          <View style={styles.storyContainer}>
+            <Story />
+          </View>
+        </ThemeProvider>
+      );
+    },
   ],
 };
+
+const styles = StyleSheet.create({
+  storyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: '100%',
+    padding: 16,
+  },
+});
 
 export default preview;
