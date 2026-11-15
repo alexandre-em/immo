@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://carnet-immo.fr/sitemap-index.xml
+Sitemap: https://mobile.carnet-immo.alexandre-em.fr/sitemap-index.xml

@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://carnet-immo.fr',
+  site: 'https://mobile.carnet-immo.alexandre-em.fr',
   trailingSlash: 'always',
   compressHTML: true,
   build: {
