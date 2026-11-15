@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View, ViewStyle, TextStyle } from 'react-native';
 import { fonts } from '../../theme/tokens';
 import { DpeGrade } from '../../types/property';
@@ -36,12 +36,21 @@ export function DPEBadge({
 }: DPEBadgeProps) {
   const colorConfig = DPE_COLORS[grade] ?? DPE_COLORS.D;
 
+  const bgStyle = useMemo<ViewStyle>(
+    () => ({ backgroundColor: colorConfig.bg }),
+    [colorConfig.bg],
+  );
+  const textColorStyle = useMemo<TextStyle>(
+    () => ({ color: colorConfig.text }),
+    [colorConfig.text],
+  );
+
   return (
     <View
       style={[
         styles.badge,
         styles[size],
-        { backgroundColor: colorConfig.bg },
+        bgStyle,
         !isActive && styles.inactive,
         style,
       ]}
@@ -50,12 +59,7 @@ export function DPEBadge({
       testID={testID}
     >
       <Text
-        style={[
-          styles.text,
-          styles[`text_${size}`],
-          { color: colorConfig.text },
-          textStyle,
-        ]}
+        style={[styles.text, styles[`text_${size}`], textColorStyle, textStyle]}
       >
         {grade}
       </Text>

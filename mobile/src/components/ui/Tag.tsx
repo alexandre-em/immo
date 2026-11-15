@@ -36,25 +36,23 @@ export function Tag({
   const prefix =
     variant === 'positive' ? '+ ' : variant === 'negative' ? '− ' : '';
 
+  const iconColor = useMemo(
+    () =>
+      variant === 'positive'
+        ? colors.persienne
+        : variant === 'negative'
+        ? colors.brique
+        : colors.muted,
+    [variant, colors.persienne, colors.brique, colors.muted],
+  );
+
   return (
     <Pressable
       onPress={onPress}
       style={[styles.tag, styles[variant], style]}
       accessibilityRole="button"
     >
-      {icon ? (
-        <Icon
-          name={icon}
-          size={14}
-          color={
-            variant === 'positive'
-              ? colors.persienne
-              : variant === 'negative'
-              ? colors.brique
-              : colors.muted
-          }
-        />
-      ) : null}
+      {icon ? <Icon name={icon} size={14} color={iconColor} /> : null}
       <Text style={[styles.text, styles[`${variant}Text`]]}>
         {prefix}
         {label}

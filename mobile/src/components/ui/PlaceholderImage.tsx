@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import Svg, { Defs, Pattern, Line, Rect, Path, Circle } from 'react-native-svg';
 import { useThemeColors } from '../../theme/useThemeColors';
@@ -33,15 +33,26 @@ export function PlaceholderImage({
 }: PlaceholderImageProps) {
   const colors = useThemeColors();
   const effectiveIconSize = iconSize ?? DEFAULT_ICON_SIZE[size];
-  const customDimensions =
-    width !== undefined && height !== undefined ? { width, height } : undefined;
+
+  const dynamicStyle = useMemo<ViewStyle>(
+    () => ({ backgroundColor: colors.ph1, borderRadius }),
+    [colors.ph1, borderRadius],
+  );
+
+  const customDimensions = useMemo<ViewStyle | undefined>(
+    () =>
+      width !== undefined && height !== undefined
+        ? { width, height }
+        : undefined,
+    [width, height],
+  );
 
   return (
     <View
       style={[
         styles.container,
         styles[size],
-        { backgroundColor: colors.ph1, borderRadius },
+        dynamicStyle,
         customDimensions,
         style,
       ]}

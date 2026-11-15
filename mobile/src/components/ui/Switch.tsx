@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   Pressable,
   StyleProp,
@@ -49,40 +49,65 @@ export function Switch({
 }: SwitchProps) {
   const colors = useThemeColors();
 
-  const handlePress = () => {
+  const handlePress = useCallback(() => {
     if (disabled) {
       return;
     }
     onValueChange?.(!value);
-  };
+  }, [disabled, onValueChange, value]);
 
-  const trackDynamicStyle: ViewStyle = {
-    backgroundColor: value ? colors.persienne : colors.trait,
-  };
+  const trackDynamicStyle = useMemo<ViewStyle>(
+    () => ({
+      backgroundColor: value ? colors.persienne : colors.trait,
+    }),
+    [value, colors.persienne, colors.trait],
+  );
 
-  const thumbDynamicStyle: ViewStyle = value
-    ? {
-        backgroundColor: colors.onPersienne,
-      }
-    : {
-        backgroundColor: colors.papier,
-        shadowColor: colors.shadow,
-      };
+  const thumbDynamicStyle = useMemo<ViewStyle>(
+    () =>
+      value
+        ? {
+            backgroundColor: colors.onPersienne,
+          }
+        : {
+            backgroundColor: colors.papier,
+            shadowColor: colors.shadow,
+          },
+    [value, colors.onPersienne, colors.papier, colors.shadow],
+  );
 
-  const trackElement = (
-    <View
-      testID={testID ? `${testID}-track` : 'switch-track'}
-      style={[styles.track, trackDynamicStyle]}
-    >
+  const labelDynamicStyle = useMemo<TextStyle>(
+    () => ({ color: colors.ardoise }),
+    [colors.ardoise],
+  );
+
+  const descriptionDynamicStyle = useMemo<TextStyle>(
+    () => ({ color: colors.muted }),
+    [colors.muted],
+  );
+
+  const a11yState = useMemo(
+    () => ({ checked: value, disabled }),
+    [value, disabled],
+  );
+
+  const trackElement = useMemo(
+    () => (
       <View
-        testID={testID ? `${testID}-thumb` : 'switch-thumb'}
-        style={[
-          styles.thumb,
-          value ? styles.thumbOn : styles.thumbOff,
-          thumbDynamicStyle,
-        ]}
-      />
-    </View>
+        testID={testID ? `${testID}-track` : 'switch-track'}
+        style={[styles.track, trackDynamicStyle]}
+      >
+        <View
+          testID={testID ? `${testID}-thumb` : 'switch-thumb'}
+          style={[
+            styles.thumb,
+            value ? styles.thumbOn : styles.thumbOff,
+            thumbDynamicStyle,
+          ]}
+        />
+      </View>
+    ),
+    [testID, trackDynamicStyle, value, thumbDynamicStyle],
   );
 
   if (label) {
@@ -91,7 +116,7 @@ export function Switch({
         testID={testID ?? 'switch'}
         accessibilityRole="switch"
         accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityState={{ checked: value, disabled }}
+        accessibilityState={a11yState}
         disabled={disabled}
         onPress={handlePress}
         style={({ pressed }) => [
@@ -102,11 +127,11 @@ export function Switch({
         ]}
       >
         <View style={styles.labelContainer}>
-          <Text style={[styles.label, { color: colors.ardoise }, labelStyle]}>
+          <Text style={[styles.label, labelDynamicStyle, labelStyle]}>
             {label}
           </Text>
           {description ? (
-            <Text style={[styles.description, { color: colors.muted }]}>
+            <Text style={[styles.description, descriptionDynamicStyle]}>
               {description}
             </Text>
           ) : null}
@@ -121,7 +146,7 @@ export function Switch({
       testID={testID ?? 'switch'}
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked: value, disabled }}
+      accessibilityState={a11yState}
       disabled={disabled}
       onPress={handlePress}
       style={({ pressed }) => [

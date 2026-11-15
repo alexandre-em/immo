@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
@@ -43,7 +43,7 @@ export function Icon({
   strokeWidth = 1.9,
   accessibilityLabel,
 }: IconProps) {
-  const renderPaths = () => {
+  const paths = useMemo(() => {
     switch (name) {
       case 'add':
         return <Path d="M12 5v14M5 12h14" />;
@@ -159,7 +159,7 @@ export function Icon({
       default:
         return null;
     }
-  };
+  }, [name]);
 
   return (
     <Svg
@@ -174,7 +174,7 @@ export function Icon({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="image"
     >
-      {renderPaths()}
+      {paths}
     </Svg>
   );
 }

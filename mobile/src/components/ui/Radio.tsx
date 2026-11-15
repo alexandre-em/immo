@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   Pressable,
   StyleProp,
@@ -54,40 +54,61 @@ export function Radio({
 }: RadioProps) {
   const colors = useThemeColors();
 
-  const handlePress = () => {
+  const handlePress = useCallback(() => {
     if (disabled) {
       return;
     }
     onPress?.();
-  };
+  }, [disabled, onPress]);
 
-  const circleDynamicStyle: ViewStyle = selected
-    ? {
-        borderColor: colors.persienne,
-        borderWidth: 2,
-      }
-    : {
-        borderColor: colors.muted,
-        borderWidth: 1.5,
-      };
-
-  const circleElement = (
-    <View
-      testID={testID ? `${testID}-circle` : 'radio-circle'}
-      style={[styles.circle, circleDynamicStyle]}
-    >
-      {selected ? (
-        <View
-          testID={testID ? `${testID}-dot` : 'radio-dot'}
-          style={[styles.dot, { backgroundColor: colors.persienne }]}
-        />
-      ) : null}
-    </View>
+  const circleDynamicStyle = useMemo<ViewStyle>(
+    () =>
+      selected
+        ? {
+            borderColor: colors.persienne,
+            borderWidth: 2,
+          }
+        : {
+            borderColor: colors.muted,
+            borderWidth: 1.5,
+          },
+    [selected, colors.persienne, colors.muted],
   );
 
-  if (label) {
-    const isLabelLeft = labelPosition === 'left';
-    const labelBlock = (
+  const dotDynamicStyle = useMemo<ViewStyle>(
+    () => ({ backgroundColor: colors.persienne }),
+    [colors.persienne],
+  );
+
+  const a11yState = useMemo(
+    () => ({ selected, disabled }),
+    [selected, disabled],
+  );
+
+  const circleElement = useMemo(
+    () => (
+      <View
+        testID={testID ? `${testID}-circle` : 'radio-circle'}
+        style={[styles.circle, circleDynamicStyle]}
+      >
+        {selected ? (
+          <View
+            testID={testID ? `${testID}-dot` : 'radio-dot'}
+            style={[styles.dot, dotDynamicStyle]}
+          />
+        ) : null}
+      </View>
+    ),
+    [testID, circleDynamicStyle, selected, dotDynamicStyle],
+  );
+
+  const isLabelLeft = labelPosition === 'left';
+
+  const labelBlock = useMemo(() => {
+    if (!label) {
+      return null;
+    }
+    return (
       <View style={styles.labelContainer}>
         <Text
           style={[
@@ -106,13 +127,23 @@ export function Radio({
         ) : null}
       </View>
     );
+  }, [
+    label,
+    colors.ardoise,
+    isLabelLeft,
+    selected,
+    labelStyle,
+    sublabel,
+    colors.muted,
+  ]);
 
+  if (label) {
     return (
       <Pressable
         testID={testID ?? 'radio'}
         accessibilityRole="radio"
         accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityState={{ selected, disabled }}
+        accessibilityState={a11yState}
         disabled={disabled}
         onPress={handlePress}
         style={({ pressed }) => [
@@ -143,7 +174,7 @@ export function Radio({
       testID={testID ?? 'radio'}
       accessibilityRole="radio"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={a11yState}
       disabled={disabled}
       onPress={handlePress}
       style={({ pressed }) => [

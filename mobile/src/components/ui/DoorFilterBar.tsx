@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useCallback } from 'react';
 import {
   Pressable,
   StyleProp,
@@ -71,77 +71,77 @@ const STAGES: StageConfig[] = [
   },
 ];
 
-function PlanDoorSvg({
-  angle,
-  wallColor,
-  doorColor,
-}: {
+interface PlanDoorSvgProps {
   angle: 0 | 30 | 60 | 90;
   wallColor: string;
   doorColor: string;
-}) {
-  return (
-    <Svg width="100%" height={42} viewBox="0 4 24 18" fill="none">
-      {/* Segments de mur de part et d'autre de l'ouverture */}
-      <Path d="M0 20H5M19 20H24" stroke={wallColor} strokeWidth={1.8} />
-
-      {angle === 0 ? (
-        <Path d="M5 20H19" stroke={doorColor} strokeWidth={1.8} />
-      ) : null}
-
-      {angle === 30 ? (
-        <>
-          <Path
-            d="M5 20L17.1 13"
-            stroke={doorColor}
-            strokeWidth={1.7}
-            strokeLinecap="round"
-          />
-          <Path
-            d="M19 20A14 14 0 0 0 17.1 13"
-            stroke={doorColor}
-            strokeWidth={0.8}
-            strokeDasharray="1.4 1.6"
-          />
-        </>
-      ) : null}
-
-      {angle === 60 ? (
-        <>
-          <Path
-            d="M5 20L12 7.9"
-            stroke={doorColor}
-            strokeWidth={1.7}
-            strokeLinecap="round"
-          />
-          <Path
-            d="M19 20A14 14 0 0 0 12 7.9"
-            stroke={doorColor}
-            strokeWidth={0.8}
-            strokeDasharray="1.4 1.6"
-          />
-        </>
-      ) : null}
-
-      {angle === 90 ? (
-        <>
-          <Path
-            d="M5 20V6"
-            stroke={doorColor}
-            strokeWidth={1.7}
-            strokeLinecap="round"
-          />
-          <Path
-            d="M19 20A14 14 0 0 0 5 6"
-            stroke={doorColor}
-            strokeWidth={0.8}
-            strokeDasharray="1.4 1.6"
-          />
-        </>
-      ) : null}
-    </Svg>
-  );
 }
+
+const PlanDoorSvg = memo(
+  ({ angle, wallColor, doorColor }: PlanDoorSvgProps) => {
+    return (
+      <Svg width="100%" height={42} viewBox="0 4 24 18" fill="none">
+        {/* Segments de mur de part et d'autre de l'ouverture */}
+        <Path d="M0 20H5M19 20H24" stroke={wallColor} strokeWidth={1.8} />
+
+        {angle === 0 ? (
+          <Path d="M5 20H19" stroke={doorColor} strokeWidth={1.8} />
+        ) : null}
+
+        {angle === 30 ? (
+          <>
+            <Path
+              d="M5 20L17.1 13"
+              stroke={doorColor}
+              strokeWidth={1.7}
+              strokeLinecap="round"
+            />
+            <Path
+              d="M19 20A14 14 0 0 0 17.1 13"
+              stroke={doorColor}
+              strokeWidth={0.8}
+              strokeDasharray="1.4 1.6"
+            />
+          </>
+        ) : null}
+
+        {angle === 60 ? (
+          <>
+            <Path
+              d="M5 20L12 7.9"
+              stroke={doorColor}
+              strokeWidth={1.7}
+              strokeLinecap="round"
+            />
+            <Path
+              d="M19 20A14 14 0 0 0 12 7.9"
+              stroke={doorColor}
+              strokeWidth={0.8}
+              strokeDasharray="1.4 1.6"
+            />
+          </>
+        ) : null}
+
+        {angle === 90 ? (
+          <>
+            <Path
+              d="M5 20V6"
+              stroke={doorColor}
+              strokeWidth={1.7}
+              strokeLinecap="round"
+            />
+            <Path
+              d="M19 20A14 14 0 0 0 5 6"
+              stroke={doorColor}
+              strokeWidth={0.8}
+              strokeDasharray="1.4 1.6"
+            />
+          </>
+        ) : null}
+      </Svg>
+    );
+  },
+);
 
 /**
  * DoorFilterBar V2 — Carnet Immo
@@ -155,6 +155,16 @@ export function DoorFilterBar({
   testID,
 }: DoorFilterBarProps) {
   const colors = useThemeColors();
+
+  const handleSelectStage = useCallback(
+    (stage: DoorFilterStage) => {
+      if (!onSelectStage) {
+        return;
+      }
+      onSelectStage(selectedStage === stage ? null : stage);
+    },
+    [onSelectStage, selectedStage],
+  );
 
   return (
     <View
@@ -175,12 +185,7 @@ export function DoorFilterBar({
             accessibilityRole="button"
             accessibilityLabel={`${label}, ${count}`}
             accessibilityState={{ selected: isSelected }}
-            onPress={() => {
-              if (!onSelectStage) {
-                return;
-              }
-              onSelectStage(isSelected ? null : stage);
-            }}
+            onPress={() => handleSelectStage(stage)}
             style={({ pressed }) => [
               styles.column,
               isSelected && {

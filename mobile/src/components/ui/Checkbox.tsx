@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   Pressable,
   StyleProp,
@@ -60,77 +60,110 @@ export function Checkbox({
   const resolvedStatus: CheckboxStatus =
     status ?? (checked ? 'checked' : 'unchecked');
 
-  const handlePress = () => {
+  const handlePress = useCallback(() => {
     if (disabled) {
       return;
     }
     const nextChecked = resolvedStatus !== 'checked';
     onPress?.(nextChecked);
-  };
+  }, [disabled, onPress, resolvedStatus]);
 
-  const boxDynamicStyle: ViewStyle =
-    resolvedStatus === 'checked'
-      ? {
-          backgroundColor: colors.persienne,
-          borderColor: colors.persienne,
-        }
-      : resolvedStatus === 'pending'
-      ? {
-          backgroundColor: colors.safran,
-          borderColor: colors.safran,
-        }
-      : {
-          backgroundColor: 'transparent',
-          borderColor: colors.muted,
-        };
+  const boxDynamicStyle = useMemo<ViewStyle>(
+    () =>
+      resolvedStatus === 'checked'
+        ? {
+            backgroundColor: colors.persienne,
+            borderColor: colors.persienne,
+          }
+        : resolvedStatus === 'pending'
+        ? {
+            backgroundColor: colors.safran,
+            borderColor: colors.safran,
+          }
+        : {
+            backgroundColor: 'transparent',
+            borderColor: colors.muted,
+          },
+    [resolvedStatus, colors.persienne, colors.safran, colors.muted],
+  );
 
-  const boxElement = (
-    <View
-      testID={testID ? `${testID}-box` : 'checkbox-box'}
-      style={[styles.box, boxDynamicStyle]}
-    >
-      {resolvedStatus === 'checked' ? (
-        <Svg
-          width={16}
-          height={16}
-          viewBox="0 0 24 24"
-          fill="none"
-          testID={testID ? `${testID}-check-icon` : 'checkbox-check-icon'}
-        >
-          <Path
-            d="M5 12.5l4.5 4.5L19 7"
-            stroke={colors.onPersienne}
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
-      ) : null}
-      {resolvedStatus === 'pending' ? (
-        <Svg
-          width={14}
-          height={14}
-          viewBox="0 0 24 24"
-          fill="none"
-          testID={testID ? `${testID}-pending-icon` : 'checkbox-pending-icon'}
-        >
-          <Circle
-            cx="12"
-            cy="12"
-            r="9"
-            stroke={colors.onSafran}
-            strokeWidth={2}
-          />
-          <Path
-            d="M12 7v5l3 2"
-            stroke={colors.onSafran}
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
-      ) : null}
-    </View>
+  const labelDynamicStyle = useMemo<TextStyle>(
+    () => ({ color: colors.ardoise }),
+    [colors.ardoise],
+  );
+
+  const sublabelDynamicStyle = useMemo<TextStyle>(
+    () => ({ color: colors.muted }),
+    [colors.muted],
+  );
+
+  const a11yState = useMemo(
+    () => ({
+      checked:
+        resolvedStatus === 'pending'
+          ? ('mixed' as const)
+          : resolvedStatus === 'checked',
+      disabled,
+    }),
+    [resolvedStatus, disabled],
+  );
+
+  const boxElement = useMemo(
+    () => (
+      <View
+        testID={testID ? `${testID}-box` : 'checkbox-box'}
+        style={[styles.box, boxDynamicStyle]}
+      >
+        {resolvedStatus === 'checked' ? (
+          <Svg
+            width={16}
+            height={16}
+            viewBox="0 0 24 24"
+            fill="none"
+            testID={testID ? `${testID}-check-icon` : 'checkbox-check-icon'}
+          >
+            <Path
+              d="M5 12.5l4.5 4.5L19 7"
+              stroke={colors.onPersienne}
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        ) : null}
+        {resolvedStatus === 'pending' ? (
+          <Svg
+            width={14}
+            height={14}
+            viewBox="0 0 24 24"
+            fill="none"
+            testID={testID ? `${testID}-pending-icon` : 'checkbox-pending-icon'}
+          >
+            <Circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke={colors.onSafran}
+              strokeWidth={2}
+            />
+            <Path
+              d="M12 7v5l3 2"
+              stroke={colors.onSafran}
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        ) : null}
+      </View>
+    ),
+    [
+      testID,
+      boxDynamicStyle,
+      resolvedStatus,
+      colors.onPersienne,
+      colors.onSafran,
+    ],
   );
 
   if (label) {
@@ -139,13 +172,7 @@ export function Checkbox({
         testID={testID ?? 'checkbox'}
         accessibilityRole="checkbox"
         accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityState={{
-          checked:
-            resolvedStatus === 'pending'
-              ? 'mixed'
-              : resolvedStatus === 'checked',
-          disabled,
-        }}
+        accessibilityState={a11yState}
         disabled={disabled}
         onPress={handlePress}
         style={({ pressed }) => [
@@ -157,11 +184,11 @@ export function Checkbox({
       >
         {boxElement}
         <View style={styles.labelContainer}>
-          <Text style={[styles.label, { color: colors.ardoise }, labelStyle]}>
+          <Text style={[styles.label, labelDynamicStyle, labelStyle]}>
             {label}
           </Text>
           {sublabel ? (
-            <Text style={[styles.sublabel, { color: colors.muted }]}>
+            <Text style={[styles.sublabel, sublabelDynamicStyle]}>
               {sublabel}
             </Text>
           ) : null}
@@ -175,11 +202,7 @@ export function Checkbox({
       testID={testID ?? 'checkbox'}
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{
-        checked:
-          resolvedStatus === 'pending' ? 'mixed' : resolvedStatus === 'checked',
-        disabled,
-      }}
+      accessibilityState={a11yState}
       disabled={disabled}
       onPress={handlePress}
       style={({ pressed }) => [
