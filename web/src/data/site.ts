@@ -34,9 +34,9 @@ export interface FaqItem {
 
 export const SITE = {
   name: 'Carnet Immo',
-  tagline: "L'assistant IA d'aide à la décision immobilière",
+  tagline: "L'assistant d'aide à la décision immobilière",
   description:
-    "Carnet Immo accompagne votre achat immobilier de la visite à l'offre : visites guidées hors-ligne, audit IA des PV d'AG et DPE, comparateur avec prix réels DVF et négociation chiffrée.",
+    "Carnet Immo accompagne votre achat immobilier de la visite à l'offre : carnet de visite même sans réseau, résumé clair des PV d'AG et diagnostics, comparateur basé sur les vraies ventes du quartier et conseils de négociation chiffrés.",
   url: 'https://mobile.carnet-immo.alexandre-em.fr',
   email: 'contact@carnet-immo.fr',
   privacyEmail: 'privacy@carnet-immo.fr',
@@ -66,17 +66,17 @@ export const PROBLEMS = [
   {
     title: 'Des informations éparpillées partout',
     detail:
-      'Photos dans la galerie, notes dans un bloc-notes, PDF de diagnostics par e-mail : après 4 visites, impossible de se souvenir quel appartement avait des fenêtres double vitrage ou un dégât des eaux.',
+      'Photos dans le téléphone, notes sur un papier, diagnostics reçus par e-mail : après quelques visites, difficile de se souvenir quel appartement avait du double vitrage ou une fuite à surveiller.',
   },
   {
-    title: "Des PV d'AG de 80 pages illisibles",
+    title: 'Des dossiers de copropriété de 80 pages',
     detail:
-      'Les procès-verbaux de copropriété cachent souvent des travaux votés, des impayés ou des procédures en cours. Sans outil, on survole et on découvre la facture après le compromis.',
+      "Les comptes-rendus d'assemblée générale (PV d'AG) cachent souvent des travaux déjà votés ou des charges élevées. Sans aide, on les lit en diagonale et on découvre la facture trop tard.",
   },
   {
-    title: 'Négocier au feeling coûte cher',
+    title: 'Négocier au hasard coûte cher',
     detail:
-      'Demander -10 % sans preuves chiffrées braque le vendeur. Pour négocier efficacement, il faut des faits sourcés : écart au prix réel du quartier (DVF) et coût des travaux détectés.',
+      'Proposer un prix « au feeling » peut braquer le vendeur. Pour négocier sereinement, il faut des repères concrets : les prix réellement vendus dans la rue et le coût des travaux à prévoir.',
   },
 ];
 
@@ -87,23 +87,23 @@ export const STEPS: StepItem[] = [
     statusLabel: 'À visiter · 0°',
     title: 'Ajoutez le bien en 15 secondes',
     description:
-      'Adresse, prix affiché, surface et type (appartement ou maison). La checklist de documents et les questions de visite s’adaptent automatiquement.',
+      'Indiquez l’adresse, le prix affiché, la surface et s’il s’agit d’un appartement ou d’une maison. Votre liste de points à vérifier se prépare toute seule.',
   },
   {
     angle: 30,
     step: 'Étape 02',
     statusLabel: 'Visité · 30°',
-    title: 'Visitez hors-ligne, à une main',
+    title: 'Visitez l’esprit tranquille, même sans réseau',
     description:
-      'Prenez des photos classées par pièce, dictez vos notes, cochez les points forts et faibles même au sous-sol sans réseau. Synchronisation automatique dès le retour du signal.',
+      'Prenez des photos rangées par pièce, notez vos impressions ou dictez un mémo vocal, même dans une cave ou un parking. Tout reste bien classé dans votre carnet.',
   },
   {
     angle: 60,
     step: 'Étape 03',
     statusLabel: 'Négociation · 60°',
-    title: "L'IA audite dossier & marché DVF",
+    title: 'Faites le tri dans vos documents et les prix',
     description:
-      "Importez vos PDF (PV d'AG, DPE, taxe foncière) ou lancez l'analyse avec vos seules photos. L'IA extrait charges réelles, travaux votés et calcule votre fourchette d'offre.",
+      "Ajoutez vos documents (PV d'AG, DPE, taxe foncière) ou utilisez simplement vos photos. L'assistant repère les travaux à prévoir, calcule les charges et estime le juste prix.",
   },
   {
     angle: 90,
@@ -111,97 +111,97 @@ export const STEPS: StepItem[] = [
     statusLabel: 'Offre · 90°',
     title: 'Comparez et envoyez votre offre',
     description:
-      'Comparez vos biens sur des critères homogènes calibrés sur les ventes notariées de la rue (DVF), puis copiez votre lettre d’offre chiffrée et suivez le délai SRU.',
+      'Comparez vos coups de cœur avec les vraies ventes du quartier, puis reprenez le modèle de message chiffré pour faire votre offre d’achat en toute confiance.',
   },
 ];
 
 export const FEATURES: FeatureItem[] = [
   {
     id: 'visite',
-    badge: 'Terrain · Hors-ligne',
-    title: 'Mode visite guidée 100 % offline-first',
+    badge: 'En visite · Même sans réseau',
+    title: 'Un carnet de visite simple, utilisable à une main',
     description:
-      'Conçu pour être utilisé sur place à une main. Vos photos, notes vocales et tags positifs/négatifs restent accessibles même dans une cave ou un immeuble sans 4G.',
+      'Tout est pensé pour ne rien oublier sur place : prenez des photos par pièce, enregistrez vos remarques à la voix et cochez les points forts ou faibles, même sans connexion.',
     highlights: [
-      'Checklist adaptée Appartement vs Maison individuelle',
-      'Photos étiquetées par pièce + pense-bête des questions à poser',
-      'Zéro blocage : avancez même si vous n’avez aucun PDF',
+      'Liste de contrôle adaptée Appartement ou Maison',
+      'Pense-bête des questions utiles à poser à l’agent ou au vendeur',
+      'Aucun blocage : avancez même si vous n’avez encore aucun document',
     ],
   },
   {
     id: 'ia',
-    badge: 'Moteur IA · Gemini Flash',
-    title: "Audit intelligent des PV d'AG, DPE et photos",
+    badge: 'Lecture de documents · Sans effort',
+    title: "Vos PV d'AG et diagnostics résumés en langage clair",
     description:
-      "Déposez vos PDF (jusqu'à plusieurs dizaines de pages) : l'IA repère les travaux votés, litiges, impayés de copropriété et anomalies visuelles, en citant chaque page source.",
+      'Plus besoin de décrypter 80 pages de copropriété : déposez vos documents et découvrez en un coup d’œil les travaux votés, les charges réelles et les points de vigilance.',
     highlights: [
-      'Dégradation gracieuse : fonctionne avec 0, 1 ou tous les documents',
-      'Traçabilité complète : numéro de page du PV d’AG ou photo citée',
-      'Confidentialité : vos documents ne servent jamais à entraîner l’IA',
+      'Fonctionne déjà avec vos seules photos si vous n’avez pas les PDF',
+      'Chaque information renvoie à la page exacte du document d’origine',
+      'Vos documents restent privés et ne servent jamais à entraîner une IA',
     ],
   },
   {
     id: 'comparateur',
-    badge: 'Open Data · DVF Etalab',
-    title: 'Comparateur objectif calibré sur les ventes réelles',
+    badge: 'Comparateur · Prix du quartier',
+    title: 'Comparez vos coups de cœur aux vraies ventes de la rue',
     description:
-      'Fini les moyennes approximatives. Carnet Immo interroge les transactions notariées réelles (DVF) des 36 derniers mois dans votre rue pour situer le prix au m².',
+      'Fini les estimations floues. Carnet Immo s’appuie sur les prix réels des ventes enregistrées chez les notaires autour du bien pour savoir si le prix demandé est cohérent.',
     highlights: [
-      'Mètre ruban visuel du prix demandé face au marché local',
-      'Coût réel mensuel : crédit, charges de copro, taxe foncière et travaux',
-      'Classement de vos biens favoris par score pondéré',
+      'Repère visuel immédiat : prix du bien face aux ventes voisines',
+      'Estimation du coût réel par mois (crédit, charges, taxe foncière, travaux)',
+      'Classement clair de vos biens préférés selon vos priorités',
     ],
   },
   {
     id: 'negociation',
-    badge: 'Stratégie · 3 seuils',
-    title: "Argumentaire de négociation et lettre d'offre",
+    badge: 'Négociation · Arguments prêts',
+    title: "Une offre d'achat chiffrée et un message prêt à envoyer",
     description:
-      'Obtenez une stratégie chiffrée à 3 seuils — Prix d’attaque, Prix cible « La Bonne Affaire » et Seuil plafond « Walk-Away » — avec un modèle d’e-mail prêt à envoyer.',
+      'Recevez trois repères simples — prix de départ, prix juste et prix maximum à ne pas dépasser — accompagnés d’un exemple de message courtois pour défendre votre offre.',
     highlights: [
-      'Décomposition mathématique ligne par ligne de votre offre',
-      'Arguments sourcés sur les défauts et travaux identifiés',
-      'Suivi du statut des offres et des échéances du compromis',
+      'Détail transparent de chaque euro déduit (travaux, DPE, écart de prix)',
+      'Arguments factuels tirés de votre dossier et des photos',
+      'Suivi simple de vos offres envoyées et des dates importantes',
     ],
   },
 ];
 
 export const USE_CASES: UseCaseItem[] = [
   {
-    persona: 'Primo-accédant (Résidence principale)',
+    persona: 'Premier achat (Résidence principale)',
     tag: 'Sérénité',
     situation:
-      "Vous achetez votre premier appartement et craignez de passer à côté d'un ravalement voté, d'une chaudière collective vétuste ou d'un DPE F caché.",
+      "Vous achetez votre premier logement et vous craignez de passer à côté d'un ravalement déjà voté, d'une chaudière vieillissante ou d'une mauvaise note énergétique.",
     howItHelps:
-      "Carnet Immo lit les 3 derniers PV d'AG et le DPE à votre place, chiffre les charges réelles et liste les questions précises à poser avant la contre-visite.",
-    outcome: 'Vous signez votre offre en connaissant le vrai coût mensuel du logement.',
+      'Carnet Immo lit les comptes-rendus de copropriété et le DPE à votre place, résume les charges réelles et vous donne les bonnes questions à poser avant de vous engager.',
+    outcome: 'Vous signez votre offre en connaissant le vrai budget mensuel du logement.',
   },
   {
     persona: 'Investisseur locatif',
     tag: 'Rentabilité',
     situation:
-      'Vous évaluez la rentabilité nette de plusieurs studios ou T2 et devez négocier sous le prix du marché pour sécuriser votre cash-flow.',
+      'Vous étudiez plusieurs studios ou T2 et vous devez acheter au bon prix pour préserver votre rentabilité.',
     howItHelps:
-      'Le comparateur confronte chaque bien aux ventes notariées DVF de la rue, intègre la taxe foncière et génère une offre d’achat argumentée au centime près.',
-    outcome: 'Des décisions rapides, objectives et des marges de négociation chiffrées.',
+      'Le comparateur confronte chaque bien aux ventes notariées de la rue, intègre la taxe foncière et les travaux, puis prépare une proposition d’achat argumentée.',
+    outcome: 'Des décisions rapides, objectives et des marges de négociation claires.',
   },
   {
-    persona: 'Acquéreur en visites intensives',
+    persona: 'Visites enchaînées le week-end',
     tag: 'Organisation',
     situation:
-      'Vous enchaînez 6 visites dans le week-end. Tout se mélange : surfaces Carrez, étages, luminosité, travaux de toiture et coordonnées d’agents.',
+      'Vous visitez 5 ou 6 logements en deux jours. Tout finit par se mélanger : surfaces, étages, luminosité, travaux et coordonnées des agences.',
     howItHelps:
-      'Chaque bien dispose de sa fiche claire avec photo principale, porte de statut (0° à 90°), jauges de documents et classement immédiat.',
-    outcome: 'Votre top 3 ressort clairement dès le dimanche soir sans tableur Excel.',
+      'Chaque bien a sa fiche propre avec photo principale, état d’avancement (0° à 90°), liste des documents reçus et classement immédiat.',
+    outcome: 'Votre top 3 ressort clairement dès le dimanche soir sans tableur compliqué.',
   },
   {
     persona: 'Contre-visite & Négociation',
     tag: 'Pouvoir de négociation',
     situation:
-      'Un bien vous plaît mais son prix au m² dépasse le quartier et la salle de bain est à refaire.',
+      'Un bien vous plaît vraiment, mais son prix semble au-dessus du quartier et la salle de bain est à refaire.',
     howItHelps:
-      'Vous présentez des arguments factuels (transactions DVF récentes, pages exactes du PV d’AG, photos des défauts) et un e-mail d’empathie tactique.',
-    outcome: 'Une négociation crédible, apaisée et souvent acceptée par le vendeur.',
+      'Vous appuyez votre proposition sur des faits concrets (ventes récentes dans la rue, pages du PV d’AG, photos des défauts) avec un message prêt à copier.',
+    outcome: 'Une discussion apaisée, crédible et bien plus souvent acceptée par le vendeur.',
   },
 ];
 
@@ -211,26 +211,26 @@ export const PRICING_TIERS = [
     price: '0 €',
     period: 'Pour démarrer',
     description:
-      'Toutes les fonctions de suivi de visites, photos, notes, checklist et comparateur financées par la publicité régulée.',
+      'Toutes les fonctions pour suivre vos visites, ranger vos photos, comparer vos biens et vérifier les prix du quartier (financé par quelques publicités discrètes).',
     features: [
-      'Biens et visites illimités (hors-ligne)',
-      'Comparateur & prix de marché DVF',
-      '1 crédit IA offert via vidéos récompensées / 24h',
+      'Biens et visites illimités, même sans réseau',
+      'Comparateur & prix des ventes du quartier',
+      '1 analyse de dossier offerte par jour en regardant de courtes vidéos',
     ],
     cta: 'Télécharger gratuitement',
     featured: false,
   },
   {
-    name: 'Pack Standard (10 crédits)',
+    name: 'Pack Standard (10 analyses)',
     price: '9,99 €',
-    period: 'Soit ~1,00 € / analyse',
+    period: 'Soit ~1,00 € / bien analysé',
     description:
-      'Le favori des acquéreurs actifs : auditez jusqu’à 10 biens complets (PV d’AG, DPE, photos, stratégie d’offre).',
+      'Le choix idéal si vous comparez plusieurs biens : obtenez jusqu’à 10 analyses complètes (copropriété, DPE, photos et conseils d’offre).',
     features: [
-      '1 crédit = 1 analyse IA complète',
-      'Aucune expiration des crédits',
-      'Garantie : 0 crédit débité en cas d’erreur',
-      'Restauration sans compte via Store orderId',
+      '1 crédit = 1 analyse complète d’un bien',
+      'Vos crédits n’expirent jamais',
+      'Garantie : aucun crédit débité en cas de problème',
+      'Récupérable sans compte en cas de changement de téléphone',
     ],
     cta: 'Disponible dans l’app',
     featured: true,
@@ -240,13 +240,13 @@ export const PRICING_TIERS = [
     price: '4,99 €',
     period: 'Achat unique à vie',
     description:
-      'Supprimez définitivement bannières et interstitiels et recevez 1 analyse IA offerte pour tester le moteur.',
+      'Retirez définitivement toutes les publicités de l’application et recevez 1 analyse complète offerte pour essayer.',
     features: [
-      'Interface 100 % épurée à vie',
-      '+ 1 crédit d’analyse IA inclus',
-      'Restauration en 1 clic sur nouvel appareil',
+      'Application 100 % sans publicité à vie',
+      '+ 1 analyse complète de bien incluse',
+      'Récupérable en 1 clic sur votre nouvel appareil',
     ],
-    cta: 'Option In-App',
+    cta: 'Option dans l’app',
     featured: false,
   },
 ];
@@ -255,36 +255,36 @@ export const FAQS: FaqItem[] = [
   {
     question: 'Faut-il créer un compte pour utiliser Carnet Immo ?',
     answer:
-      'Non. Carnet Immo adopte une architecture « Guest-First » sans friction : vous accédez immédiatement à toutes les fonctionnalités sans mot de passe ni inscription. Vos achats et crédits restent restaurables à tout moment grâce au numéro de commande Apple App Store ou Google Play.',
+      "Non. Vous utilisez l'application dès l'ouverture, sans créer de compte ni retenir de mot de passe. Si vous achetez des analyses ou l'option sans publicité, vous pouvez tout récupérer facilement sur un nouveau téléphone grâce à votre reçu App Store ou Google Play.",
   },
   {
-    question: "L'application fonctionne-t-elle sans réseau lors d'une visite ?",
+    question: "L'application fonctionne-t-elle sans réseau pendant une visite ?",
     answer:
-      'Oui. Le mode visite terrain est conçu offline-first : vous pouvez prendre des photos, rédiger ou dicter des notes et cocher vos critères dans un parking ou un sous-sol sans connexion. Les données se synchronisent automatiquement dès que vous retrouvez du réseau.',
+      'Oui. Vous pouvez prendre des photos, écrire vos remarques ou enregistrer un mémo vocal même dans une cave, un parking ou un immeuble sans réseau. Rien n’est perdu.',
   },
   {
-    question: "Puis-je lancer une analyse IA si je n'ai pas encore les PV d'AG ?",
+    question: "Puis-je lancer une analyse si je n'ai pas encore les documents ?",
     answer:
-      "Oui, grâce au principe de dégradation gracieuse. L'absence de documents ne bloque jamais votre parcours : avec vos seules photos et notes de visite, l'IA détecte déjà les alertes visuelles et prépare les questions clés à poser à l'agent ou au vendeur.",
+      "Oui, sans problème. Même avec quelques photos prises pendant la visite et aucun PDF, l'assistant vous aide déjà à repérer les points à vérifier et prépare les questions importantes à poser au vendeur.",
   },
   {
-    question: "Mes documents PDF et photos servent-ils à entraîner l'IA ?",
+    question: 'Mes documents et photos restent-ils confidentiels ?',
     answer:
-      'Non. Les documents (PV d’AG, DPE, taxe foncière) et photos transmis au moteur Google Gemini Flash ne sont pas utilisés pour entraîner les modèles d’intelligence artificielle.',
+      'Oui. Vos documents (PV d’AG, diagnostics, taxe foncière) et vos photos restent strictement privés et ne servent jamais à entraîner des modèles d’intelligence artificielle.',
   },
   {
-    question: "D'où viennent les prix au m² du comparateur ?",
+    question: "D'où viennent les prix du quartier affichés dans le comparateur ?",
     answer:
-      "Carnet Immo s'appuie sur la base publique officielle DVF (Demandes de Valeurs Foncières d'Etalab / data.gouv.fr), qui recense les transactions notariées réelles géolocalisées des 36 derniers mois.",
+      'Les prix de référence proviennent des données publiques officielles des ventes immobilières enregistrées chez les notaires en France au cours des 3 dernières années.',
   },
   {
-    question: 'Que se passe-t-il si une analyse IA échoue techniquement ?',
+    question: 'Que se passe-t-il si une analyse rencontre un problème technique ?',
     answer:
-      'Aucun crédit ne vous est débité si l’analyse échoue techniquement. Vous ne consommez un crédit que lorsqu’un rapport d’analyse complet est généré avec succès.',
+      'Aucun crédit ne vous est retiré si l’analyse n’aboutit pas. Vous ne dépensez un crédit que lorsque votre rapport complet est bien affiché.',
   },
   {
     question: 'Comment supprimer mes données personnelles ?',
     answer:
-      "Comme vous utilisez l'app sans compte, vos données locales sont supprimées dès la désinstallation ou l'effacement des données de l'app. Pour toute donnée synchronisée côté serveur, vous pouvez demander l'effacement complet depuis notre page dédiée « Supprimer mes données ».",
+      'Désinstaller l’application efface immédiatement tout ce qui est enregistré sur votre téléphone. Pour supprimer également les éléments envoyés lors de vos analyses, vous pouvez faire une demande en 1 minute sur notre page « Supprimer mes données ».',
   },
 ];
