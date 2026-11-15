@@ -37,7 +37,7 @@ export const SITE = {
   tagline: "L'assistant IA d'aide à la décision immobilière",
   description:
     "Carnet Immo accompagne votre achat immobilier de la visite à l'offre : visites guidées hors-ligne, audit IA des PV d'AG et DPE, comparateur avec prix réels DVF et négociation chiffrée.",
-  url: 'https://carnet-immo.fr',
+  url: 'https://mobile.carnet-immo.alexandre-em.fr',
   email: 'contact@carnet-immo.fr',
   privacyEmail: 'privacy@carnet-immo.fr',
   locale: 'fr_FR',
