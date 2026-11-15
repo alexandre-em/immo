@@ -59,10 +59,15 @@ const preview: Preview = {
         selectedBg === '#121917' || selectedBg === '#10141A'
           ? 'dark'
           : toolbarTheme;
+      const isFullscreen = context.parameters?.layout === 'fullscreen';
 
       return (
         <ThemeProvider mode={effectiveMode} persist={false}>
-          <View style={styles.storyContainer}>
+          <View
+            style={
+              isFullscreen ? styles.fullscreenContainer : styles.storyContainer
+            }
+          >
             <Story />
           </View>
         </ThemeProvider>
@@ -74,10 +79,16 @@ const preview: Preview = {
 const styles = StyleSheet.create({
   storyContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
     minHeight: '100%',
     padding: 16,
+  },
+  fullscreenContainer: {
+    flex: 1,
+    width: '100%',
+    minHeight: '100%',
   },
 });
 
