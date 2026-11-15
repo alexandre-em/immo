@@ -3,6 +3,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  View,
   ViewStyle,
   TextStyle,
 } from 'react-native';
@@ -35,6 +36,9 @@ export function CreditsButton({
   const label = `${credits} ${credits <= 1 ? 'crédit' : 'crédits'}`;
   const iconSize = size === 'sm' ? 12 : 14;
 
+  const bgStyle = { backgroundColor: colors.safran };
+  const textColor = { color: colors.onSafran };
+
   return (
     <Pressable
       onPress={onPress}
@@ -46,33 +50,28 @@ export function CreditsButton({
       style={({ pressed }) => [
         styles.button,
         styles[size],
-        { backgroundColor: colors.safran },
+        bgStyle,
         pressed && !disabled && styles.pressed,
         disabled && styles.disabled,
         style,
       ]}
     >
-      <Svg
-        width={iconSize}
-        height={iconSize}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke={colors.onSafran}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={styles.icon}
-      >
-        <Path d="M12 3l2.4 5.6 6 .5-4.6 4 1.4 5.9L12 15.8 6.8 19l1.4-5.9-4.6-4 6-.5z" />
-      </Svg>
-      <Text
-        style={[
-          styles.text,
-          styles[`text_${size}`],
-          { color: colors.onSafran },
-          textStyle,
-        ]}
-      >
+      <View style={styles.iconContainer}>
+        <Svg
+          width={iconSize}
+          height={iconSize}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke={colors.onSafran}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {/* Étoile centrée sur la grille 24x24 (y: 4 à 20, centre: 12) sans translateY additionnel */}
+          <Path d="M12 4l2.4 5.6 6 .5-4.6 4 1.4 5.9L12 16.8 6.8 20l1.4-5.9-4.6-4 6-.5z" />
+        </Svg>
+      </View>
+      <Text style={[styles.text, styles[`text_${size}`], textColor, textStyle]}>
         {label}
       </Text>
     </Pressable>
@@ -104,13 +103,14 @@ const styles = StyleSheet.create({
   disabled: {
     opacity: 0.4,
   },
-  icon: {
+  iconContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
     flexShrink: 0,
   },
   text: {
     fontFamily: fonts.bodyBold,
     fontWeight: '700',
-    includeFontPadding: false,
   },
   text_sm: {
     fontSize: 12.5,
