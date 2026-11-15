@@ -10,6 +10,7 @@ import {
   FloatingTabBar,
   type MainTabKey,
 } from '../components/ui/FloatingTabBar';
+import { MainScreen } from '../screens/MainScreen';
 import { ScreenPlaceholder } from '../screens/ScreenPlaceholder';
 import type { MainTabParamList } from './types';
 
@@ -18,16 +19,6 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 const TAB_SCREEN_OPTIONS = {
   headerShown: false,
 } as const;
-
-function PropertiesPlaceholderScreen() {
-  return (
-    <ScreenPlaceholder
-      testID="screen-properties"
-      title="Mes biens"
-      subtitle="Liste des biens suivis"
-    />
-  );
-}
 
 function ComparePlaceholderScreen() {
   return (
@@ -116,7 +107,7 @@ export function MainTabNavigator() {
       screenOptions={TAB_SCREEN_OPTIONS}
       tabBar={renderTabBar}
     >
-      <Tab.Screen name="properties" component={PropertiesPlaceholderScreen} />
+      <Tab.Screen name="properties" component={MainScreen} />
       <Tab.Screen name="compare" component={ComparePlaceholderScreen} />
       <Tab.Screen name="visit" component={VisitPlaceholderScreen} />
       <Tab.Screen name="profile" component={ProfilePlaceholderScreen} />
