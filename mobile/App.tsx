@@ -1,23 +1,20 @@
-import React, { useMemo } from 'react';
-import { StatusBar, StyleSheet, View, ViewStyle } from 'react-native';
+import React from 'react';
+import { StatusBar, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 
+import { RootNavigator } from './src/navigation';
 import { store } from './src/store';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
 function AppShell() {
-  const { isDark, colors } = useTheme();
-  const containerDynamicStyle = useMemo<ViewStyle>(
-    () => ({ backgroundColor: colors.crepi }),
-    [colors.crepi],
-  );
+  const { isDark } = useTheme();
 
   return (
     <>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      <View style={[styles.container, containerDynamicStyle]} />
+      <RootNavigator />
     </>
   );
 }
@@ -38,9 +35,6 @@ function App() {
 
 const styles = StyleSheet.create({
   root: {
-    flex: 1,
-  },
-  container: {
     flex: 1,
   },
 });
