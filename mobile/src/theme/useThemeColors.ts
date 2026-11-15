@@ -1,13 +1,31 @@
-import { useColorScheme } from 'react-native';
-import { ColorTokens, darkColors, lightColors } from './tokens';
-import { ResolvedTheme, resolveTheme, ThemeMode } from './resolveTheme';
+import { type ColorTokens } from './tokens';
+import { type ResolvedTheme } from './resolveTheme';
+import {
+  ThemeProvider,
+  THEME_STORAGE_KEY,
+  useTheme,
+  type ThemeContextValue,
+  type ThemeProviderProps,
+} from './ThemeProvider';
 
-export function useResolvedTheme(mode: ThemeMode = 'system'): ResolvedTheme {
-  const osScheme = useColorScheme();
-  return resolveTheme(mode, osScheme);
+export {
+  ThemeProvider,
+  THEME_STORAGE_KEY,
+  useTheme,
+  type ThemeContextValue,
+  type ThemeProviderProps,
+};
+
+/**
+ * Retourne le thème résolu actuel ('light' | 'dark').
+ */
+export function useResolvedTheme(): ResolvedTheme {
+  return useTheme().resolvedTheme;
 }
 
-export function useThemeColors(mode: ThemeMode = 'system'): ColorTokens {
-  const resolved = useResolvedTheme(mode);
-  return resolved === 'dark' ? darkColors : lightColors;
+/**
+ * Retourne la palette de couleurs active (tokens V2) selon le thème actif.
+ */
+export function useThemeColors(): ColorTokens {
+  return useTheme().colors;
 }
