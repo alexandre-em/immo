@@ -1,0 +1,175 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { NAV_LINKS } from '../data/site';
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="header-brand" aria-label="Carnet Immo — Retour à l'accueil">
+      <BrandLogo size={36} />
+    </a>
+
+    <nav class="header-nav" aria-label="Navigation principale">
+      {
+        NAV_LINKS.map((link) => (
+          <a href={link.href} class="nav-link">
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <a href="/#telecharger" class="btn btn--primary btn-header">Télécharger</a>
+
+      <details class="mobile-menu">
+        <summary class="mobile-menu-toggle" aria-label="Ouvrir le menu de navigation">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </summary>
+        <div class="mobile-menu-panel">
+          <nav aria-label="Navigation mobile" class="mobile-nav-list">
+            {
+              NAV_LINKS.map((link) => (
+                <a href={link.href} class="mobile-nav-link">
+                  {link.label}
+                </a>
+              ))
+            }
+            <a href="/#telecharger" class="btn btn--primary mobile-cta">Télécharger l'app</a>
+          </nav>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: color-mix(in srgb, var(--crepi) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    gap: 16px;
+  }
+
+  .header-nav {
+    display: none;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-link {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.15s ease;
+    padding: 8px 4px;
+  }
+
+  .nav-link:hover {
+    color: var(--persienne);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-header {
+    display: none;
+    min-height: 44px;
+    padding: 8px 20px;
+    border-radius: var(--radius-btn-md);
+    font-size: 15px;
+  }
+
+  .mobile-menu {
+    position: relative;
+  }
+
+  .mobile-menu-toggle {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--papier);
+    border: 1px solid var(--trait);
+    color: var(--ardoise);
+    cursor: pointer;
+  }
+
+  .mobile-menu-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-menu-panel {
+    position: absolute;
+    right: 0;
+    top: 54px;
+    width: min(300px, calc(100vw - 40px));
+    background: var(--papier);
+    border: 1px solid var(--trait);
+    border-radius: var(--radius-door);
+    padding: 20px;
+    box-shadow: 0 12px 28px var(--shadow-strong);
+  }
+
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mobile-nav-link {
+    padding: 12px 10px;
+    font-weight: 600;
+    border-radius: 10px;
+  }
+
+  .mobile-nav-link:hover {
+    background: var(--good-bg);
+    color: var(--persienne);
+  }
+
+  .mobile-cta {
+    margin-top: 10px;
+    width: 100%;
+  }
+
+  @media (min-width: 960px) {
+    .header-nav {
+      display: flex;
+    }
+    .btn-header {
+      display: inline-flex;
+    }
+    .mobile-menu {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title={`Politique de confidentialité — ${SITE.name}`}
+  description="Redirection vers la politique de confidentialité de Carnet Immo."
+  canonicalPath="/confidentialite/"
+  noindex={true}
+>
+  <meta slot="head" http-equiv="refresh" content="0;url=/confidentialite/" />
+  <section class="section">
+    <div class="container">
+      <div class="card-door">
+        <h1>Politique de confidentialité</h1>
+        <p style="margin-top: 12px;">
+          Redirection en cours vers <a href="/confidentialite/">/confidentialite/</a>…
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

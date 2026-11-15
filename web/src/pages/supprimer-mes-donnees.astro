@@ -1,0 +1,203 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<LegalLayout
+  title={`Supprimer mes données — ${SITE.name}`}
+  description="Procédure complète pour supprimer vos données locales et synchronisées dans l'application mobile Carnet Immo (conformité Google Play, App Store et RGPD)."
+  heading="Supprimer mes données"
+  canonicalPath="/supprimer-mes-donnees/"
+>
+  <p>
+    Chez <strong>{SITE.name}</strong>, vous gardez le contrôle total sur vos informations. Comme
+    l'application fonctionne selon un modèle <strong>Guest-First sans compte obligatoire</strong>,
+    la majorité de vos données réside directement sur votre téléphone.
+  </p>
+
+  <h2>1. Suppression immédiate des données sur votre appareil</h2>
+  <ol>
+    <li>
+      <strong>Depuis l'application :</strong> rendez-vous dans l'onglet <em>Profil</em> puis sélectionnez
+      <em>Effacer mes données locales</em>.
+    </li>
+    <li>
+      <strong>Ou par désinstallation :</strong> la désinstallation de l'application {SITE.name}
+      supprime immédiatement la base locale, vos photos de visite, vos notes et vos PDF stockés sur l'appareil.
+    </li>
+  </ol>
+
+  <h2>2. Demander la suppression des données serveur</h2>
+  <p>
+    Si vous avez utilisé la synchronisation cloud ou lancé des analyses IA, vous pouvez demander
+    l'effacement définitif de toutes les données associées à votre appareil sur nos serveurs sous
+    <strong>30 jours maximum</strong>.
+  </p>
+
+  <form class="delete-form" id="delete-data-form" novalidate>
+    <div class="form-field">
+      <label for="email">Adresse e-mail de contact (pour confirmation)</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        required
+        placeholder="vous@exemple.fr"
+        autocomplete="email"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="deviceId">Identifiant d'appareil ou numéro de commande Store (optionnel)</label>
+      <input
+        id="deviceId"
+        name="deviceId"
+        type="text"
+        placeholder="Ex : GPA.3345-... ou ID visible dans Profil"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="details">Précisions complémentaires (optionnel)</label>
+      <textarea
+        id="details"
+        name="details"
+        rows="3"
+        placeholder="Indiquez si vous souhaitez supprimer uniquement les documents ou l'ensemble des données synchronisées."
+      ></textarea>
+    </div>
+
+    <button type="submit" class="btn btn--primary">Préparer ma demande de suppression</button>
+    <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+  </form>
+
+  <p class="direct-mail">
+    Vous pouvez également envoyer votre demande directement par e-mail à{' '}
+    <a
+      href={`mailto:${SITE.privacyEmail}?subject=Suppression%20de%20mes%20donn%C3%A9es%20Carnet%20Immo`}
+    >
+      {SITE.privacyEmail}
+    </a>.
+  </p>
+
+  <h2>3. Données supprimées vs données conservées</h2>
+  <ul>
+    <li>
+      <strong>Supprimées définitivement :</strong> fiches de biens, photos de visite, notes vocales et
+      écrites, documents PDF importés (PV d'AG, DPE, taxe foncière), rapports d'analyse IA et association
+      à votre <code>deviceId</code>.
+    </li>
+    <li>
+      <strong>Conservées uniquement si la loi l'exige :</strong> les justificatifs de transactions financières
+      (<code>orderId</code> anonymisés) soumis aux obligations légales comptables et fiscales.
+    </li>
+  </ul>
+</LegalLayout>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('delete-data-form');
+    const feedback = document.getElementById('form-feedback');
+    if (!form || !feedback) return;
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const emailInput = document.getElementById('email');
+      const deviceInput = document.getElementById('deviceId');
+      const detailsInput = document.getElementById('details');
+
+      const email = emailInput && emailInput.value ? emailInput.value.trim() : '';
+      const deviceId =
+        deviceInput && deviceInput.value ? deviceInput.value.trim() : 'Non renseigné';
+      const details =
+        detailsInput && detailsInput.value ? detailsInput.value.trim() : 'Suppression complète';
+
+      if (!email || !email.includes('@')) {
+        feedback.textContent =
+          'Veuillez saisir une adresse e-mail valide pour recevoir la confirmation.';
+        feedback.className = 'form-feedback form-feedback--error';
+        return;
+      }
+
+      const subject = encodeURIComponent('Demande de suppression de données — Carnet Immo');
+      const body = encodeURIComponent(
+        'Bonjour,\n\nJe souhaite demander la suppression définitive de mes données personnelles associées à Carnet Immo.\n\n' +
+          'E-mail de confirmation : ' +
+          email +
+          '\nIdentifiant / OrderId : ' +
+          deviceId +
+          '\nPrécisions : ' +
+          details +
+          '\n\nMerci.',
+      );
+
+      feedback.textContent =
+        'Votre client de messagerie va s’ouvrir pour finaliser l’envoi à privacy@carnet-immo.fr.';
+      feedback.className = 'form-feedback form-feedback--ok';
+      window.location.href = 'mailto:privacy@carnet-immo.fr?subject=' + subject + '&body=' + body;
+    });
+  })();
+</script>
+
+<style>
+  .delete-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--crepi);
+    border: 1px solid var(--trait);
+    border-radius: 16px;
+    padding: 22px;
+    margin-block: 20px;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-field label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ardoise);
+  }
+
+  .form-field input,
+  .form-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--trait);
+    border-radius: var(--radius-field);
+    background: var(--papier);
+    color: var(--ardoise);
+    font-family: var(--f-body);
+    font-size: 15px;
+  }
+
+  .form-field input:focus,
+  .form-field textarea:focus {
+    border-color: var(--persienne);
+    box-shadow: 0 0 0 4px var(--ring);
+    outline: none;
+  }
+
+  .form-feedback {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .form-feedback--error {
+    color: var(--brique);
+  }
+
+  .form-feedback--ok {
+    color: var(--persienne);
+  }
+
+  .direct-mail {
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+</style>

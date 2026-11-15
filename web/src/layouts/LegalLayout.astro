@@ -1,0 +1,145 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { SITE } from '../data/site';
+
+export interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  canonicalPath: string;
+}
+
+const { title, description, heading, canonicalPath } = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  breadcrumbs={[
+    { name: 'Accueil', url: '/' },
+    { name: heading, url: canonicalPath },
+  ]}
+>
+  <article class="legal-page">
+    <div class="container legal-container">
+      <nav aria-label="Fil d'Ariane" class="breadcrumb">
+        <a href="/">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{heading}</span>
+      </nav>
+
+      <header class="legal-header">
+        <span class="eyebrow">Informations légales · {SITE.name}</span>
+        <h1 class="legal-title">{heading}</h1>
+        <p class="legal-updated">Dernière mise à jour : {SITE.lastLegalUpdate}</p>
+      </header>
+
+      <div class="legal-content card-door">
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: 44px 72px;
+  }
+
+  .legal-container {
+    max-width: 840px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .breadcrumb a {
+    color: var(--persienne);
+    font-weight: 600;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .legal-header {
+    margin-bottom: 32px;
+  }
+
+  .legal-title {
+    font-size: clamp(30px, 4.5vw, 44px);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .legal-updated {
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  .legal-content :global(h2) {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 32px;
+    margin-bottom: 12px;
+    color: var(--ardoise);
+  }
+
+  .legal-content :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .legal-content :global(h3) {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 22px;
+    margin-bottom: 8px;
+  }
+
+  .legal-content :global(p) {
+    margin-bottom: 14px;
+    color: var(--ardoise);
+    line-height: 1.7;
+  }
+
+  .legal-content :global(ul),
+  .legal-content :global(ol) {
+    margin: 0 0 18px;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legal-content :global(li) {
+    line-height: 1.65;
+  }
+
+  .legal-content :global(a) {
+    color: var(--persienne);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .legal-content :global(.callout) {
+    background: var(--info-bg);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-block: 20px;
+    font-size: 15px;
+  }
+
+  .legal-content :global(.callout--warn) {
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+  }
+</style>
