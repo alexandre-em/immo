@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View, ViewStyle, TextStyle } from 'react-native';
 import Svg, { Rect, Polygon } from 'react-native-svg';
 import { fonts } from '../../theme/tokens';
@@ -161,6 +161,11 @@ export function DoorStatus({
     label ?? (status === 'abandoned' ? 'Abandonné' : config.label);
   const { width, height } = DOOR_DIMENSIONS[size];
 
+  const labelColorStyle = useMemo<TextStyle>(
+    () => ({ color: effectiveColor }),
+    [effectiveColor],
+  );
+
   return (
     <View
       style={[styles.container, styles[size], style]}
@@ -179,7 +184,7 @@ export function DoorStatus({
           style={[
             styles.label,
             styles[`label_${size}`],
-            { color: effectiveColor },
+            labelColorStyle,
             labelStyle,
           ]}
         >

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -36,8 +36,14 @@ export function CreditsButton({
   const label = `${credits} ${credits <= 1 ? 'crédit' : 'crédits'}`;
   const iconSize = size === 'sm' ? 12 : 14;
 
-  const bgStyle = { backgroundColor: colors.safran };
-  const textColor = { color: colors.onSafran };
+  const bgStyle = useMemo<ViewStyle>(
+    () => ({ backgroundColor: colors.safran }),
+    [colors.safran],
+  );
+  const textColor = useMemo<TextStyle>(
+    () => ({ color: colors.onSafran }),
+    [colors.onSafran],
+  );
 
   return (
     <Pressable

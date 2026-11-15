@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   StyleProp,
   StyleSheet,
@@ -53,28 +53,54 @@ export function TextField({
   const [isFocused, setIsFocused] = useState(false);
   const isActuallyDisabled = disabled || editable === false;
 
-  const handleFocus = (e: any) => {
-    setIsFocused(true);
-    onFocus?.(e);
-  };
+  const handleFocus = useCallback<NonNullable<TextInputProps['onFocus']>>(
+    e => {
+      setIsFocused(true);
+      onFocus?.(e);
+    },
+    [onFocus],
+  );
 
-  const handleBlur = (e: any) => {
-    setIsFocused(false);
-    onBlur?.(e);
-  };
+  const handleBlur = useCallback<NonNullable<TextInputProps['onBlur']>>(
+    e => {
+      setIsFocused(false);
+      onBlur?.(e);
+    },
+    [onBlur],
+  );
 
-  // Détermination de la couleur de bordure et de l'état
-  let borderColor = colors.muted;
-  let backgroundColor = colors.papier;
+  const containerColorStyle = useMemo<ViewStyle>(() => {
+    let borderColor = colors.muted;
+    let backgroundColor = colors.papier;
 
-  if (isActuallyDisabled) {
-    borderColor = colors.trait;
-    backgroundColor = colors.crepi;
-  } else if (error) {
-    borderColor = colors.brique;
-  } else if (isFocused) {
-    borderColor = colors.persienne;
-  }
+    if (isActuallyDisabled) {
+      borderColor = colors.trait;
+      backgroundColor = colors.crepi;
+    } else if (error) {
+      borderColor = colors.brique;
+    } else if (isFocused) {
+      borderColor = colors.persienne;
+    }
+
+    return { backgroundColor, borderColor };
+  }, [
+    colors.muted,
+    colors.papier,
+    colors.trait,
+    colors.crepi,
+    colors.brique,
+    colors.persienne,
+    isActuallyDisabled,
+    error,
+    isFocused,
+  ]);
+
+  const inputColorStyle = useMemo<TextStyle>(
+    () => ({
+      color: isActuallyDisabled ? colors.muted : colors.ardoise,
+    }),
+    [isActuallyDisabled, colors.muted, colors.ardoise],
+  );
 
   return (
     <View style={[styles.container, containerStyle]}>
@@ -94,10 +120,7 @@ export function TextField({
         style={[
           styles.inputContainer,
           multiline ? styles.multilineContainer : styles.singleLineContainer,
-          {
-            backgroundColor,
-            borderColor,
-          },
+          containerColorStyle,
           isFocused && !error && !isActuallyDisabled && styles.borderThick,
           error && styles.borderThick,
           isActuallyDisabled && styles.disabledContainer,
@@ -114,9 +137,7 @@ export function TextField({
           style={[
             styles.input,
             multiline && styles.multilineInput,
-            {
-              color: isActuallyDisabled ? colors.muted : colors.ardoise,
-            },
+            inputColorStyle,
             inputStyle,
           ]}
           {...inputProps}

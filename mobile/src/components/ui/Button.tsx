@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -52,34 +52,59 @@ export function Button({
   const colors = useThemeColors();
   const isTextVariant = variant === 'text';
 
-  // Palette de styles dérivée dynamiquement des tokens de thème
-  const buttonColors = {
-    primary: {
-      bg: colors.persienne,
-      text: colors.onPersienne,
-      border: 'transparent',
-    },
-    secondary: {
-      bg: 'transparent',
-      text: colors.ardoise,
-      border: colors.ardoise,
-    },
-    accent: {
-      bg: colors.safran,
-      text: colors.onSafran,
-      border: 'transparent',
-    },
-    destructive: {
-      bg: colors.brique,
-      text: colors.onDanger,
-      border: 'transparent',
-    },
-    text: {
-      bg: 'transparent',
-      text: colors.persienne,
-      border: 'transparent',
-    },
-  }[variant];
+  const buttonColors = useMemo(
+    () =>
+      ({
+        primary: {
+          bg: colors.persienne,
+          text: colors.onPersienne,
+          border: 'transparent',
+        },
+        secondary: {
+          bg: 'transparent',
+          text: colors.ardoise,
+          border: colors.ardoise,
+        },
+        accent: {
+          bg: colors.safran,
+          text: colors.onSafran,
+          border: 'transparent',
+        },
+        destructive: {
+          bg: colors.brique,
+          text: colors.onDanger,
+          border: 'transparent',
+        },
+        text: {
+          bg: 'transparent',
+          text: colors.persienne,
+          border: 'transparent',
+        },
+      }[variant]),
+    [colors, variant],
+  );
+
+  const variantContainerStyle = useMemo<ViewStyle | undefined>(
+    () =>
+      isTextVariant
+        ? undefined
+        : {
+            backgroundColor: buttonColors.bg,
+            borderColor: buttonColors.border,
+            borderWidth: variant === 'secondary' ? 1.5 : 0,
+          },
+    [isTextVariant, buttonColors.bg, buttonColors.border, variant],
+  );
+
+  const textColorStyle = useMemo<TextStyle>(
+    () => ({ color: buttonColors.text }),
+    [buttonColors.text],
+  );
+
+  const a11yState = useMemo(
+    () => ({ disabled: disabled || loading, busy: loading }),
+    [disabled, loading],
+  );
 
   const sizeStyles = {
     lg: styles.sizeLg,
@@ -96,16 +121,12 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: disabled || loading, busy: loading }}
+      accessibilityState={a11yState}
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.base,
         !isTextVariant && sizeStyles,
-        !isTextVariant && {
-          backgroundColor: buttonColors.bg,
-          borderColor: buttonColors.border,
-          borderWidth: variant === 'secondary' ? 1.5 : 0,
-        },
+        variantContainerStyle,
         isTextVariant && styles.textVariantBase,
         block && styles.block,
         pressed && styles.pressed,
@@ -121,7 +142,7 @@ export function Button({
             style={[
               styles.textBase,
               textSizeStyles,
-              { color: buttonColors.text },
+              textColorStyle,
               isTextVariant && styles.textUnderline,
               textStyle,
             ]}
@@ -139,7 +160,7 @@ export function Button({
               style={[
                 styles.textBase,
                 textSizeStyles,
-                { color: buttonColors.text },
+                textColorStyle,
                 isTextVariant && styles.textUnderline,
                 textStyle,
               ]}

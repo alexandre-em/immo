@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View, ViewStyle, TextStyle } from 'react-native';
 import { ColorTokens, fonts } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
@@ -60,11 +60,23 @@ export function KeyRankBadge({
   testID,
 }: KeyRankBadgeProps) {
   const colors = useThemeColors();
-  const rankColors = getRankBadgeColors(rank, colors);
+  const rankColors = useMemo(
+    () => getRankBadgeColors(rank, colors),
+    [rank, colors],
+  );
 
-  const bgStyle = { backgroundColor: rankColors.bg };
-  const textColor = { color: rankColors.text };
-  const holeColor = { backgroundColor: colors.papier };
+  const bgStyle = useMemo<ViewStyle>(
+    () => ({ backgroundColor: rankColors.bg }),
+    [rankColors.bg],
+  );
+  const textColor = useMemo<TextStyle>(
+    () => ({ color: rankColors.text }),
+    [rankColors.text],
+  );
+  const holeColor = useMemo<ViewStyle>(
+    () => ({ backgroundColor: colors.papier }),
+    [colors.papier],
+  );
 
   return (
     <View
