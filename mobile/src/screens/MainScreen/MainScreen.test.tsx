@@ -10,12 +10,14 @@ const makeProperty = (
   id: string,
   status: Property['status'],
   docsCount = 7,
+  nextVisitAt?: string,
 ): Property => ({
   id,
   title: `Bien ${id}`,
   status,
   tags: [],
   photos: [],
+  nextVisitAt,
   documents: Array.from({ length: docsCount }, (_, index) => ({
     id: `${id}-doc-${index}`,
     category: 'diag',
@@ -158,5 +160,42 @@ describe('MainScreen', () => {
 
     fireEvent.press(getByLabelText('Fermer'));
     expect(queryByTestId('main-missing-docs-alert')).toBeNull();
+  });
+
+  it('renders upcoming visits alert under MainHeader, navigates, and dismisses', () => {
+    const baseState = createAppStore().getState();
+    const futureVisit = new Date(Date.now() + 86_400_000).toISOString();
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        items: {
+          p1: makeProperty('p1', 'to_visit', 7, futureVisit),
+          p2: makeProperty('p2', 'abandoned', 7, futureVisit),
+        },
+        ids: ['p1', 'p2'],
+      },
+    });
+
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof MainScreen>['navigation']
+    >;
+    const { getByLabelText, getByTestId, getByText, queryByTestId } = render(
+      <Provider store={store}>
+        <MainScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    expect(getByTestId('main-upcoming-visits-alert')).toBeTruthy();
+    expect(getByText('1 visite à venir')).toBeTruthy();
+
+    fireEvent.press(getByText('Voir le bien'));
+    expect(store.getState().properties.selectedId).toBe('p1');
+    expect(navigate).toHaveBeenCalledWith('PropertyDetail', {
+      propertyId: 'p1',
+    });
+
+    fireEvent.press(getByLabelText('Fermer'));
+    expect(queryByTestId('main-upcoming-visits-alert')).toBeNull();
   });
 });

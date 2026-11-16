@@ -26,6 +26,7 @@ export interface Property {
   photos: string[];
   documents: PropertyDocument[];
   notes?: string;
+  nextVisitAt?: string;
   createdAt?: string;
   updatedAt?: string;
 }

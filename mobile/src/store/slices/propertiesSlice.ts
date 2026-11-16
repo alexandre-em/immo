@@ -431,3 +431,42 @@ export const selectMissingDocumentsSummary = createSelector(
     return { propertiesCount, missingDocumentsCount, firstPropertyId };
   },
 );
+
+export interface UpcomingVisitsSummary {
+  count: number;
+  nextPropertyId: string | null;
+  nextPropertyTitle: string | null;
+  nextVisitAt: string | null;
+}
+
+export const getUpcomingVisitsSummary = (
+  properties: Property[],
+  nowMs: number = Date.now(),
+): UpcomingVisitsSummary => {
+  const upcoming = properties
+    .filter(property => {
+      if (property.status === 'abandoned' || !property.nextVisitAt) {
+        return false;
+      }
+      const timestamp = Date.parse(property.nextVisitAt);
+      return Number.isFinite(timestamp) && timestamp >= nowMs;
+    })
+    .sort(
+      (a, b) =>
+        Date.parse(a.nextVisitAt as string) -
+        Date.parse(b.nextVisitAt as string),
+    );
+
+  const next = upcoming[0];
+  return {
+    count: upcoming.length,
+    nextPropertyId: next?.id ?? null,
+    nextPropertyTitle: next?.title ?? null,
+    nextVisitAt: next?.nextVisitAt ?? null,
+  };
+};
+
+export const selectUpcomingVisitsSummary = createSelector(
+  [selectAllProperties],
+  (properties): UpcomingVisitsSummary => getUpcomingVisitsSummary(properties),
+);
