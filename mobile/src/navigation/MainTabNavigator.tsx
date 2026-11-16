@@ -18,6 +18,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const TAB_SCREEN_OPTIONS = {
   headerShown: false,
+  animation: 'shift',
 } as const;
 
 function ComparePlaceholderScreen() {
