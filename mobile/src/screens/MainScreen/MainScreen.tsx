@@ -9,32 +9,65 @@ import {
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppSelector } from '../../store/hooks';
 import { selectCreditsBalance } from '../../store/slices/creditsSlice';
-import { selectPropertyStageCounts } from '../../store/slices/propertiesSlice';
+import {
+  selectAllProperties,
+  selectPropertyStageCounts,
+} from '../../store/slices/propertiesSlice';
 import { useThemeColors } from '../../theme/useThemeColors';
 import { MainHeader } from './MainHeader';
+import { MainSortBar, type PropertySortOrder } from './MainSortBar';
+
+const SORT_CYCLE: PropertySortOrder[] = [
+  'rank',
+  'price_asc',
+  'price_desc',
+  'recent',
+];
 
 export type MainScreenProps = Partial<MainTabScreenProps<'properties'>>;
 
 /**
  * Écran principal "Mes biens" (MainV2.dc.html).
- * Implémentation incrémentale couche par couche (MainHeader + DoorFilterBar).
+ * Implémentation incrémentale couche par couche.
  */
 export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
   const creditsBalance = useAppSelector(selectCreditsBalance);
+  const properties = useAppSelector(selectAllProperties);
   const stageCounts = useAppSelector(selectPropertyStageCounts);
   const [selectedStage, setSelectedStage] = useState<DoorFilterStage | null>(
     null,
   );
+  const [sortOrder, setSortOrder] = useState<PropertySortOrder>('rank');
 
   const containerStyle = useMemo<ViewStyle[]>(
     () => [styles.safeArea, { backgroundColor: colors.crepi }],
     [colors.crepi],
   );
 
+  const trackedCount = useMemo(
+    () =>
+      properties.filter(property => {
+        if (property.status === 'abandoned') {
+          return false;
+        }
+        return selectedStage
+          ? (property.status as string) === selectedStage
+          : true;
+      }).length,
+    [properties, selectedStage],
+  );
+
   const handleCreditsPress = useCallback(() => {
     navigation?.navigate('profile');
   }, [navigation]);
+
+  const handleCycleSort = useCallback(() => {
+    setSortOrder(current => {
+      const nextIndex = (SORT_CYCLE.indexOf(current) + 1) % SORT_CYCLE.length;
+      return SORT_CYCLE[nextIndex];
+    });
+  }, []);
 
   return (
     <SafeAreaView
@@ -53,6 +86,11 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
         selectedStage={selectedStage}
         onSelectStage={setSelectedStage}
         style={styles.doorFilterBar}
+      />
+      <MainSortBar
+        count={trackedCount}
+        sortOrder={sortOrder}
+        onSortPress={handleCycleSort}
       />
     </SafeAreaView>
   );
