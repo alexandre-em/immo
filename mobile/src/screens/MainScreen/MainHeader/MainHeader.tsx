@@ -66,7 +66,7 @@ export const MainHeader = memo<MainHeaderProps>(
 
         <View style={styles.titleBlock}>
           <Text testID={`${testID}-greeting`} style={greetingStyle}>
-            Bonjour {userName}
+            Bonjour <Text style={styles.greetingName}>{userName}</Text>
           </Text>
           <Text testID={`${testID}-title`} style={screenTitleStyle}>
             {title}
@@ -95,7 +95,11 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 16,
+  },
+  greetingName: {
+    fontFamily: fonts.bodyBold,
+    fontWeight: '700',
   },
   screenTitle: {
     fontFamily: fonts.display,

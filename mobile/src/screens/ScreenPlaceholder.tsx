@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.sm,
   },
   title: {
     fontFamily: fonts.display,
