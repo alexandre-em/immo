@@ -6,6 +6,7 @@ import {
   DoorFilterBar,
   type DoorFilterStage,
 } from '../../components/ui/DoorFilterBar';
+import { FAB } from '../../components/ui/FAB';
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectCreditsBalance } from '../../store/slices/creditsSlice';
@@ -197,6 +198,11 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
           onAddProperty={handleAddProperty}
         />
       </View>
+      <FAB
+        testID="main-add-fab"
+        onPress={handleAddProperty}
+        style={styles.fab}
+      />
     </SafeAreaView>
   );
 });
@@ -222,5 +228,10 @@ const styles = StyleSheet.create({
   doorFilterBar: {
     marginTop: 18,
     paddingHorizontal: 0,
+  },
+  fab: {
+    position: 'absolute',
+    right: spacing.xl,
+    bottom: 98,
   },
 });
