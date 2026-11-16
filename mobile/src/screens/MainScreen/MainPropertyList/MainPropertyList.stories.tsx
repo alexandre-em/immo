@@ -54,7 +54,6 @@ type Story = StoryObj<typeof MainPropertyList>;
 export const Default: Story = {
   args: {
     properties: mockProperties,
-    sortOrder: 'rank',
     hasMore: true,
     onSelectProperty: () => {},
     onSeeMorePress: () => {},
@@ -64,7 +63,6 @@ export const Default: Story = {
 export const Empty: Story = {
   args: {
     properties: [],
-    sortOrder: 'rank',
     onAddProperty: () => {},
   },
 };

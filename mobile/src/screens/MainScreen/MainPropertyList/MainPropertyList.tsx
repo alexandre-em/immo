@@ -14,13 +14,10 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { PropertyCard } from '../../../components/ui/PropertyCard';
 import { REQUIRED_DOCUMENTS_COUNT } from '../../../store/slices/propertiesSlice';
 import type { Property } from '../../../types/property';
-import type { PropertySortOrder } from '../MainSortBar';
 
 export interface MainPropertyListProps {
-  /** Liste des biens filtrés et triés à afficher */
+  /** Liste des biens à afficher */
   properties: Property[];
-  /** Ordre de tri actif */
-  sortOrder: PropertySortOrder;
   /** Indique s'il existe davantage de biens au-delà du top affiché */
   hasMore?: boolean;
   /** Callback au clic sur "Voir plus" */
@@ -71,7 +68,6 @@ const ItemSeparator = () => <View style={styles.separator} />;
 export const MainPropertyList = memo<MainPropertyListProps>(
   ({
     properties,
-    sortOrder,
     hasMore = false,
     onSeeMorePress,
     onSelectProperty,
@@ -90,7 +86,7 @@ export const MainPropertyList = memo<MainPropertyListProps>(
             subtitle={formatSubtitle(item)}
             price={formatPrice(item.price)}
             status={mapDoorStatus(item.status)}
-            rank={sortOrder === 'rank' ? index + 1 : undefined}
+            rank={index + 1}
             imageUri={item.photos[0]}
             documentsReceived={item.documents.length}
             documentsTotal={REQUIRED_DOCUMENTS_COUNT}
@@ -100,7 +96,7 @@ export const MainPropertyList = memo<MainPropertyListProps>(
           />
         );
       },
-      [onSelectProperty, sortOrder, testID],
+      [onSelectProperty, testID],
     );
 
     const keyExtractor = useCallback((item: Property) => item.id, []);
@@ -148,7 +144,7 @@ MainPropertyList.displayName = 'MainPropertyList';
 
 const styles = StyleSheet.create({
   listContent: {
-    paddingTop: 4,
+    paddingTop: 12,
     paddingBottom: 210,
   },
   separator: {

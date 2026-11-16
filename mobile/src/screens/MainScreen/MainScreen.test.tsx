@@ -63,7 +63,7 @@ describe('MainScreen', () => {
     expect(navigate).toHaveBeenCalledWith('profile');
   });
 
-  it('renders top 3 tracked properties without DoorFilterBar and expands on Voir plus', () => {
+  it('renders non-filtering DoorFilterBar, hides MainSortBar, shows top 3 and expands on Voir plus', () => {
     const baseState = createAppStore().getState();
     const store = createAppStore({
       properties: {
@@ -85,10 +85,16 @@ describe('MainScreen', () => {
       </Provider>,
     );
 
-    expect(queryByTestId('main-door-filter')).toBeNull();
-    expect(getByTestId('main-sort-bar-count').props.children).toBe(
-      '4 biens suivis',
-    );
+    expect(queryByTestId('main-sort-bar')).toBeNull();
+    expect(getByTestId('main-door-filter')).toBeTruthy();
+    expect(getByTestId('door-filter-count-to_visit').props.children).toBe(1);
+    expect(getByTestId('door-filter-count-visited').props.children).toBe(2);
+    expect(getByTestId('door-filter-count-negotiating').props.children).toBe(1);
+    expect(getByTestId('door-filter-count-offered').props.children).toBe(0);
+
+    const visitedCol = getByTestId('door-filter-col-visited');
+    fireEvent.press(visitedCol);
+    expect(visitedCol.props.accessibilityState).toEqual({ selected: false });
     expect(getByTestId('main-property-list-card-p1')).toBeTruthy();
     expect(getByTestId('main-property-list-card-p2')).toBeTruthy();
     expect(getByTestId('main-property-list-card-p3')).toBeTruthy();
@@ -97,24 +103,6 @@ describe('MainScreen', () => {
     fireEvent.press(getByText('Voir plus'));
     expect(getByTestId('main-property-list-card-p4')).toBeTruthy();
     expect(queryByTestId('main-property-list-see-more')).toBeNull();
-  });
-
-  it('cycles sort order when MainSortBar sort button is pressed', () => {
-    const store = createAppStore();
-    const { getByTestId } = render(
-      <Provider store={store}>
-        <MainScreen />
-      </Provider>,
-    );
-
-    expect(getByTestId('main-sort-bar-sort-label').props.children).toBe(
-      'Trié : mon classement',
-    );
-
-    fireEvent.press(getByTestId('main-sort-bar-sort-button'));
-    expect(getByTestId('main-sort-bar-sort-label').props.children).toBe(
-      'Trié : prix croissant',
-    );
   });
 
   it('renders missing docs alert under MainHeader for tracked properties and allows dismissing', () => {
