@@ -28,8 +28,8 @@ fi
 
 echo "Checking for Storybook changes between $BASE_REF and HEAD..."
 
-# Check if changes touch Storybook configuration or UI components / stories / tokens
-if git diff --name-only "$BASE_REF" HEAD | grep -qE '^mobile/(\.storybook/|src/components/ui/|src/theme/|package\.json|package-lock\.json|vercel\.json)'; then
+# Check if changes touch Storybook configuration, stories anywhere, UI components, theme or dependencies
+if git diff --name-only "$BASE_REF" HEAD | grep -qE '(^mobile/(\.storybook/|src/components/ui/|src/theme/|package\.json|package-lock\.json|vercel\.json)|\.stories\.(js|jsx|mjs|ts|tsx)$|^scripts/vercel-ignore-storybook\.sh)'; then
   echo "✓ Changes detected in Storybook files. Proceeding with deployment."
   exit 1
 fi
