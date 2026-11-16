@@ -14,12 +14,14 @@ import {
   selectMissingDocumentsSummary,
   selectProperty,
   selectPropertyStageCounts,
+  selectUpcomingVisitsSummary,
 } from '../../store/slices/propertiesSlice';
 import { spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
 import { MainHeader } from './MainHeader';
 import { MainMissingDocsAlert } from './MainMissingDocsAlert';
 import { MainSortBar, type PropertySortOrder } from './MainSortBar';
+import { MainUpcomingVisitsAlert } from './MainUpcomingVisitsAlert';
 
 const SORT_CYCLE: PropertySortOrder[] = [
   'rank',
@@ -41,11 +43,14 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const properties = useAppSelector(selectAllProperties);
   const stageCounts = useAppSelector(selectPropertyStageCounts);
   const missingDocsSummary = useAppSelector(selectMissingDocumentsSummary);
+  const upcomingVisitsSummary = useAppSelector(selectUpcomingVisitsSummary);
   const [selectedStage, setSelectedStage] = useState<DoorFilterStage | null>(
     null,
   );
   const [sortOrder, setSortOrder] = useState<PropertySortOrder>('rank');
   const [isMissingDocsDismissed, setIsMissingDocsDismissed] = useState(false);
+  const [isUpcomingVisitsDismissed, setIsUpcomingVisitsDismissed] =
+    useState(false);
 
   const containerStyle = useMemo<ViewStyle[]>(
     () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -88,6 +93,18 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     setIsMissingDocsDismissed(true);
   }, []);
 
+  const handleUpcomingVisitsPress = useCallback(() => {
+    const propertyId = upcomingVisitsSummary.nextPropertyId;
+    if (propertyId) {
+      dispatch(selectProperty(propertyId));
+      navigation?.navigate('PropertyDetail', { propertyId });
+    }
+  }, [dispatch, navigation, upcomingVisitsSummary.nextPropertyId]);
+
+  const handleUpcomingVisitsDismiss = useCallback(() => {
+    setIsUpcomingVisitsDismissed(true);
+  }, []);
+
   return (
     <SafeAreaView
       testID="screen-properties"
@@ -107,6 +124,16 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
             missingDocumentsCount={missingDocsSummary.missingDocumentsCount}
             onPress={handleMissingDocsPress}
             onDismiss={handleMissingDocsDismiss}
+            style={styles.noHorizontalPadding}
+          />
+        ) : null}
+        {!isUpcomingVisitsDismissed ? (
+          <MainUpcomingVisitsAlert
+            count={upcomingVisitsSummary.count}
+            nextPropertyTitle={upcomingVisitsSummary.nextPropertyTitle}
+            nextVisitAt={upcomingVisitsSummary.nextVisitAt}
+            onPress={handleUpcomingVisitsPress}
+            onDismiss={handleUpcomingVisitsDismiss}
             style={styles.noHorizontalPadding}
           />
         ) : null}
