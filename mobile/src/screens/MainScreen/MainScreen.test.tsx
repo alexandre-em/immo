@@ -246,4 +246,20 @@ describe('MainScreen', () => {
     fireEvent.press(getByText('Ajouter un bien'));
     expect(navigate).toHaveBeenCalledWith('AddProperty');
   });
+
+  it('renders FAB and navigates to AddProperty when pressed', () => {
+    const store = createAppStore();
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof MainScreen>['navigation']
+    >;
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <MainScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    fireEvent.press(getByTestId('main-add-fab'));
+    expect(navigate).toHaveBeenCalledWith('AddProperty');
+  });
 });
