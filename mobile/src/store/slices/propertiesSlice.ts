@@ -6,6 +6,7 @@ import {
 } from '@reduxjs/toolkit';
 
 import { apiRequest } from '../../services/apiClient';
+import type { DoorFilterCounts } from '../../components/ui/DoorFilterBar';
 import type {
   CreatePropertyPayload,
   Property,
@@ -375,3 +376,22 @@ export const selectIsPropertyRequestPending = (
   state: PropertiesRootState,
   key: PropertyRequestKey,
 ): boolean => state.properties.requests[key].status === 'pending';
+
+export const selectPropertyStageCounts = createSelector(
+  [selectAllProperties],
+  (properties): DoorFilterCounts => {
+    const counts: DoorFilterCounts = {
+      to_visit: 0,
+      visited: 0,
+      negotiating: 0,
+      offered: 0,
+    };
+    for (const property of properties) {
+      if (property.status === 'to_visit') counts.to_visit += 1;
+      else if (property.status === 'visited') counts.visited += 1;
+      else if (property.status === 'negotiating') counts.negotiating += 1;
+      else if ((property.status as string) === 'offered') counts.offered += 1;
+    }
+    return counts;
+  },
+);

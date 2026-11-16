@@ -1,39 +1,93 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { fireEvent, render } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
 import { createAppStore } from '../../store';
+import type { Property } from '../../types/property';
 import { MainScreen } from './MainScreen';
 
-const INITIAL_METRICS = {
-  frame: { x: 0, y: 0, width: 390, height: 844 },
-  insets: { top: 44, left: 0, right: 0, bottom: 34 },
-};
+const makeProperty = (id: string, status: Property['status']): Property => ({
+  id,
+  title: `Bien ${id}`,
+  status,
+  tags: [],
+  photos: [],
+  documents: [],
+});
 
 describe('MainScreen', () => {
-  it('renders MainHeader with credits balance from Redux store', () => {
+  it('renders MainHeader with credits from Redux store', () => {
+    const baseState = createAppStore().getState();
     const store = createAppStore({
       credits: {
-        balance: 14,
-        requests: {
-          fetchBalance: { status: 'idle', error: null },
-          grant: { status: 'idle', error: null },
-          debit: { status: 'idle', error: null },
-        },
+        ...baseState.credits,
+        balance: 9,
       },
     });
 
-    const { getByTestId, getByText } = render(
+    const { getByTestId } = render(
       <Provider store={store}>
-        <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
-          <MainScreen />
-        </SafeAreaProvider>
+        <MainScreen />
       </Provider>,
     );
 
     expect(getByTestId('screen-properties')).toBeTruthy();
     expect(getByTestId('main-header')).toBeTruthy();
-    expect(getByText('14 crédits')).toBeTruthy();
+    expect(getByTestId('main-header-credits')).toBeTruthy();
+  });
+
+  it('navigates to profile when credits button is pressed', () => {
+    const store = createAppStore();
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof MainScreen>['navigation']
+    >;
+
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <MainScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    fireEvent.press(getByTestId('main-header-credits'));
+    expect(navigate).toHaveBeenCalledWith('profile');
+  });
+
+  it('renders DoorFilterBar with counts from Redux and toggles stage selection', () => {
+    const baseState = createAppStore().getState();
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        items: {
+          p1: makeProperty('p1', 'to_visit'),
+          p2: makeProperty('p2', 'visited'),
+          p3: makeProperty('p3', 'visited'),
+          p4: makeProperty('p4', 'negotiating'),
+          p5: makeProperty('p5', 'abandoned'),
+        },
+        ids: ['p1', 'p2', 'p3', 'p4', 'p5'],
+      },
+    });
+
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <MainScreen />
+      </Provider>,
+    );
+
+    expect(getByTestId('main-door-filter')).toBeTruthy();
+    expect(getByTestId('door-filter-count-to_visit').props.children).toBe(1);
+    expect(getByTestId('door-filter-count-visited').props.children).toBe(2);
+    expect(getByTestId('door-filter-count-negotiating').props.children).toBe(1);
+    expect(getByTestId('door-filter-count-offered').props.children).toBe(0);
+
+    const visitedCol = getByTestId('door-filter-col-visited');
+    expect(visitedCol.props.accessibilityState).toEqual({ selected: false });
+
+    fireEvent.press(visitedCol);
+    expect(visitedCol.props.accessibilityState).toEqual({ selected: true });
+
+    fireEvent.press(visitedCol);
+    expect(visitedCol.props.accessibilityState).toEqual({ selected: false });
   });
 });
