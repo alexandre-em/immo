@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { Button } from '../../../components/ui/Button';
 import type { DoorStatusType } from '../../../components/ui/DoorStatus';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { PropertyCard } from '../../../components/ui/PropertyCard';
@@ -20,12 +21,12 @@ export interface MainPropertyListProps {
   properties: Property[];
   /** Ordre de tri actif */
   sortOrder: PropertySortOrder;
-  /** Indique si un filtre d'étape est actif */
-  isFiltered?: boolean;
+  /** Indique s'il existe davantage de biens au-delà du top affiché */
+  hasMore?: boolean;
+  /** Callback au clic sur "Voir plus" */
+  onSeeMorePress?: () => void;
   /** Callback au clic sur une carte de bien */
   onSelectProperty?: (propertyId: string) => void;
-  /** Callback pour réinitialiser le filtre d'étape */
-  onClearFilter?: () => void;
   /** Callback pour ajouter un bien depuis l'état vide */
   onAddProperty?: () => void;
   /** Style additionnel sur le conteneur */
@@ -65,15 +66,15 @@ const mapDoorStatus = (status: Property['status']): DoorStatusType => {
 const ItemSeparator = () => <View style={styles.separator} />;
 
 /**
- * Liste des biens de l'écran principal (PropertyCard + EmptyState).
+ * Liste des biens de l'écran principal (PropertyCard + bouton Voir plus + EmptyState).
  */
 export const MainPropertyList = memo<MainPropertyListProps>(
   ({
     properties,
     sortOrder,
-    isFiltered = false,
+    hasMore = false,
+    onSeeMorePress,
     onSelectProperty,
-    onClearFilter,
     onAddProperty,
     style,
     testID = 'main-property-list',
@@ -104,23 +105,28 @@ export const MainPropertyList = memo<MainPropertyListProps>(
 
     const keyExtractor = useCallback((item: Property) => item.id, []);
 
-    const renderEmpty = useCallback(() => {
-      if (isFiltered) {
-        return (
-          <EmptyState
-            testID={`${testID}-empty-filtered`}
-            title="Aucun bien à cette étape"
-            description="Aucun bien suivi ne correspond à ce filtre pour le moment."
-            actionLabel="Tout afficher"
-            onActionPress={onClearFilter}
-          />
-        );
-      }
-
-      return (
+    const renderEmpty = useCallback(
+      () => (
         <EmptyState testID={`${testID}-empty`} onActionPress={onAddProperty} />
+      ),
+      [onAddProperty, testID],
+    );
+
+    const renderFooter = useCallback(() => {
+      if (!hasMore) {
+        return null;
+      }
+      return (
+        <Button
+          testID={`${testID}-see-more`}
+          title="Voir plus"
+          variant="secondary"
+          block
+          onPress={onSeeMorePress}
+          style={styles.seeMoreButton}
+        />
       );
-    }, [isFiltered, onAddProperty, onClearFilter, testID]);
+    }, [hasMore, onSeeMorePress, testID]);
 
     return (
       <FlatList
@@ -130,6 +136,7 @@ export const MainPropertyList = memo<MainPropertyListProps>(
         renderItem={renderItem}
         ItemSeparatorComponent={ItemSeparator}
         ListEmptyComponent={renderEmpty}
+        ListFooterComponent={renderFooter}
         contentContainerStyle={[styles.listContent, style]}
         showsVerticalScrollIndicator={false}
       />
@@ -146,5 +153,8 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 16,
+  },
+  seeMoreButton: {
+    marginTop: 16,
   },
 });
