@@ -2,10 +2,6 @@ import React, { memo, useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  DoorFilterBar,
-  type DoorFilterStage,
-} from '../../components/ui/DoorFilterBar';
 import { FAB } from '../../components/ui/FAB';
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -14,7 +10,6 @@ import {
   selectAllProperties,
   selectMissingDocumentsSummary,
   selectProperty,
-  selectPropertyStageCounts,
   selectUpcomingVisitsSummary,
 } from '../../store/slices/propertiesSlice';
 import { spacing } from '../../theme/tokens';
@@ -26,6 +21,8 @@ import { MainMissingDocsAlert } from './MainMissingDocsAlert';
 import { MainPropertyList } from './MainPropertyList';
 import { MainSortBar, type PropertySortOrder } from './MainSortBar';
 import { MainUpcomingVisitsAlert } from './MainUpcomingVisitsAlert';
+
+const TOP_PROPERTIES_LIMIT = 3;
 
 const SORT_CYCLE: PropertySortOrder[] = [
   'rank',
@@ -62,21 +59,17 @@ const sortProperties = (
 export type MainScreenProps = Partial<MainTabScreenProps<'properties'>>;
 
 /**
- * Écran principal "Mes biens" (MainV2.dc.html).
- * Implémentation incrémentale couche par couche.
+ * Écran principal "Mes biens" (accueil : alertes + top 3 + bouton Voir plus).
  */
 export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
   const dispatch = useAppDispatch();
   const creditsBalance = useAppSelector(selectCreditsBalance);
   const properties = useAppSelector(selectAllProperties);
-  const stageCounts = useAppSelector(selectPropertyStageCounts);
   const missingDocsSummary = useAppSelector(selectMissingDocumentsSummary);
   const upcomingVisitsSummary = useAppSelector(selectUpcomingVisitsSummary);
-  const [selectedStage, setSelectedStage] = useState<DoorFilterStage | null>(
-    null,
-  );
   const [sortOrder, setSortOrder] = useState<PropertySortOrder>('rank');
+  const [showAll, setShowAll] = useState(false);
   const [isMissingDocsDismissed, setIsMissingDocsDismissed] = useState(false);
   const [isUpcomingVisitsDismissed, setIsUpcomingVisitsDismissed] =
     useState(false);
@@ -86,17 +79,23 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     [colors.crepi],
   );
 
-  const filteredAndSortedProperties = useMemo(() => {
-    const filtered = properties.filter(property => {
-      if (property.status === 'abandoned') {
-        return false;
-      }
-      return selectedStage
-        ? (property.status as string) === selectedStage
-        : true;
-    });
-    return sortProperties(filtered, sortOrder);
-  }, [properties, selectedStage, sortOrder]);
+  const sortedProperties = useMemo(() => {
+    const tracked = properties.filter(
+      property => property.status !== 'abandoned',
+    );
+    return sortProperties(tracked, sortOrder);
+  }, [properties, sortOrder]);
+
+  const visibleProperties = useMemo(
+    () =>
+      showAll
+        ? sortedProperties
+        : sortedProperties.slice(0, TOP_PROPERTIES_LIMIT),
+    [showAll, sortedProperties],
+  );
+
+  const hasMoreProperties =
+    !showAll && sortedProperties.length > TOP_PROPERTIES_LIMIT;
 
   const navigateToProperty = useCallback(
     (propertyId: string) => {
@@ -137,8 +136,8 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     setIsUpcomingVisitsDismissed(true);
   }, []);
 
-  const handleClearFilter = useCallback(() => {
-    setSelectedStage(null);
+  const handleSeeMorePress = useCallback(() => {
+    setShowAll(true);
   }, []);
 
   const handleAddProperty = useCallback(() => {
@@ -177,25 +176,18 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
             style={styles.noHorizontalPadding}
           />
         ) : null}
-        <DoorFilterBar
-          testID="main-door-filter"
-          counts={stageCounts}
-          selectedStage={selectedStage}
-          onSelectStage={setSelectedStage}
-          style={styles.doorFilterBar}
-        />
         <MainSortBar
-          count={filteredAndSortedProperties.length}
+          count={sortedProperties.length}
           sortOrder={sortOrder}
           onSortPress={handleCycleSort}
           style={styles.noHorizontalPadding}
         />
         <MainPropertyList
-          properties={filteredAndSortedProperties}
+          properties={visibleProperties}
           sortOrder={sortOrder}
-          isFiltered={selectedStage !== null}
+          hasMore={hasMoreProperties}
+          onSeeMorePress={handleSeeMorePress}
           onSelectProperty={navigateToProperty}
-          onClearFilter={handleClearFilter}
           onAddProperty={handleAddProperty}
         />
       </View>
@@ -225,10 +217,6 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   noHorizontalPadding: {
-    paddingHorizontal: 0,
-  },
-  doorFilterBar: {
-    marginTop: 18,
     paddingHorizontal: 0,
   },
   adBanner: {

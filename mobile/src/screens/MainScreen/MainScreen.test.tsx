@@ -63,7 +63,7 @@ describe('MainScreen', () => {
     expect(navigate).toHaveBeenCalledWith('profile');
   });
 
-  it('renders DoorFilterBar with counts from Redux and filters MainSortBar count', () => {
+  it('renders top 3 tracked properties without DoorFilterBar and expands on Voir plus', () => {
     const baseState = createAppStore().getState();
     const store = createAppStore({
       properties: {
@@ -79,33 +79,24 @@ describe('MainScreen', () => {
       },
     });
 
-    const { getByTestId } = render(
+    const { getByTestId, getByText, queryByTestId } = render(
       <Provider store={store}>
         <MainScreen />
       </Provider>,
     );
 
-    expect(getByTestId('main-door-filter')).toBeTruthy();
-    expect(getByTestId('door-filter-count-to_visit').props.children).toBe(1);
-    expect(getByTestId('door-filter-count-visited').props.children).toBe(2);
-    expect(getByTestId('door-filter-count-negotiating').props.children).toBe(1);
-    expect(getByTestId('door-filter-count-offered').props.children).toBe(0);
+    expect(queryByTestId('main-door-filter')).toBeNull();
     expect(getByTestId('main-sort-bar-count').props.children).toBe(
       '4 biens suivis',
     );
+    expect(getByTestId('main-property-list-card-p1')).toBeTruthy();
+    expect(getByTestId('main-property-list-card-p2')).toBeTruthy();
+    expect(getByTestId('main-property-list-card-p3')).toBeTruthy();
+    expect(queryByTestId('main-property-list-card-p4')).toBeNull();
 
-    const visitedCol = getByTestId('door-filter-col-visited');
-    fireEvent.press(visitedCol);
-    expect(visitedCol.props.accessibilityState).toEqual({ selected: true });
-    expect(getByTestId('main-sort-bar-count').props.children).toBe(
-      '2 biens suivis',
-    );
-
-    fireEvent.press(visitedCol);
-    expect(visitedCol.props.accessibilityState).toEqual({ selected: false });
-    expect(getByTestId('main-sort-bar-count').props.children).toBe(
-      '4 biens suivis',
-    );
+    fireEvent.press(getByText('Voir plus'));
+    expect(getByTestId('main-property-list-card-p4')).toBeTruthy();
+    expect(queryByTestId('main-property-list-see-more')).toBeNull();
   });
 
   it('cycles sort order when MainSortBar sort button is pressed', () => {

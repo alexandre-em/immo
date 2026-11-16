@@ -42,7 +42,7 @@ const meta: Meta<typeof MainPropertyList> = {
   },
   argTypes: {
     onSelectProperty: { action: 'selectProperty' },
-    onClearFilter: { action: 'clearFilter' },
+    onSeeMorePress: { action: 'seeMore' },
     onAddProperty: { action: 'addProperty' },
   },
 };
@@ -55,7 +55,9 @@ export const Default: Story = {
   args: {
     properties: mockProperties,
     sortOrder: 'rank',
+    hasMore: true,
     onSelectProperty: () => {},
+    onSeeMorePress: () => {},
   },
 };
 
@@ -64,14 +66,5 @@ export const Empty: Story = {
     properties: [],
     sortOrder: 'rank',
     onAddProperty: () => {},
-  },
-};
-
-export const FilteredEmpty: Story = {
-  args: {
-    properties: [],
-    sortOrder: 'rank',
-    isFiltered: true,
-    onClearFilter: () => {},
   },
 };

@@ -69,19 +69,19 @@ describe('MainPropertyList', () => {
     expect(onAddProperty).toHaveBeenCalledTimes(1);
   });
 
-  it('renders filtered empty state and triggers onClearFilter', () => {
-    const onClearFilter = jest.fn();
+  it('renders Voir plus button when hasMore is true and triggers onSeeMorePress', () => {
+    const onSeeMorePress = jest.fn();
     const { getByTestId, getByText } = render(
       <MainPropertyList
-        properties={[]}
+        properties={sampleProperties}
         sortOrder="rank"
-        isFiltered
-        onClearFilter={onClearFilter}
+        hasMore
+        onSeeMorePress={onSeeMorePress}
       />,
     );
 
-    expect(getByTestId('main-property-list-empty-filtered')).toBeTruthy();
-    fireEvent.press(getByText('Tout afficher'));
-    expect(onClearFilter).toHaveBeenCalledTimes(1);
+    expect(getByTestId('main-property-list-see-more')).toBeTruthy();
+    fireEvent.press(getByText('Voir plus'));
+    expect(onSeeMorePress).toHaveBeenCalledTimes(1);
   });
 });
