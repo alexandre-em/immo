@@ -18,7 +18,7 @@ type Story = StoryObj<typeof MainAdBanner>;
 
 export const Default: Story = {
   args: {
-    priceLabel: '1,50 €',
+    priceLabel: '4,99 €',
     onPress: () => {},
   },
 };

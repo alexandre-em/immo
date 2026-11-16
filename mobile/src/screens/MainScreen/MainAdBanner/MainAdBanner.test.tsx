@@ -8,7 +8,7 @@ describe('MainAdBanner', () => {
     const { getByText } = render(<MainAdBanner />);
 
     expect(getByText('Publicité')).toBeTruthy();
-    expect(getByText('Retirer les pubs · 1,50 €')).toBeTruthy();
+    expect(getByText('Retirer les pubs · 4,99 € + 1 analyse IA')).toBeTruthy();
   });
 
   it('calls onPress when tapped', () => {
