@@ -40,7 +40,6 @@ describe('MainPropertyList', () => {
     const { getByTestId, getByText } = render(
       <MainPropertyList
         properties={sampleProperties}
-        sortOrder="rank"
         onSelectProperty={onSelectProperty}
       />,
     );
@@ -57,11 +56,7 @@ describe('MainPropertyList', () => {
   it('renders global empty state and triggers onAddProperty', () => {
     const onAddProperty = jest.fn();
     const { getByTestId, getByText } = render(
-      <MainPropertyList
-        properties={[]}
-        sortOrder="rank"
-        onAddProperty={onAddProperty}
-      />,
+      <MainPropertyList properties={[]} onAddProperty={onAddProperty} />,
     );
 
     expect(getByTestId('main-property-list-empty')).toBeTruthy();
@@ -74,7 +69,6 @@ describe('MainPropertyList', () => {
     const { getByTestId, getByText } = render(
       <MainPropertyList
         properties={sampleProperties}
-        sortOrder="rank"
         hasMore
         onSeeMorePress={onSeeMorePress}
       />,

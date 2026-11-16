@@ -2,6 +2,7 @@ import React, { memo, useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DoorFilterBar } from '../../components/ui/DoorFilterBar';
 import { FAB } from '../../components/ui/FAB';
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -10,65 +11,32 @@ import {
   selectAllProperties,
   selectMissingDocumentsSummary,
   selectProperty,
+  selectPropertyStageCounts,
   selectUpcomingVisitsSummary,
 } from '../../store/slices/propertiesSlice';
 import { spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
-import type { Property } from '../../types/property';
 import { MainAdBanner } from './MainAdBanner';
 import { MainHeader } from './MainHeader';
 import { MainMissingDocsAlert } from './MainMissingDocsAlert';
 import { MainPropertyList } from './MainPropertyList';
-import { MainSortBar, type PropertySortOrder } from './MainSortBar';
 import { MainUpcomingVisitsAlert } from './MainUpcomingVisitsAlert';
 
 const TOP_PROPERTIES_LIMIT = 3;
 
-const SORT_CYCLE: PropertySortOrder[] = [
-  'rank',
-  'price_asc',
-  'price_desc',
-  'recent',
-];
-
-const sortProperties = (
-  items: Property[],
-  sortOrder: PropertySortOrder,
-): Property[] => {
-  if (sortOrder === 'rank') {
-    return items;
-  }
-  const copy = [...items];
-  if (sortOrder === 'price_asc') {
-    return copy.sort(
-      (a, b) =>
-        (a.price ?? Number.MAX_SAFE_INTEGER) -
-        (b.price ?? Number.MAX_SAFE_INTEGER),
-    );
-  }
-  if (sortOrder === 'price_desc') {
-    return copy.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
-  }
-  return copy.sort((a, b) => {
-    const aTime = a.createdAt ? Date.parse(a.createdAt) : 0;
-    const bTime = b.createdAt ? Date.parse(b.createdAt) : 0;
-    return bTime - aTime;
-  });
-};
-
 export type MainScreenProps = Partial<MainTabScreenProps<'properties'>>;
 
 /**
- * Écran principal "Mes biens" (accueil : alertes + top 3 + bouton Voir plus).
+ * Écran principal "Mes biens" (alertes + synthèse par étape + top 3 + bouton Voir plus).
  */
 export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
   const dispatch = useAppDispatch();
   const creditsBalance = useAppSelector(selectCreditsBalance);
   const properties = useAppSelector(selectAllProperties);
+  const stageCounts = useAppSelector(selectPropertyStageCounts);
   const missingDocsSummary = useAppSelector(selectMissingDocumentsSummary);
   const upcomingVisitsSummary = useAppSelector(selectUpcomingVisitsSummary);
-  const [sortOrder, setSortOrder] = useState<PropertySortOrder>('rank');
   const [showAll, setShowAll] = useState(false);
   const [isMissingDocsDismissed, setIsMissingDocsDismissed] = useState(false);
   const [isUpcomingVisitsDismissed, setIsUpcomingVisitsDismissed] =
@@ -79,23 +47,21 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     [colors.crepi],
   );
 
-  const sortedProperties = useMemo(() => {
-    const tracked = properties.filter(
-      property => property.status !== 'abandoned',
-    );
-    return sortProperties(tracked, sortOrder);
-  }, [properties, sortOrder]);
+  const trackedProperties = useMemo(
+    () => properties.filter(property => property.status !== 'abandoned'),
+    [properties],
+  );
 
   const visibleProperties = useMemo(
     () =>
       showAll
-        ? sortedProperties
-        : sortedProperties.slice(0, TOP_PROPERTIES_LIMIT),
-    [showAll, sortedProperties],
+        ? trackedProperties
+        : trackedProperties.slice(0, TOP_PROPERTIES_LIMIT),
+    [showAll, trackedProperties],
   );
 
   const hasMoreProperties =
-    !showAll && sortedProperties.length > TOP_PROPERTIES_LIMIT;
+    !showAll && trackedProperties.length > TOP_PROPERTIES_LIMIT;
 
   const navigateToProperty = useCallback(
     (propertyId: string) => {
@@ -108,13 +74,6 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const handleCreditsPress = useCallback(() => {
     navigation?.navigate('profile');
   }, [navigation]);
-
-  const handleCycleSort = useCallback(() => {
-    setSortOrder(current => {
-      const nextIndex = (SORT_CYCLE.indexOf(current) + 1) % SORT_CYCLE.length;
-      return SORT_CYCLE[nextIndex];
-    });
-  }, []);
 
   const handleMissingDocsPress = useCallback(() => {
     if (missingDocsSummary.firstPropertyId) {
@@ -176,15 +135,13 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
             style={styles.noHorizontalPadding}
           />
         ) : null}
-        <MainSortBar
-          count={sortedProperties.length}
-          sortOrder={sortOrder}
-          onSortPress={handleCycleSort}
-          style={styles.noHorizontalPadding}
+        <DoorFilterBar
+          testID="main-door-filter"
+          counts={stageCounts}
+          style={styles.doorFilterBar}
         />
         <MainPropertyList
           properties={visibleProperties}
-          sortOrder={sortOrder}
           hasMore={hasMoreProperties}
           onSeeMorePress={handleSeeMorePress}
           onSelectProperty={navigateToProperty}
@@ -217,6 +174,10 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   noHorizontalPadding: {
+    paddingHorizontal: 0,
+  },
+  doorFilterBar: {
+    marginTop: 18,
     paddingHorizontal: 0,
   },
   adBanner: {
