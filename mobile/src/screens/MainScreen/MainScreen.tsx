@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -15,6 +15,7 @@ import {
   selectProperty,
   selectPropertyStageCounts,
 } from '../../store/slices/propertiesSlice';
+import { spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
 import { MainHeader } from './MainHeader';
 import { MainMissingDocsAlert } from './MainMissingDocsAlert';
@@ -93,31 +94,36 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
       edges={['top']}
       style={containerStyle}
     >
-      <MainHeader
-        userName="Alexandre"
-        credits={creditsBalance}
-        onCreditsPress={handleCreditsPress}
-      />
-      {!isMissingDocsDismissed ? (
-        <MainMissingDocsAlert
-          propertiesCount={missingDocsSummary.propertiesCount}
-          missingDocumentsCount={missingDocsSummary.missingDocumentsCount}
-          onPress={handleMissingDocsPress}
-          onDismiss={handleMissingDocsDismiss}
+      <View style={styles.content}>
+        <MainHeader
+          userName="Alexandre"
+          credits={creditsBalance}
+          onCreditsPress={handleCreditsPress}
+          style={styles.header}
         />
-      ) : null}
-      <DoorFilterBar
-        testID="main-door-filter"
-        counts={stageCounts}
-        selectedStage={selectedStage}
-        onSelectStage={setSelectedStage}
-        style={styles.doorFilterBar}
-      />
-      <MainSortBar
-        count={trackedCount}
-        sortOrder={sortOrder}
-        onSortPress={handleCycleSort}
-      />
+        {!isMissingDocsDismissed ? (
+          <MainMissingDocsAlert
+            propertiesCount={missingDocsSummary.propertiesCount}
+            missingDocumentsCount={missingDocsSummary.missingDocumentsCount}
+            onPress={handleMissingDocsPress}
+            onDismiss={handleMissingDocsDismiss}
+            style={styles.noHorizontalPadding}
+          />
+        ) : null}
+        <DoorFilterBar
+          testID="main-door-filter"
+          counts={stageCounts}
+          selectedStage={selectedStage}
+          onSelectStage={setSelectedStage}
+          style={styles.doorFilterBar}
+        />
+        <MainSortBar
+          count={trackedCount}
+          sortOrder={sortOrder}
+          onSortPress={handleCycleSort}
+          style={styles.noHorizontalPadding}
+        />
+      </View>
     </SafeAreaView>
   );
 });
@@ -128,8 +134,20 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
+  content: {
+    flex: 1,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+  },
+  header: {
+    paddingHorizontal: 0,
+    paddingTop: 0,
+  },
+  noHorizontalPadding: {
+    paddingHorizontal: 0,
+  },
   doorFilterBar: {
     marginTop: 18,
-    paddingHorizontal: 12,
+    paddingHorizontal: 0,
   },
 });
