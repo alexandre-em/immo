@@ -7,14 +7,17 @@ import {
   type DoorFilterStage,
 } from '../../components/ui/DoorFilterBar';
 import type { MainTabScreenProps } from '../../navigation/types';
-import { useAppSelector } from '../../store/hooks';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectCreditsBalance } from '../../store/slices/creditsSlice';
 import {
   selectAllProperties,
+  selectMissingDocumentsSummary,
+  selectProperty,
   selectPropertyStageCounts,
 } from '../../store/slices/propertiesSlice';
 import { useThemeColors } from '../../theme/useThemeColors';
 import { MainHeader } from './MainHeader';
+import { MainMissingDocsAlert } from './MainMissingDocsAlert';
 import { MainSortBar, type PropertySortOrder } from './MainSortBar';
 
 const SORT_CYCLE: PropertySortOrder[] = [
@@ -32,13 +35,16 @@ export type MainScreenProps = Partial<MainTabScreenProps<'properties'>>;
  */
 export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
+  const dispatch = useAppDispatch();
   const creditsBalance = useAppSelector(selectCreditsBalance);
   const properties = useAppSelector(selectAllProperties);
   const stageCounts = useAppSelector(selectPropertyStageCounts);
+  const missingDocsSummary = useAppSelector(selectMissingDocumentsSummary);
   const [selectedStage, setSelectedStage] = useState<DoorFilterStage | null>(
     null,
   );
   const [sortOrder, setSortOrder] = useState<PropertySortOrder>('rank');
+  const [isMissingDocsDismissed, setIsMissingDocsDismissed] = useState(false);
 
   const containerStyle = useMemo<ViewStyle[]>(
     () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -69,6 +75,18 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     });
   }, []);
 
+  const handleMissingDocsPress = useCallback(() => {
+    const propertyId = missingDocsSummary.firstPropertyId;
+    if (propertyId) {
+      dispatch(selectProperty(propertyId));
+      navigation?.navigate('PropertyDetail', { propertyId });
+    }
+  }, [dispatch, missingDocsSummary.firstPropertyId, navigation]);
+
+  const handleMissingDocsDismiss = useCallback(() => {
+    setIsMissingDocsDismissed(true);
+  }, []);
+
   return (
     <SafeAreaView
       testID="screen-properties"
@@ -80,6 +98,14 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
         credits={creditsBalance}
         onCreditsPress={handleCreditsPress}
       />
+      {!isMissingDocsDismissed ? (
+        <MainMissingDocsAlert
+          propertiesCount={missingDocsSummary.propertiesCount}
+          missingDocumentsCount={missingDocsSummary.missingDocumentsCount}
+          onPress={handleMissingDocsPress}
+          onDismiss={handleMissingDocsDismiss}
+        />
+      ) : null}
       <DoorFilterBar
         testID="main-door-filter"
         counts={stageCounts}
