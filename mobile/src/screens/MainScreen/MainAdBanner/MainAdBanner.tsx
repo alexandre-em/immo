@@ -14,7 +14,7 @@ import { fonts } from '../../../theme/tokens';
 import { useThemeColors } from '../../../theme/useThemeColors';
 
 export interface MainAdBannerProps {
-  /** Libellé du tarif affiché (défaut: "1,50 €") */
+  /** Libellé du tarif affiché (défaut: "4,99 €") */
   priceLabel?: string;
   /** Callback au clic sur la bannière */
   onPress?: () => void;
@@ -28,7 +28,7 @@ export interface MainAdBannerProps {
  * Bannière publicitaire avec action "Retirer les pubs" (MainV2.dc.html).
  */
 export const MainAdBanner = memo<MainAdBannerProps>(
-  ({ priceLabel = '1,50 €', onPress, style, testID = 'main-ad-banner' }) => {
+  ({ priceLabel = '4,99 €', onPress, style, testID = 'main-ad-banner' }) => {
     const colors = useThemeColors();
 
     const containerDynamicStyle = useMemo<ViewStyle>(
@@ -51,7 +51,7 @@ export const MainAdBanner = memo<MainAdBannerProps>(
       [colors.persienne],
     );
 
-    const ctaText = `Retirer les pubs · ${priceLabel}`;
+    const ctaText = `Retirer les pubs · ${priceLabel} + 1 analyse IA`;
 
     return (
       <Pressable
@@ -68,7 +68,9 @@ export const MainAdBanner = memo<MainAdBannerProps>(
       >
         <Text style={adLabelStyle}>Publicité</Text>
         <View style={dividerStyle} />
-        <Text style={ctaStyle}>{ctaText}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={ctaStyle}>
+          {ctaText}
+        </Text>
       </Pressable>
     );
   },
@@ -83,8 +85,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
+    gap: 10,
+    paddingHorizontal: 12,
   },
   adLabel: {
     fontFamily: fonts.body,
@@ -97,7 +99,8 @@ const styles = StyleSheet.create({
   },
   ctaLabel: {
     fontFamily: fonts.body,
-    fontSize: 12.5,
+    fontSize: 12,
+    flexShrink: 1,
     fontWeight: '700',
   },
   pressed: {
