@@ -53,7 +53,7 @@ describe('MainScreen', () => {
     expect(navigate).toHaveBeenCalledWith('profile');
   });
 
-  it('renders DoorFilterBar with counts from Redux and toggles stage selection', () => {
+  it('renders DoorFilterBar with counts from Redux and filters MainSortBar count', () => {
     const baseState = createAppStore().getState();
     const store = createAppStore({
       properties: {
@@ -80,14 +80,39 @@ describe('MainScreen', () => {
     expect(getByTestId('door-filter-count-visited').props.children).toBe(2);
     expect(getByTestId('door-filter-count-negotiating').props.children).toBe(1);
     expect(getByTestId('door-filter-count-offered').props.children).toBe(0);
+    expect(getByTestId('main-sort-bar-count').props.children).toBe(
+      '4 biens suivis',
+    );
 
     const visitedCol = getByTestId('door-filter-col-visited');
-    expect(visitedCol.props.accessibilityState).toEqual({ selected: false });
-
     fireEvent.press(visitedCol);
     expect(visitedCol.props.accessibilityState).toEqual({ selected: true });
+    expect(getByTestId('main-sort-bar-count').props.children).toBe(
+      '2 biens suivis',
+    );
 
     fireEvent.press(visitedCol);
     expect(visitedCol.props.accessibilityState).toEqual({ selected: false });
+    expect(getByTestId('main-sort-bar-count').props.children).toBe(
+      '4 biens suivis',
+    );
+  });
+
+  it('cycles sort order when MainSortBar sort button is pressed', () => {
+    const store = createAppStore();
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <MainScreen />
+      </Provider>,
+    );
+
+    expect(getByTestId('main-sort-bar-sort-label').props.children).toBe(
+      'Trié : mon classement',
+    );
+
+    fireEvent.press(getByTestId('main-sort-bar-sort-button'));
+    expect(getByTestId('main-sort-bar-sort-label').props.children).toBe(
+      'Trié : prix croissant',
+    );
   });
 });
