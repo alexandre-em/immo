@@ -20,6 +20,7 @@ import {
 import { spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
 import type { Property } from '../../types/property';
+import { MainAdBanner } from './MainAdBanner';
 import { MainHeader } from './MainHeader';
 import { MainMissingDocsAlert } from './MainMissingDocsAlert';
 import { MainPropertyList } from './MainPropertyList';
@@ -198,6 +199,7 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
           onAddProperty={handleAddProperty}
         />
       </View>
+      <MainAdBanner onPress={handleCreditsPress} style={styles.adBanner} />
       <FAB
         testID="main-add-fab"
         onPress={handleAddProperty}
@@ -229,9 +231,15 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingHorizontal: 0,
   },
+  adBanner: {
+    position: 'absolute',
+    left: spacing.md,
+    right: spacing.md,
+    bottom: 94,
+  },
   fab: {
     position: 'absolute',
     right: spacing.xl,
-    bottom: 98,
+    bottom: 150,
   },
 });
