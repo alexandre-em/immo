@@ -1,18 +1,18 @@
 #!/bin/bash
 set -e
 
-# Always build production deployments on main
-if [ "$VERCEL_ENV" = "production" ] || [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then
-  echo "✓ Production build on main: proceeding with Backend build."
-  exit 1
-fi
-
 # Determine base reference to compare against
 BASE_REF=""
+
 if [ -n "$VERCEL_GIT_PREVIOUS_SHA" ] && git rev-parse --verify "$VERCEL_GIT_PREVIOUS_SHA" >/dev/null 2>&1; then
   BASE_REF="$VERCEL_GIT_PREVIOUS_SHA"
+elif [ "$VERCEL_ENV" = "production" ] || [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then
+  # On main, compare with the parent commit of the merge/push
+  if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+    BASE_REF="HEAD^"
+  fi
 else
-  # Ensure origin/main is fetched to compare against PR target
+  # On a PR branch, compare against origin/main
   git fetch origin main --depth=1 >/dev/null 2>&1 || true
   if git rev-parse --verify origin/main >/dev/null 2>&1; then
     BASE_REF="origin/main"
