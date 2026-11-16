@@ -198,4 +198,52 @@ describe('MainScreen', () => {
     fireEvent.press(getByLabelText('Fermer'));
     expect(queryByTestId('main-upcoming-visits-alert')).toBeNull();
   });
+
+  it('renders PropertyCard list from Redux and navigates on card press', () => {
+    const baseState = createAppStore().getState();
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        items: {
+          p1: { ...makeProperty('p1', 'visited'), price: 320000 },
+          p2: { ...makeProperty('p2', 'to_visit'), price: 250000 },
+        },
+        ids: ['p1', 'p2'],
+      },
+    });
+
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof MainScreen>['navigation']
+    >;
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <MainScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    expect(getByTestId('main-property-list')).toBeTruthy();
+    fireEvent.press(getByTestId('main-property-list-card-p1'));
+    expect(store.getState().properties.selectedId).toBe('p1');
+    expect(navigate).toHaveBeenCalledWith('PropertyDetail', {
+      propertyId: 'p1',
+    });
+  });
+
+  it('renders EmptyState when no properties and navigates to AddProperty', () => {
+    const store = createAppStore();
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof MainScreen>['navigation']
+    >;
+    const { getByTestId, getByText } = render(
+      <Provider store={store}>
+        <MainScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    expect(getByTestId('main-property-list-empty')).toBeTruthy();
+    fireEvent.press(getByText('Ajouter un bien'));
+    expect(navigate).toHaveBeenCalledWith('AddProperty');
+  });
 });

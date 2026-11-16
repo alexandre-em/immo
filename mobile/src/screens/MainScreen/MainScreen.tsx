@@ -18,8 +18,10 @@ import {
 } from '../../store/slices/propertiesSlice';
 import { spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
+import type { Property } from '../../types/property';
 import { MainHeader } from './MainHeader';
 import { MainMissingDocsAlert } from './MainMissingDocsAlert';
+import { MainPropertyList } from './MainPropertyList';
 import { MainSortBar, type PropertySortOrder } from './MainSortBar';
 import { MainUpcomingVisitsAlert } from './MainUpcomingVisitsAlert';
 
@@ -29,6 +31,31 @@ const SORT_CYCLE: PropertySortOrder[] = [
   'price_desc',
   'recent',
 ];
+
+const sortProperties = (
+  items: Property[],
+  sortOrder: PropertySortOrder,
+): Property[] => {
+  if (sortOrder === 'rank') {
+    return items;
+  }
+  const copy = [...items];
+  if (sortOrder === 'price_asc') {
+    return copy.sort(
+      (a, b) =>
+        (a.price ?? Number.MAX_SAFE_INTEGER) -
+        (b.price ?? Number.MAX_SAFE_INTEGER),
+    );
+  }
+  if (sortOrder === 'price_desc') {
+    return copy.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
+  }
+  return copy.sort((a, b) => {
+    const aTime = a.createdAt ? Date.parse(a.createdAt) : 0;
+    const bTime = b.createdAt ? Date.parse(b.createdAt) : 0;
+    return bTime - aTime;
+  });
+};
 
 export type MainScreenProps = Partial<MainTabScreenProps<'properties'>>;
 
@@ -57,17 +84,24 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     [colors.crepi],
   );
 
-  const trackedCount = useMemo(
-    () =>
-      properties.filter(property => {
-        if (property.status === 'abandoned') {
-          return false;
-        }
-        return selectedStage
-          ? (property.status as string) === selectedStage
-          : true;
-      }).length,
-    [properties, selectedStage],
+  const filteredAndSortedProperties = useMemo(() => {
+    const filtered = properties.filter(property => {
+      if (property.status === 'abandoned') {
+        return false;
+      }
+      return selectedStage
+        ? (property.status as string) === selectedStage
+        : true;
+    });
+    return sortProperties(filtered, sortOrder);
+  }, [properties, selectedStage, sortOrder]);
+
+  const navigateToProperty = useCallback(
+    (propertyId: string) => {
+      dispatch(selectProperty(propertyId));
+      navigation?.navigate('PropertyDetail', { propertyId });
+    },
+    [dispatch, navigation],
   );
 
   const handleCreditsPress = useCallback(() => {
@@ -82,28 +116,32 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   }, []);
 
   const handleMissingDocsPress = useCallback(() => {
-    const propertyId = missingDocsSummary.firstPropertyId;
-    if (propertyId) {
-      dispatch(selectProperty(propertyId));
-      navigation?.navigate('PropertyDetail', { propertyId });
+    if (missingDocsSummary.firstPropertyId) {
+      navigateToProperty(missingDocsSummary.firstPropertyId);
     }
-  }, [dispatch, missingDocsSummary.firstPropertyId, navigation]);
+  }, [missingDocsSummary.firstPropertyId, navigateToProperty]);
 
   const handleMissingDocsDismiss = useCallback(() => {
     setIsMissingDocsDismissed(true);
   }, []);
 
   const handleUpcomingVisitsPress = useCallback(() => {
-    const propertyId = upcomingVisitsSummary.nextPropertyId;
-    if (propertyId) {
-      dispatch(selectProperty(propertyId));
-      navigation?.navigate('PropertyDetail', { propertyId });
+    if (upcomingVisitsSummary.nextPropertyId) {
+      navigateToProperty(upcomingVisitsSummary.nextPropertyId);
     }
-  }, [dispatch, navigation, upcomingVisitsSummary.nextPropertyId]);
+  }, [navigateToProperty, upcomingVisitsSummary.nextPropertyId]);
 
   const handleUpcomingVisitsDismiss = useCallback(() => {
     setIsUpcomingVisitsDismissed(true);
   }, []);
+
+  const handleClearFilter = useCallback(() => {
+    setSelectedStage(null);
+  }, []);
+
+  const handleAddProperty = useCallback(() => {
+    navigation?.navigate('AddProperty');
+  }, [navigation]);
 
   return (
     <SafeAreaView
@@ -145,10 +183,18 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
           style={styles.doorFilterBar}
         />
         <MainSortBar
-          count={trackedCount}
+          count={filteredAndSortedProperties.length}
           sortOrder={sortOrder}
           onSortPress={handleCycleSort}
           style={styles.noHorizontalPadding}
+        />
+        <MainPropertyList
+          properties={filteredAndSortedProperties}
+          sortOrder={sortOrder}
+          isFiltered={selectedStage !== null}
+          onSelectProperty={navigateToProperty}
+          onClearFilter={handleClearFilter}
+          onAddProperty={handleAddProperty}
         />
       </View>
     </SafeAreaView>
