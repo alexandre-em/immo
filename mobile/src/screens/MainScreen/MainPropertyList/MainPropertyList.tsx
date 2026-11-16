@@ -142,7 +142,7 @@ MainPropertyList.displayName = 'MainPropertyList';
 const styles = StyleSheet.create({
   listContent: {
     paddingTop: 4,
-    paddingBottom: 140,
+    paddingBottom: 210,
   },
   separator: {
     height: 16,
