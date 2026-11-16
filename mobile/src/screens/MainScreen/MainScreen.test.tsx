@@ -6,13 +6,21 @@ import { createAppStore } from '../../store';
 import type { Property } from '../../types/property';
 import { MainScreen } from './MainScreen';
 
-const makeProperty = (id: string, status: Property['status']): Property => ({
+const makeProperty = (
+  id: string,
+  status: Property['status'],
+  docsCount = 7,
+): Property => ({
   id,
   title: `Bien ${id}`,
   status,
   tags: [],
   photos: [],
-  documents: [],
+  documents: Array.from({ length: docsCount }, (_, index) => ({
+    id: `${id}-doc-${index}`,
+    category: 'diag',
+    label: `Doc ${index}`,
+  })),
 });
 
 describe('MainScreen', () => {
@@ -114,5 +122,41 @@ describe('MainScreen', () => {
     expect(getByTestId('main-sort-bar-sort-label').props.children).toBe(
       'Trié : prix croissant',
     );
+  });
+
+  it('renders missing docs alert under MainHeader for tracked properties and allows dismissing', () => {
+    const baseState = createAppStore().getState();
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        items: {
+          p1: makeProperty('p1', 'visited', 4),
+          p2: makeProperty('p2', 'abandoned', 0),
+        },
+        ids: ['p1', 'p2'],
+      },
+    });
+
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof MainScreen>['navigation']
+    >;
+    const { getByLabelText, getByTestId, getByText, queryByTestId } = render(
+      <Provider store={store}>
+        <MainScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    expect(getByTestId('main-missing-docs-alert')).toBeTruthy();
+    expect(getByText('3 documents manquants')).toBeTruthy();
+
+    fireEvent.press(getByText('Compléter'));
+    expect(store.getState().properties.selectedId).toBe('p1');
+    expect(navigate).toHaveBeenCalledWith('PropertyDetail', {
+      propertyId: 'p1',
+    });
+
+    fireEvent.press(getByLabelText('Fermer'));
+    expect(queryByTestId('main-missing-docs-alert')).toBeNull();
   });
 });

@@ -395,3 +395,39 @@ export const selectPropertyStageCounts = createSelector(
     return counts;
   },
 );
+
+export const REQUIRED_DOCUMENTS_COUNT = 7;
+
+export interface MissingDocumentsSummary {
+  propertiesCount: number;
+  missingDocumentsCount: number;
+  firstPropertyId: string | null;
+}
+
+export const selectMissingDocumentsSummary = createSelector(
+  [selectAllProperties],
+  (properties): MissingDocumentsSummary => {
+    let propertiesCount = 0;
+    let missingDocumentsCount = 0;
+    let firstPropertyId: string | null = null;
+
+    for (const property of properties) {
+      if (property.status === 'abandoned') {
+        continue;
+      }
+      const missing = Math.max(
+        0,
+        REQUIRED_DOCUMENTS_COUNT - property.documents.length,
+      );
+      if (missing > 0) {
+        propertiesCount += 1;
+        missingDocumentsCount += missing;
+        if (!firstPropertyId) {
+          firstPropertyId = property.id;
+        }
+      }
+    }
+
+    return { propertiesCount, missingDocumentsCount, firstPropertyId };
+  },
+);
