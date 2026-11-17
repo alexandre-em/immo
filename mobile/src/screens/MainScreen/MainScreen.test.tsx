@@ -46,7 +46,7 @@ describe('MainScreen', () => {
     expect(getByTestId('main-header-credits')).toBeTruthy();
   });
 
-  it('navigates to profile when credits button is pressed', () => {
+  it('navigates to Purchase when credits button is pressed', () => {
     const store = createAppStore();
     const navigate = jest.fn();
     const navigation = { navigate } as unknown as NonNullable<
@@ -60,7 +60,7 @@ describe('MainScreen', () => {
     );
 
     fireEvent.press(getByTestId('main-header-credits'));
-    expect(navigate).toHaveBeenCalledWith('profile');
+    expect(navigate).toHaveBeenCalledWith('Purchase');
   });
 
   it('renders non-filtering DoorFilterBar, hides MainSortBar, shows top 3 and expands on Voir plus', () => {
@@ -79,9 +79,13 @@ describe('MainScreen', () => {
       },
     });
 
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof MainScreen>['navigation']
+    >;
     const { getByTestId, getByText, queryByTestId } = render(
       <Provider store={store}>
-        <MainScreen />
+        <MainScreen navigation={navigation} />
       </Provider>,
     );
 
@@ -101,8 +105,7 @@ describe('MainScreen', () => {
     expect(queryByTestId('main-property-list-card-p4')).toBeNull();
 
     fireEvent.press(getByText('Voir plus'));
-    expect(getByTestId('main-property-list-card-p4')).toBeTruthy();
-    expect(queryByTestId('main-property-list-see-more')).toBeNull();
+    expect(navigate).toHaveBeenCalledWith('AllProperties');
   });
 
   it('renders missing docs alert under MainHeader for tracked properties and allows dismissing', () => {
@@ -242,7 +245,7 @@ describe('MainScreen', () => {
     expect(navigate).toHaveBeenCalledWith('AddProperty');
   });
 
-  it('renders MainAdBanner and navigates to profile when pressed', () => {
+  it('renders MainAdBanner and navigates to Purchase when pressed', () => {
     const store = createAppStore();
     const navigate = jest.fn();
     const navigation = { navigate } as unknown as NonNullable<
@@ -255,6 +258,6 @@ describe('MainScreen', () => {
     );
 
     fireEvent.press(getByTestId('main-ad-banner'));
-    expect(navigate).toHaveBeenCalledWith('profile');
+    expect(navigate).toHaveBeenCalledWith('Purchase');
   });
 });
