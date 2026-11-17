@@ -6,6 +6,7 @@ import {
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { PurchaseScreen } from '../screens/PurchaseScreen';
 import { ScreenPlaceholder } from '../screens/ScreenPlaceholder';
 import { useTheme } from '../theme/ThemeProvider';
 import { MainTabNavigator } from './MainTabNavigator';
@@ -91,6 +92,7 @@ export function RootNavigator() {
           name="Negotiation"
           component={NegotiationPlaceholderScreen}
         />
+        <Stack.Screen name="Purchase" component={PurchaseScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
