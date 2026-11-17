@@ -8,24 +8,27 @@ import {
 } from '../../components/ui/DoorFilterBar';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { useAppSelector } from '../../store/hooks';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
   selectAllProperties,
+  selectProperty,
   selectPropertyStageCounts,
 } from '../../store/slices/propertiesSlice';
 import { spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
+import { MainPropertyList } from '../MainScreen/MainPropertyList';
 
 export type AllPropertiesScreenProps = Partial<
   RootStackScreenProps<'AllProperties'>
 >;
 
 /**
- * Écran "Tous mes biens" (couche 1 : en-tête + DoorFilterBar interactif).
+ * Écran "Tous mes biens" (couche 2 : en-tête + DoorFilterBar interactif + liste filtrée).
  */
 export const AllPropertiesScreen = memo<AllPropertiesScreenProps>(
   ({ navigation }) => {
     const colors = useThemeColors();
+    const dispatch = useAppDispatch();
     const properties = useAppSelector(selectAllProperties);
     const stageCounts = useAppSelector(selectPropertyStageCounts);
     const [selectedStage, setSelectedStage] = useState<DoorFilterStage | null>(
@@ -37,7 +40,7 @@ export const AllPropertiesScreen = memo<AllPropertiesScreenProps>(
       [colors.crepi],
     );
 
-    const trackedCount = useMemo(
+    const filteredProperties = useMemo(
       () =>
         properties.filter(property => {
           if (property.status === 'abandoned') {
@@ -46,10 +49,11 @@ export const AllPropertiesScreen = memo<AllPropertiesScreenProps>(
           return selectedStage
             ? (property.status as string) === selectedStage
             : true;
-        }).length,
+        }),
       [properties, selectedStage],
     );
 
+    const trackedCount = filteredProperties.length;
     const subtitle =
       trackedCount === 0
         ? 'Aucun bien suivi'
@@ -59,6 +63,22 @@ export const AllPropertiesScreen = memo<AllPropertiesScreenProps>(
 
     const handleBack = useCallback(() => {
       navigation?.goBack();
+    }, [navigation]);
+
+    const handleSelectProperty = useCallback(
+      (propertyId: string) => {
+        dispatch(selectProperty(propertyId));
+        navigation?.navigate('PropertyDetail', { propertyId });
+      },
+      [dispatch, navigation],
+    );
+
+    const handleClearFilter = useCallback(() => {
+      setSelectedStage(null);
+    }, []);
+
+    const handleAddProperty = useCallback(() => {
+      navigation?.navigate('AddProperty');
     }, [navigation]);
 
     return (
@@ -81,6 +101,15 @@ export const AllPropertiesScreen = memo<AllPropertiesScreenProps>(
             selectedStage={selectedStage}
             onSelectStage={setSelectedStage}
             style={styles.doorFilterBar}
+          />
+          <MainPropertyList
+            testID="all-properties-list"
+            properties={filteredProperties}
+            isFiltered={selectedStage !== null}
+            onSelectProperty={handleSelectProperty}
+            onClearFilter={handleClearFilter}
+            onAddProperty={handleAddProperty}
+            style={styles.list}
           />
         </View>
       </SafeAreaView>
@@ -105,5 +134,8 @@ const styles = StyleSheet.create({
   doorFilterBar: {
     marginTop: 12,
     paddingHorizontal: 0,
+  },
+  list: {
+    paddingBottom: spacing.xxl,
   },
 });

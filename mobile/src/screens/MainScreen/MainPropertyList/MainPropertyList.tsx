@@ -19,12 +19,16 @@ export interface MainPropertyListProps {
   /** Liste des biens à afficher */
   properties: Property[];
   /** Indique s'il existe davantage de biens au-delà du top affiché */
+  /** Indique si un filtre d'etape est actif */
+  isFiltered?: boolean;
   hasMore?: boolean;
   /** Callback au clic sur "Voir plus" */
   onSeeMorePress?: () => void;
   /** Callback au clic sur une carte de bien */
   onSelectProperty?: (propertyId: string) => void;
   /** Callback pour ajouter un bien depuis l'état vide */
+  /** Callback pour reinitialiser le filtre actif */
+  onClearFilter?: () => void;
   onAddProperty?: () => void;
   /** Style additionnel sur le conteneur */
   style?: StyleProp<ViewStyle>;
@@ -68,9 +72,11 @@ const ItemSeparator = () => <View style={styles.separator} />;
 export const MainPropertyList = memo<MainPropertyListProps>(
   ({
     properties,
+    isFiltered = false,
     hasMore = false,
     onSeeMorePress,
     onSelectProperty,
+    onClearFilter,
     onAddProperty,
     style,
     testID = 'main-property-list',
@@ -101,12 +107,22 @@ export const MainPropertyList = memo<MainPropertyListProps>(
 
     const keyExtractor = useCallback((item: Property) => item.id, []);
 
-    const renderEmpty = useCallback(
-      () => (
+    const renderEmpty = useCallback(() => {
+      if (isFiltered) {
+        return (
+          <EmptyState
+            testID={`${testID}-empty-filtered`}
+            title="Aucun bien à cette étape"
+            description="Aucun bien suivi ne correspond à ce filtre pour le moment."
+            actionLabel="Tout afficher"
+            onActionPress={onClearFilter}
+          />
+        );
+      }
+      return (
         <EmptyState testID={`${testID}-empty`} onActionPress={onAddProperty} />
-      ),
-      [onAddProperty, testID],
-    );
+      );
+    }, [isFiltered, onAddProperty, onClearFilter, testID]);
 
     const renderFooter = useCallback(() => {
       if (!hasMore) {
