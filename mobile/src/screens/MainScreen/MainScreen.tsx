@@ -37,7 +37,6 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const stageCounts = useAppSelector(selectPropertyStageCounts);
   const missingDocsSummary = useAppSelector(selectMissingDocumentsSummary);
   const upcomingVisitsSummary = useAppSelector(selectUpcomingVisitsSummary);
-  const [showAll, setShowAll] = useState(false);
   const [isMissingDocsDismissed, setIsMissingDocsDismissed] = useState(false);
   const [isUpcomingVisitsDismissed, setIsUpcomingVisitsDismissed] =
     useState(false);
@@ -53,15 +52,11 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   );
 
   const visibleProperties = useMemo(
-    () =>
-      showAll
-        ? trackedProperties
-        : trackedProperties.slice(0, TOP_PROPERTIES_LIMIT),
-    [showAll, trackedProperties],
+    () => trackedProperties.slice(0, TOP_PROPERTIES_LIMIT),
+    [trackedProperties],
   );
 
-  const hasMoreProperties =
-    !showAll && trackedProperties.length > TOP_PROPERTIES_LIMIT;
+  const hasMoreProperties = trackedProperties.length > TOP_PROPERTIES_LIMIT;
 
   const navigateToProperty = useCallback(
     (propertyId: string) => {
@@ -71,8 +66,8 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     [dispatch, navigation],
   );
 
-  const handleCreditsPress = useCallback(() => {
-    navigation?.navigate('profile');
+  const handlePurchasePress = useCallback(() => {
+    navigation?.navigate('Purchase');
   }, [navigation]);
 
   const handleMissingDocsPress = useCallback(() => {
@@ -96,8 +91,8 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   }, []);
 
   const handleSeeMorePress = useCallback(() => {
-    setShowAll(true);
-  }, []);
+    navigation?.navigate('AllProperties');
+  }, [navigation]);
 
   const handleAddProperty = useCallback(() => {
     navigation?.navigate('AddProperty');
@@ -113,7 +108,7 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
         <MainHeader
           userName="Alexandre"
           credits={creditsBalance}
-          onCreditsPress={handleCreditsPress}
+          onCreditsPress={handlePurchasePress}
           style={styles.header}
         />
         {!isMissingDocsDismissed ? (
@@ -148,7 +143,7 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
           onAddProperty={handleAddProperty}
         />
       </View>
-      <MainAdBanner onPress={handleCreditsPress} style={styles.adBanner} />
+      <MainAdBanner onPress={handlePurchasePress} style={styles.adBanner} />
       <FAB
         testID="main-add-fab"
         onPress={handleAddProperty}
