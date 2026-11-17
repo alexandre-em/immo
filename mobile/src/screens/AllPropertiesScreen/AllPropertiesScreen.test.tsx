@@ -16,7 +16,7 @@ const makeProperty = (id: string, status: Property['status']): Property => ({
 });
 
 describe('AllPropertiesScreen', () => {
-  it('renders header and interactive DoorFilterBar updating tracked subtitle', () => {
+  it('filters property list when DoorFilterBar stage is toggled and resets on Tout afficher', () => {
     const baseState = createAppStore().getState();
     const store = createAppStore({
       properties: {
@@ -31,7 +31,7 @@ describe('AllPropertiesScreen', () => {
       },
     });
 
-    const { getByTestId, getByText } = render(
+    const { getByTestId, getByText, queryByTestId } = render(
       <Provider store={store}>
         <AllPropertiesScreen />
       </Provider>,
@@ -40,15 +40,49 @@ describe('AllPropertiesScreen', () => {
     expect(getByTestId('screen-all-properties')).toBeTruthy();
     expect(getByText('Tous mes biens')).toBeTruthy();
     expect(getByText('3 biens suivis')).toBeTruthy();
+    expect(getByTestId('all-properties-list-card-p1')).toBeTruthy();
+    expect(getByTestId('all-properties-list-card-p2')).toBeTruthy();
 
-    const visitedCol = getByTestId('door-filter-col-visited');
-    fireEvent.press(visitedCol);
-    expect(visitedCol.props.accessibilityState).toEqual({ selected: true });
+    fireEvent.press(getByTestId('door-filter-col-visited'));
     expect(getByText('2 biens suivis')).toBeTruthy();
+    expect(queryByTestId('all-properties-list-card-p1')).toBeNull();
+    expect(getByTestId('all-properties-list-card-p2')).toBeTruthy();
 
-    fireEvent.press(visitedCol);
-    expect(visitedCol.props.accessibilityState).toEqual({ selected: false });
+    fireEvent.press(getByTestId('door-filter-col-offered'));
+    expect(getByTestId('all-properties-list-empty-filtered')).toBeTruthy();
+
+    fireEvent.press(getByText('Tout afficher'));
     expect(getByText('3 biens suivis')).toBeTruthy();
+    expect(getByTestId('all-properties-list-card-p1')).toBeTruthy();
+  });
+
+  it('navigates to PropertyDetail when a card is pressed', () => {
+    const baseState = createAppStore().getState();
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        items: {
+          p1: makeProperty('p1', 'visited'),
+        },
+        ids: ['p1'],
+      },
+    });
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof AllPropertiesScreen>['navigation']
+    >;
+
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <AllPropertiesScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    fireEvent.press(getByTestId('all-properties-list-card-p1'));
+    expect(store.getState().properties.selectedId).toBe('p1');
+    expect(navigate).toHaveBeenCalledWith('PropertyDetail', {
+      propertyId: 'p1',
+    });
   });
 
   it('calls goBack when back button is pressed', () => {
