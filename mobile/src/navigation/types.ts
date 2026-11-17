@@ -18,6 +18,7 @@ export type RootStackParamList = {
   PropertyDetail: { propertyId: string };
   Negotiation: { propertyId: string };
   Purchase: undefined;
+  AllProperties: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =
