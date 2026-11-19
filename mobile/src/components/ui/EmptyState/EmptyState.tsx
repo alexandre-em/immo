@@ -9,12 +9,13 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Rect } from 'react-native-svg';
 
 import { fonts, fontSize, radius } from '../../../theme/tokens';
 import { useThemeColors } from '../../../theme/useThemeColors';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
+import { EmptyStateIllustration } from './EmptyStateIllustration';
 
 export interface EmptyStateProps {
   /** Titre principal (défaut: "Aucun bien pour l'instant") */
@@ -74,41 +75,7 @@ export const EmptyState = memo<EmptyStateProps>(
 
     return (
       <View testID={testID} style={containerStyle}>
-        <Svg
-          testID={`${testID}-illustration`}
-          width={140}
-          height={120}
-          viewBox="0 0 140 120"
-          fill="none"
-          accessibilityRole="image"
-          accessibilityLabel="Illustration porte ouverte"
-        >
-          <Rect
-            x={14}
-            y={96}
-            width={112}
-            height={6}
-            rx={3}
-            fill={colors.trait}
-          />
-          <Path
-            d="M38 96V34a8 8 0 018-8h30l22 8v62z"
-            fill={colors.papier}
-            stroke={colors.ardoise}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-          />
-          <Path d="M76 26l22 8v62" stroke={colors.ardoise} strokeWidth={2.5} />
-          <Path d="M76 26v70" stroke={colors.ardoise} strokeWidth={2.5} />
-          <Path
-            d="M76 30l-26 6v60l26 0z"
-            fill={colors.safran}
-            stroke={colors.ardoise}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-          />
-          <Circle cx={68} cy={64} r={3} fill={colors.ardoise} />
-        </Svg>
+        <EmptyStateIllustration testID={testID + '-illustration'} />
 
         <Text testID={`${testID}-title`} style={titleStyle}>
           {title}
