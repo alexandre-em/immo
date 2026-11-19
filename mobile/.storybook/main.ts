@@ -11,6 +11,9 @@ const config: StorybookConfig = {
   docs: {
     autodocs: 'tag',
   },
+  typescript: {
+    reactDocgen: false,
+  },
   async viteFinal(viteConfig) {
     return mergeConfig(viteConfig, {
       resolve: {
