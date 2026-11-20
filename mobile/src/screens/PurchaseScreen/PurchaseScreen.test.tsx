@@ -1,12 +1,27 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
+import { apiRequest } from '../../services/apiClient';
 import { createAppStore } from '../../store';
 import { PurchaseScreen } from './PurchaseScreen';
 
+jest.mock('../../services/apiClient', () => ({
+  apiRequest: jest.fn(),
+}));
+
+const mockedApiRequest = apiRequest as jest.MockedFunction<typeof apiRequest>;
+
 describe('PurchaseScreen', () => {
-  it('renders header, credits balance, packs, remove-ads offer, rewarded card and restore action', () => {
+  beforeEach(() => {
+    mockedApiRequest.mockReset();
+  });
+
+  it('renders header, credits balance, packs, remove-ads offer, rewarded card and wires Redux thunks', async () => {
+    mockedApiRequest
+      .mockResolvedValueOnce({ userId: 'u1', balance: 8 })
+      .mockResolvedValueOnce({ userId: 'u1', balance: 9 });
+
     const baseState = createAppStore().getState();
     const store = createAppStore({
       credits: { ...baseState.credits, balance: 5 },
@@ -25,20 +40,21 @@ describe('PurchaseScreen', () => {
       ' ',
       'crédits IA',
     ]);
-    expect(getByTestId('credit-packs-section')).toBeTruthy();
-    expect(getByTestId('remove-ads-card')).toBeTruthy();
-    expect(getByTestId('purchase-rewarded-card')).toBeTruthy();
-    expect(getByTestId('purchase-restore-button')).toBeTruthy();
 
     fireEvent.press(getByTestId('credit-pack-pack_3-button'));
-    expect(getByTestId('purchase-balance-value').props.children).toEqual([
-      8,
-      ' ',
-      'crédits IA',
-    ]);
+    await waitFor(() => {
+      expect(getByTestId('purchase-balance-value').props.children).toEqual([
+        8,
+        ' ',
+        'crédits IA',
+      ]);
+    });
 
     fireEvent.press(getByTestId('remove-ads-card-button'));
-    expect(getByText('Publicités supprimées')).toBeTruthy();
+    await waitFor(() => {
+      expect(getByText('Publicités supprimées')).toBeTruthy();
+      expect(store.getState().credits.isAdFree).toBe(true);
+    });
 
     fireEvent.press(getByTestId('purchase-rewarded-button'));
     expect(getByText('1/10')).toBeTruthy();

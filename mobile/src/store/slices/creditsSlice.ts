@@ -19,13 +19,21 @@ import {
 
 export type CreditsRequestKey = 'fetchBalance' | 'grant' | 'debit';
 
+export const REWARDED_ADS_PER_CREDIT = 10;
+
 export interface CreditsState {
   balance: number;
+  isAdFree: boolean;
+  rewardedAdsWatched: number;
+  dailyRewardClaimed: boolean;
   requests: Record<CreditsRequestKey, AsyncRequestState>;
 }
 
 const initialState: CreditsState = {
   balance: 0,
+  isAdFree: false,
+  rewardedAdsWatched: 0,
+  dailyRewardClaimed: false,
   requests: {
     fetchBalance: createInitialRequestState(),
     grant: createInitialRequestState(),
@@ -90,6 +98,21 @@ const creditsSlice = createSlice({
     resetCreditsRequestStatus(state, action: PayloadAction<CreditsRequestKey>) {
       state.requests[action.payload] = createInitialRequestState();
     },
+    setAdFree(state, action: PayloadAction<boolean>) {
+      state.isAdFree = action.payload;
+    },
+    incrementRewardedAd(state) {
+      if (state.dailyRewardClaimed) {
+        return;
+      }
+      const next = state.rewardedAdsWatched + 1;
+      if (next >= REWARDED_ADS_PER_CREDIT) {
+        state.rewardedAdsWatched = REWARDED_ADS_PER_CREDIT;
+        state.dailyRewardClaimed = true;
+      } else {
+        state.rewardedAdsWatched = next;
+      }
+    },
   },
   extraReducers: builder => {
     registerThunkStatus(
@@ -119,7 +142,8 @@ const creditsSlice = createSlice({
   },
 });
 
-export const { resetCreditsRequestStatus } = creditsSlice.actions;
+export const { resetCreditsRequestStatus, setAdFree, incrementRewardedAd } =
+  creditsSlice.actions;
 export const creditsReducer = creditsSlice.reducer;
 
 type CreditsRootState = { credits: CreditsState };
@@ -129,6 +153,15 @@ export const selectCreditsState = (state: CreditsRootState): CreditsState =>
 
 export const selectCreditsBalance = (state: CreditsRootState): number =>
   state.credits.balance;
+
+export const selectIsAdFree = (state: CreditsRootState): boolean =>
+  state.credits.isAdFree;
+
+export const selectRewardedAdsWatched = (state: CreditsRootState): number =>
+  state.credits.rewardedAdsWatched;
+
+export const selectDailyRewardClaimed = (state: CreditsRootState): boolean =>
+  state.credits.dailyRewardClaimed;
 
 export const selectCreditsRequests = (
   state: CreditsRootState,
