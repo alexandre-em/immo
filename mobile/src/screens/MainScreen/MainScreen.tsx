@@ -6,7 +6,10 @@ import { DoorFilterBar } from '../../components/ui/DoorFilterBar';
 import { FAB } from '../../components/ui/FAB';
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { selectCreditsBalance } from '../../store/slices/creditsSlice';
+import {
+  selectCreditsBalance,
+  selectIsAdFree,
+} from '../../store/slices/creditsSlice';
 import {
   selectAllProperties,
   selectMissingDocumentsSummary,
@@ -33,6 +36,7 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
   const dispatch = useAppDispatch();
   const creditsBalance = useAppSelector(selectCreditsBalance);
+  const isAdFree = useAppSelector(selectIsAdFree);
   const properties = useAppSelector(selectAllProperties);
   const stageCounts = useAppSelector(selectPropertyStageCounts);
   const missingDocsSummary = useAppSelector(selectMissingDocumentsSummary);
@@ -143,7 +147,9 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
           onAddProperty={handleAddProperty}
         />
       </View>
-      <MainAdBanner onPress={handlePurchasePress} style={styles.adBanner} />
+      {!isAdFree ? (
+        <MainAdBanner onPress={handlePurchasePress} style={styles.adBanner} />
+      ) : null}
       <FAB
         testID="main-add-fab"
         onPress={handleAddProperty}
