@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -16,6 +16,9 @@ import { Tag } from '../../components/ui/Tag';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
+  fetchCreditsBalanceThunk,
+  fetchEntitlementsThunk,
+  grantAdFreeEntitlementThunk,
   grantCreditsThunk,
   incrementRewardedAd,
   REWARDED_ADS_PER_CREDIT,
@@ -25,7 +28,6 @@ import {
   selectIsAdFree,
   selectIsCreditsRequestPending,
   selectRewardedAdsWatched,
-  setAdFree,
 } from '../../store/slices/creditsSlice';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
@@ -44,11 +46,24 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
   const isGranting = useAppSelector(state =>
     selectIsCreditsRequestPending(state, 'grant'),
   );
+  const isGrantingAdFree = useAppSelector(state =>
+    selectIsCreditsRequestPending(state, 'grantAdFree'),
+  );
   const grantError = useAppSelector(state =>
     selectCreditsRequestError(state, 'grant'),
   );
+  const grantAdFreeError = useAppSelector(state =>
+    selectCreditsRequestError(state, 'grantAdFree'),
+  );
   const [purchasingPackId, setPurchasingPackId] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+
+  const isBusy = isGranting || isGrantingAdFree;
+  const activeError = grantError ?? grantAdFreeError;
+
+  useEffect(() => {
+    dispatch(fetchEntitlementsThunk());
+  }, [dispatch]);
 
   const containerStyle = useMemo<ViewStyle[]>(
     () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -92,15 +107,18 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
 
   const handleRemoveAdsPurchase = useCallback(async () => {
     setFeedbackMessage(null);
-    const result = await dispatch(
+    const entitlementResult = await dispatch(grantAdFreeEntitlementThunk());
+    if (!grantAdFreeEntitlementThunk.fulfilled.match(entitlementResult)) {
+      return;
+    }
+    const creditResult = await dispatch(
       grantCreditsThunk({
         amount: 1,
         referenceId: `remove-ads-${Date.now()}`,
-        reason: 'remove_ads_bonus',
+        reason: 'grant',
       }),
     );
-    if (grantCreditsThunk.fulfilled.match(result)) {
-      dispatch(setAdFree(true));
+    if (grantCreditsThunk.fulfilled.match(creditResult)) {
       setFeedbackMessage('Publicités supprimées et 1 crédit IA offert.');
     }
   }, [dispatch]);
@@ -113,7 +131,7 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
         grantCreditsThunk({
           amount: pack.credits,
           referenceId: `${pack.id}-${Date.now()}`,
-          reason: `iap_${pack.id}`,
+          reason: 'purchase',
         }),
       );
       setPurchasingPackId(null);
@@ -127,7 +145,7 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
   );
 
   const handleWatchRewardedAd = useCallback(async () => {
-    if (dailyRewardClaimed || isGranting) {
+    if (dailyRewardClaimed || isBusy) {
       return;
     }
     const willComplete = adsWatched + 1 >= REWARDED_ADS_PER_CREDIT;
@@ -137,7 +155,7 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
         grantCreditsThunk({
           amount: 1,
           referenceId: `rewarded-${Date.now()}`,
-          reason: 'rewarded_ad',
+          reason: 'ad_reward',
         }),
       );
       if (grantCreditsThunk.fulfilled.match(result)) {
@@ -146,11 +164,16 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
         );
       }
     }
-  }, [adsWatched, dailyRewardClaimed, dispatch, isGranting]);
+  }, [adsWatched, dailyRewardClaimed, dispatch, isBusy]);
 
-  const handleRestorePurchases = useCallback(() => {
+  const handleRestorePurchases = useCallback(async () => {
+    setFeedbackMessage(null);
+    await Promise.all([
+      dispatch(fetchEntitlementsThunk()),
+      dispatch(fetchCreditsBalanceThunk()),
+    ]);
     setFeedbackMessage('Vos achats précédents ont été vérifiés.');
-  }, []);
+  }, [dispatch]);
 
   return (
     <SafeAreaView
@@ -187,9 +210,9 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
           </Text>
         </View>
 
-        {grantError ? (
+        {activeError ? (
           <Text testID="purchase-error" style={errorStyle}>
-            {grantError}
+            {activeError}
           </Text>
         ) : null}
 
@@ -207,7 +230,7 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
 
         <RemoveAdsCard
           isAdFree={isAdFree}
-          loading={isGranting && !purchasingPackId}
+          loading={isGrantingAdFree || (isGranting && !purchasingPackId)}
           onPurchase={handleRemoveAdsPurchase}
           style={styles.section}
         />
@@ -234,7 +257,7 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
             variant="secondary"
             size="md"
             block
-            disabled={dailyRewardClaimed || isGranting}
+            disabled={dailyRewardClaimed || isBusy}
             onPress={handleWatchRewardedAd}
             style={styles.rewardButton}
           />
