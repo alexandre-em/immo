@@ -45,4 +45,10 @@ describe('RootNavigator', () => {
     fireEvent.press(getByTestId('main-floating-tab-bar-tab-profile'));
     expect(await findByTestId('screen-profile')).toBeTruthy();
   });
+  it('navigates to AddPropertyScreen when pressing the add FAB', async () => {
+    const { findByTestId } = renderWithProviders();
+
+    fireEvent.press(await findByTestId('main-add-fab'));
+    expect(await findByTestId('screen-add-property')).toBeTruthy();
+  });
 });

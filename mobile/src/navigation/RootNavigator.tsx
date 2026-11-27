@@ -6,6 +6,7 @@ import {
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { AddPropertyScreen } from '../screens/AddPropertyScreen';
 import { AllPropertiesScreen } from '../screens/AllPropertiesScreen';
 import { PurchaseScreen } from '../screens/PurchaseScreen';
 import { ScreenPlaceholder } from '../screens/ScreenPlaceholder';
@@ -22,16 +23,6 @@ const STACK_SCREEN_OPTIONS = {
 const ADD_PROPERTY_SCREEN_OPTIONS = {
   presentation: 'modal',
 } as const;
-
-function AddPropertyPlaceholderScreen() {
-  return (
-    <ScreenPlaceholder
-      testID="screen-add-property"
-      title="Ajouter un bien"
-      subtitle="Import d'annonce ou saisie manuelle"
-    />
-  );
-}
 
 function PropertyDetailPlaceholderScreen() {
   return (
@@ -82,7 +73,7 @@ export function RootNavigator() {
         <Stack.Screen name="MainTabs" component={MainTabNavigator} />
         <Stack.Screen
           name="AddProperty"
-          component={AddPropertyPlaceholderScreen}
+          component={AddPropertyScreen}
           options={ADD_PROPERTY_SCREEN_OPTIONS}
         />
         <Stack.Screen
