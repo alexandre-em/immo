@@ -260,4 +260,17 @@ describe('MainScreen', () => {
     fireEvent.press(getByTestId('main-ad-banner'));
     expect(navigate).toHaveBeenCalledWith('Purchase');
   });
+  it('hides MainAdBanner when isAdFree is true', () => {
+    const baseState = createAppStore().getState();
+    const store = createAppStore({
+      credits: { ...baseState.credits, isAdFree: true },
+    });
+    const { queryByTestId } = render(
+      <Provider store={store}>
+        <MainScreen />
+      </Provider>,
+    );
+
+    expect(queryByTestId('main-ad-banner')).toBeNull();
+  });
 });
