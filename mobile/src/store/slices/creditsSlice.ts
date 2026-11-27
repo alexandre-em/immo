@@ -8,6 +8,7 @@ import { apiRequest } from '../../services/apiClient';
 import type {
   CreditsBalanceResponse,
   DebitCreditsPayload,
+  EntitlementsResponse,
   GrantCreditsPayload,
 } from '../../types/property';
 import {
@@ -17,7 +18,12 @@ import {
   type AsyncStatus,
 } from '../asyncStatus';
 
-export type CreditsRequestKey = 'fetchBalance' | 'grant' | 'debit';
+export type CreditsRequestKey =
+  | 'fetchBalance'
+  | 'grant'
+  | 'debit'
+  | 'fetchEntitlements'
+  | 'grantAdFree';
 
 export const REWARDED_ADS_PER_CREDIT = 10;
 
@@ -38,6 +44,8 @@ const initialState: CreditsState = {
     fetchBalance: createInitialRequestState(),
     grant: createInitialRequestState(),
     debit: createInitialRequestState(),
+    fetchEntitlements: createInitialRequestState(),
+    grantAdFree: createInitialRequestState(),
   },
 };
 
@@ -91,6 +99,43 @@ export const debitCreditsThunk = createAsyncThunk<
   }
 });
 
+export const fetchEntitlementsThunk = createAsyncThunk<
+  EntitlementsResponse,
+  void,
+  { rejectValue: string }
+>('credits/fetchEntitlements', async (_, { rejectWithValue }) => {
+  try {
+    return await apiRequest<EntitlementsResponse>('/entitlements', {
+      method: 'GET',
+    });
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error
+        ? err.message
+        : 'Erreur lors du chargement des droits acquis',
+    );
+  }
+});
+
+export const grantAdFreeEntitlementThunk = createAsyncThunk<
+  EntitlementsResponse,
+  void,
+  { rejectValue: string }
+>('credits/grantAdFree', async (_, { rejectWithValue }) => {
+  try {
+    return await apiRequest<EntitlementsResponse>('/entitlements/grant', {
+      method: 'POST',
+      body: JSON.stringify({ type: 'ads_removed' }),
+    });
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error
+        ? err.message
+        : 'Erreur lors de la suppression des publicités',
+    );
+  }
+});
+
 const creditsSlice = createSlice({
   name: 'credits',
   initialState,
@@ -137,6 +182,22 @@ const creditsSlice = createSlice({
       'debit',
       (state, action) => {
         state.balance = action.payload.balance;
+      },
+    );
+    registerThunkStatus(
+      builder,
+      fetchEntitlementsThunk,
+      'fetchEntitlements',
+      (state, action) => {
+        state.isAdFree = action.payload.types.includes('ads_removed');
+      },
+    );
+    registerThunkStatus(
+      builder,
+      grantAdFreeEntitlementThunk,
+      'grantAdFree',
+      (state, action) => {
+        state.isAdFree = action.payload.types.includes('ads_removed');
       },
     );
   },

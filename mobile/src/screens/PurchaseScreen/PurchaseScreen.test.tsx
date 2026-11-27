@@ -15,11 +15,16 @@ const mockedApiRequest = apiRequest as jest.MockedFunction<typeof apiRequest>;
 describe('PurchaseScreen', () => {
   beforeEach(() => {
     mockedApiRequest.mockReset();
+    mockedApiRequest.mockResolvedValue({ userId: 'u1', types: [] });
   });
 
   it('renders header, credits balance, packs, remove-ads offer, rewarded card and wires Redux thunks', async () => {
     mockedApiRequest
+      .mockResolvedValueOnce({ userId: 'u1', types: [] })
       .mockResolvedValueOnce({ userId: 'u1', balance: 8 })
+      .mockResolvedValueOnce({ userId: 'u1', types: ['ads_removed'] })
+      .mockResolvedValueOnce({ userId: 'u1', balance: 9 })
+      .mockResolvedValueOnce({ userId: 'u1', types: ['ads_removed'] })
       .mockResolvedValueOnce({ userId: 'u1', balance: 9 });
 
     const baseState = createAppStore().getState();
@@ -49,18 +54,34 @@ describe('PurchaseScreen', () => {
         'crédits IA',
       ]);
     });
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      '/credits/grant',
+      expect.objectContaining({
+        method: 'POST',
+        body: expect.stringContaining('"reason":"purchase"'),
+      }),
+    );
 
     fireEvent.press(getByTestId('remove-ads-card-button'));
     await waitFor(() => {
       expect(getByText('Publicités supprimées')).toBeTruthy();
       expect(store.getState().credits.isAdFree).toBe(true);
     });
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      '/entitlements/grant',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ type: 'ads_removed' }),
+      }),
+    );
 
     fireEvent.press(getByTestId('purchase-rewarded-button'));
     expect(getByText('1/10')).toBeTruthy();
 
     fireEvent.press(getByTestId('purchase-restore-button'));
-    expect(getByText('Vos achats précédents ont été vérifiés.')).toBeTruthy();
+    await waitFor(() => {
+      expect(getByText('Vos achats précédents ont été vérifiés.')).toBeTruthy();
+    });
   });
 
   it('calls goBack when back button is pressed', () => {

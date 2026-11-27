@@ -72,10 +72,19 @@ export interface CreditsBalanceResponse {
   balance: number;
 }
 
+export type CreditGrantReason = 'grant' | 'purchase' | 'ad_reward';
+
+export type EntitlementType = 'ads_removed';
+
+export interface EntitlementsResponse {
+  userId: string;
+  types: EntitlementType[];
+}
+
 export interface GrantCreditsPayload {
   amount: number;
   referenceId: string;
-  reason?: string;
+  reason?: CreditGrantReason;
 }
 
 export interface DebitCreditsPayload {
