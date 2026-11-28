@@ -419,4 +419,42 @@ describe('Property', () => {
       expect(result.value.address).toBe(property.value.address);
     });
   });
+  it('stores optional postalCode, city and validates GPS coordinates', () => {
+    const valid = Property.create({
+      id: 'p-geo',
+      userId: 'u1',
+      address: '14 rue de la Paix',
+      postalCode: '69001',
+      city: 'Lyon',
+      latitude: 45.764,
+      longitude: 4.8357,
+      kind: 'apartment',
+      transaction: 'buy',
+      price: 320000,
+      surface: 68,
+      rooms: 3,
+      manualRank: 0,
+    });
+    expect(valid.ok).toBe(true);
+    if (valid.ok) {
+      expect(valid.value.postalCode).toBe('69001');
+      expect(valid.value.city).toBe('Lyon');
+      expect(valid.value.latitude).toBe(45.764);
+      expect(valid.value.longitude).toBe(4.8357);
+    }
+
+    const invalidLat = Property.create({
+      id: 'p-bad-lat',
+      userId: 'u1',
+      address: '14 rue de la Paix',
+      latitude: 95,
+      kind: 'apartment',
+      transaction: 'buy',
+      price: 320000,
+      surface: 68,
+      rooms: 3,
+      manualRank: 0,
+    });
+    expect(invalidLat.ok).toBe(false);
+  });
 });

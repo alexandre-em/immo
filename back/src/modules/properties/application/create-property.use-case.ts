@@ -16,6 +16,10 @@ import {
 export interface CreatePropertyInput {
   userId: string;
   address: string;
+  postalCode?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
   kind: PropertyKind;
   transaction: TransactionType;
   price: number;
