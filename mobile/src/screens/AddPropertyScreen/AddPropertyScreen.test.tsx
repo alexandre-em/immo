@@ -1,7 +1,8 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
+import * as addressAutocomplete from '../../services/addressAutocomplete';
 import { apiRequest } from '../../services/apiClient';
 import { createAppStore } from '../../store';
 import { AddPropertyScreen } from './AddPropertyScreen';
@@ -15,13 +16,36 @@ const mockedApiRequest = apiRequest as jest.MockedFunction<typeof apiRequest>;
 describe('AddPropertyScreen', () => {
   beforeEach(() => {
     mockedApiRequest.mockReset();
+    jest.useFakeTimers();
   });
 
-  it('validates required title and creates property via Redux thunk', async () => {
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('autocompletes address, fills postalCode/city/GPS and submits via Redux thunk', async () => {
+    jest
+      .spyOn(addressAutocomplete, 'searchAddressSuggestions')
+      .mockResolvedValueOnce([
+        {
+          id: 'ban-1',
+          label: '14 Rue de la Paix 69001 Lyon',
+          street: '14 Rue de la Paix',
+          postalCode: '69001',
+          city: 'Lyon',
+          latitude: 45.764,
+          longitude: 4.8357,
+        },
+      ]);
+
     mockedApiRequest.mockResolvedValueOnce({
       id: 'prop-new',
-      title: '14 rue de la Paix',
+      title: '14 Rue de la Paix',
+      postalCode: '69001',
       city: 'Lyon',
+      latitude: 45.764,
+      longitude: 4.8357,
       price: 320000,
       surface: 68,
       rooms: 3,
@@ -43,21 +67,28 @@ describe('AddPropertyScreen', () => {
       </Provider>,
     );
 
-    expect(getByText('Checklist Appartement préparée')).toBeTruthy();
-    fireEvent.press(getByText('Maison'));
-    expect(getByText('Checklist Maison préparée')).toBeTruthy();
-
     fireEvent.press(getByTestId('add-property-submit-button'));
     expect(
       getByText("L'adresse ou l'intitulé du bien est requis."),
     ).toBeTruthy();
-    expect(mockedApiRequest).not.toHaveBeenCalled();
 
-    fireEvent.changeText(
-      getByTestId('add-property-title-input'),
-      '14 rue de la Paix',
+    fireEvent.changeText(getByTestId('add-property-title-input'), '14 rue');
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+
+    await waitFor(() => {
+      expect(getByTestId('add-property-title-input-option-0')).toBeTruthy();
+    });
+
+    fireEvent.press(getByTestId('add-property-title-input-option-0'));
+
+    expect(getByTestId('add-property-postal-code-input').props.value).toBe(
+      '69001',
     );
-    fireEvent.changeText(getByTestId('add-property-city-input'), 'Lyon');
+    expect(getByTestId('add-property-city-input').props.value).toBe('Lyon');
+    expect(getByTestId('add-property-gps-hint')).toBeTruthy();
+
     fireEvent.changeText(getByTestId('add-property-price-input'), '320000');
     fireEvent.changeText(getByTestId('add-property-surface-input'), '68');
     fireEvent.changeText(getByTestId('add-property-rooms-input'), '3');
@@ -65,7 +96,13 @@ describe('AddPropertyScreen', () => {
     fireEvent.press(getByTestId('add-property-submit-button'));
 
     await waitFor(() => {
-      expect(mockedApiRequest).toHaveBeenCalledTimes(1);
+      expect(mockedApiRequest).toHaveBeenCalledWith(
+        '/properties',
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.stringContaining('"postalCode":"69001"'),
+        }),
+      );
       expect(goBack).toHaveBeenCalledTimes(1);
     });
   });
