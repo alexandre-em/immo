@@ -6,7 +6,7 @@ import { createAppStore } from '../../store';
 import { NegotiationScreen } from './NegotiationScreen';
 
 describe('NegotiationScreen', () => {
-  it('renders header, asking price from store and arguments placeholder', () => {
+  it('simulates discount presets and builds dossier arguments', () => {
     const baseState = createAppStore().getState();
     const store = createAppStore({
       properties: {
@@ -16,9 +16,10 @@ describe('NegotiationScreen', () => {
           p1: {
             id: 'p1',
             title: '14 rue de la Paix',
-            price: 320000,
+            price: 300000,
+            dpe: 'F',
             status: 'negotiating',
-            tags: [],
+            tags: ['Travaux toiture'],
             photos: [],
             documents: [],
           },
@@ -38,11 +39,15 @@ describe('NegotiationScreen', () => {
     );
 
     expect(getByTestId('screen-negotiation')).toBeTruthy();
-    expect(getByTestId('negotiation-header')).toBeTruthy();
-    expect(getByText('Négociation')).toBeTruthy();
-    expect(getByText('14 rue de la Paix')).toBeTruthy();
-    expect(getByTestId('negotiation-price-card')).toBeTruthy();
-    expect(getByTestId('negotiation-arguments-card')).toBeTruthy();
+    expect(getByTestId('negotiation-arg-0').props.children.join('')).toContain(
+      'DPE F',
+    );
+    expect(getByText(/Travaux toiture/)).toBeTruthy();
+
+    fireEvent.press(getByText('-10 %'));
+    expect(getByTestId('negotiation-target-offer').props.children).toContain(
+      '270',
+    );
   });
 
   it('calls goBack when back button is pressed', () => {

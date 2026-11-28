@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Chip } from '../../components/ui/Chip';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import type { RootStackScreenProps } from '../../navigation/types';
@@ -17,9 +18,11 @@ import { selectPropertyById } from '../../store/slices/propertiesSlice';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
 
+const DISCOUNT_PRESETS = [5, 8, 10] as const;
+
 const formatPrice = (price?: number): string =>
   typeof price === 'number'
-    ? `${price.toLocaleString('fr-FR')} €`
+    ? `${Math.round(price).toLocaleString('fr-FR')} €`
     : 'Prix non renseigné';
 
 export type NegotiationScreenProps = Partial<
@@ -27,7 +30,7 @@ export type NegotiationScreenProps = Partial<
 >;
 
 /**
- * Écran "Négociation" (couche 1 : shell, en-tête et synthèse prix affiché).
+ * Écran "Négociation" (couche 2 : simulateur d'offre et arguments issus du dossier).
  */
 export const NegotiationScreen = memo<NegotiationScreenProps>(
   ({ navigation, route }) => {
@@ -36,6 +39,7 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
     const property = useAppSelector(state =>
       propertyId ? selectPropertyById(state, propertyId) : undefined,
     );
+    const [discountPercent, setDiscountPercent] = useState<number>(8);
 
     const containerStyle = useMemo<ViewStyle[]>(
       () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -56,14 +60,62 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
       () => [styles.priceValue, { color: colors.ardoise }],
       [colors.ardoise],
     );
+    const offerStyle = useMemo<TextStyle[]>(
+      () => [styles.priceValue, { color: colors.persienne }],
+      [colors.persienne],
+    );
     const metaStyle = useMemo<TextStyle[]>(
       () => [styles.metaText, { color: colors.muted }],
       [colors.muted],
+    );
+    const bulletStyle = useMemo<TextStyle[]>(
+      () => [styles.bulletText, { color: colors.ardoise }],
+      [colors.ardoise],
     );
 
     const handleBack = useCallback(() => {
       navigation?.goBack();
     }, [navigation]);
+
+    const askingPrice = property?.price;
+    const targetOffer =
+      typeof askingPrice === 'number'
+        ? Math.round(askingPrice * (1 - discountPercent / 100))
+        : undefined;
+    const savings =
+      typeof askingPrice === 'number' && typeof targetOffer === 'number'
+        ? askingPrice - targetOffer
+        : undefined;
+
+    const negotiationArguments = useMemo(() => {
+      const items: string[] = [];
+      if (
+        property?.dpe === 'E' ||
+        property?.dpe === 'F' ||
+        property?.dpe === 'G'
+      ) {
+        items.push(
+          `DPE ${property.dpe} : provisionner les travaux de performance énergétique.`,
+        );
+      }
+      if (property && property.documents.length < 3) {
+        items.push(
+          `Dossier incomplet (${property.documents.length} document(s)) : demander les pièces manquantes avant engagement.`,
+        );
+      }
+      if (property && property.tags.length > 0) {
+        items.push(
+          `Points relevés en visite : ${property.tags.slice(0, 3).join(', ')}.`,
+        );
+      }
+      if (items.length === 0) {
+        items.push(
+          'Comparer le prix au m² avec les transactions DVF récentes du secteur.',
+          'Vérifier les travaux votés ou à venir en assemblée générale.',
+        );
+      }
+      return items;
+    }, [property]);
 
     return (
       <SafeAreaView
@@ -87,20 +139,46 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
           <View testID="negotiation-price-card" style={cardStyle}>
             <Text style={metaStyle}>Prix affiché</Text>
             <Text testID="negotiation-asking-price" style={priceStyle}>
-              {formatPrice(property?.price)}
+              {formatPrice(askingPrice)}
             </Text>
-            <Text style={metaStyle}>
-              La fourchette cible s’appuiera sur les données DVF et les
-              anomalies détectées lors de l’analyse IA.
+
+            <View style={styles.presetsRow}>
+              {DISCOUNT_PRESETS.map(preset => (
+                <Chip
+                  key={preset}
+                  label={`-${preset} %`}
+                  selected={discountPercent === preset}
+                  onPress={() => setDiscountPercent(preset)}
+                />
+              ))}
+            </View>
+
+            <Text style={[metaStyle, styles.offerLabel]}>
+              Offre simulée (-{discountPercent} %)
             </Text>
+            <Text testID="negotiation-target-offer" style={offerStyle}>
+              {formatPrice(targetOffer)}
+            </Text>
+            {typeof savings === 'number' ? (
+              <Text testID="negotiation-savings" style={metaStyle}>
+                Économie estimée : {formatPrice(savings)}
+              </Text>
+            ) : null}
           </View>
 
           <View testID="negotiation-arguments-card" style={cardStyle}>
             <Text style={titleStyle}>Arguments de négociation</Text>
-            <Text style={metaStyle}>
-              Les points de vigilance issus des photos, du DPE et des PV d’AG
-              apparaîtront ici après l’audit du dossier.
-            </Text>
+            <View style={styles.argumentsList}>
+              {negotiationArguments.map((arg, index) => (
+                <Text
+                  key={index}
+                  testID={`negotiation-arg-${index}`}
+                  style={bulletStyle}
+                >
+                  • {arg}
+                </Text>
+              ))}
+            </View>
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -140,5 +218,22 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     lineHeight: 20,
     marginTop: 6,
+  },
+  presetsRow: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginTop: spacing.md,
+  },
+  offerLabel: {
+    marginTop: spacing.md,
+  },
+  argumentsList: {
+    marginTop: spacing.sm,
+    gap: spacing.xs,
+  },
+  bulletText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.body,
+    lineHeight: 20,
   },
 });
