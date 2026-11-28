@@ -16,7 +16,10 @@ export interface PropertyDocument {
 export interface Property {
   id: string;
   title: string;
+  postalCode?: string;
   city?: string;
+  latitude?: number;
+  longitude?: number;
   price?: number;
   surface?: number;
   rooms?: number;
@@ -33,7 +36,10 @@ export interface Property {
 
 export interface CreatePropertyPayload {
   title: string;
+  postalCode?: string;
   city?: string;
+  latitude?: number;
+  longitude?: number;
   price?: number;
   surface?: number;
   rooms?: number;
