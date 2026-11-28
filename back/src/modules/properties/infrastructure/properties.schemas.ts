@@ -36,6 +36,10 @@ interface TagSubdocument {
 export interface PropertyDocument extends Document<string> {
   userId: string;
   address: string;
+  postalCode?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
   kind: PropertyKind;
   transaction: TransactionType;
   price: number;
@@ -104,6 +108,10 @@ export const PropertySchema = new Schema<PropertyDocument>(
     _id: { type: String, required: true },
     userId: { type: String, required: true, index: true },
     address: { type: String, required: true },
+    postalCode: { type: String },
+    city: { type: String },
+    latitude: { type: Number },
+    longitude: { type: Number },
     kind: { type: String, required: true, enum: ['apartment', 'house'] },
     transaction: { type: String, required: true, enum: ['buy', 'rent'] },
     price: { type: Number, required: true, min: 0 },

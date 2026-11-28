@@ -6,6 +6,7 @@ import {
   IsPositive,
   IsString,
   IsUrl,
+  Max,
   Min,
   MinLength,
 } from 'class-validator';
@@ -30,6 +31,26 @@ export class UpdatePropertyDto {
   @IsString()
   @MinLength(1)
   address?: string;
+
+  @IsOptional()
+  @IsString()
+  postalCode?: string;
+
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  latitude?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  longitude?: number;
 
   @IsOptional()
   @IsIn(PROPERTY_KINDS)

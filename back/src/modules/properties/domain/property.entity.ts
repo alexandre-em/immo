@@ -41,6 +41,10 @@ interface PropertyProps {
   id: string;
   userId: string;
   address: string;
+  postalCode?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
   kind: PropertyKind;
   transaction: TransactionType;
   price: number;
@@ -71,6 +75,10 @@ export type NewPropertyProps = Pick<
   | 'id'
   | 'userId'
   | 'address'
+  | 'postalCode'
+  | 'city'
+  | 'latitude'
+  | 'longitude'
   | 'kind'
   | 'transaction'
   | 'price'
@@ -94,6 +102,10 @@ export type PropertyUpdateProps = Partial<
   Pick<
     PropertyProps,
     | 'address'
+    | 'postalCode'
+    | 'city'
+    | 'latitude'
+    | 'longitude'
     | 'kind'
     | 'transaction'
     | 'price'
@@ -112,6 +124,8 @@ export type PropertyUpdateProps = Partial<
 type ValidatableScalars = Pick<
   PropertyProps,
   | 'address'
+  | 'latitude'
+  | 'longitude'
   | 'price'
   | 'surface'
   | 'rooms'
@@ -157,6 +171,28 @@ export class Property extends Entity<string> {
       return new InvalidPropertyFieldError(
         'chargesMonthly',
         'Monthly charges cannot be negative',
+      );
+    }
+    if (
+      props.latitude !== undefined &&
+      (!Number.isFinite(props.latitude) ||
+        props.latitude < -90 ||
+        props.latitude > 90)
+    ) {
+      return new InvalidPropertyFieldError(
+        'latitude',
+        'Latitude must be between -90 and 90',
+      );
+    }
+    if (
+      props.longitude !== undefined &&
+      (!Number.isFinite(props.longitude) ||
+        props.longitude < -180 ||
+        props.longitude > 180)
+    ) {
+      return new InvalidPropertyFieldError(
+        'longitude',
+        'Longitude must be between -180 and 180',
       );
     }
     if (
@@ -212,6 +248,22 @@ export class Property extends Entity<string> {
 
   get address(): string {
     return this.props.address;
+  }
+
+  get postalCode(): string | undefined {
+    return this.props.postalCode;
+  }
+
+  get city(): string | undefined {
+    return this.props.city;
+  }
+
+  get latitude(): number | undefined {
+    return this.props.latitude;
+  }
+
+  get longitude(): number | undefined {
+    return this.props.longitude;
   }
 
   get kind(): PropertyKind {
