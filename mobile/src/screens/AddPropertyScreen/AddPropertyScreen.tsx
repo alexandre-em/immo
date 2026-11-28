@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AddressAutocompleteField } from '../../components/ui/AddressAutocompleteField';
 import { Button } from '../../components/ui/Button';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import {
@@ -18,6 +19,7 @@ import {
 import { Tag } from '../../components/ui/Tag';
 import { TextField } from '../../components/ui/TextField';
 import type { RootStackScreenProps } from '../../navigation/types';
+import type { AddressSuggestion } from '../../services/addressAutocomplete';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
   createPropertyThunk,
@@ -47,7 +49,7 @@ const parseOptionalNumber = (raw: string): number | undefined => {
 };
 
 /**
- * Écran "Ajouter un bien" (couche 2 : formulaire de saisie et création Redux).
+ * Écran "Ajouter un bien" (couche 3 : autocomplétion d'adresse, code postal et GPS).
  */
 export const AddPropertyScreen = memo<AddPropertyScreenProps>(
   ({ navigation }) => {
@@ -60,7 +62,10 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
     const [propertyKind, setPropertyKind] =
       useState<AddPropertyKind>('apartment');
     const [title, setTitle] = useState('');
+    const [postalCode, setPostalCode] = useState('');
     const [city, setCity] = useState('');
+    const [latitude, setLatitude] = useState<number | undefined>(undefined);
+    const [longitude, setLongitude] = useState<number | undefined>(undefined);
     const [price, setPrice] = useState('');
     const [surface, setSurface] = useState('');
     const [rooms, setRooms] = useState('');
@@ -87,6 +92,10 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
       () => [styles.description, { color: colors.muted }],
       [colors.muted],
     );
+    const gpsHintStyle = useMemo<TextStyle[]>(
+      () => [styles.gpsHint, { color: colors.persienne }],
+      [colors.persienne],
+    );
     const errorStyle = useMemo<TextStyle[]>(
       () => [styles.errorText, { color: colors.brique }],
       [colors.brique],
@@ -98,9 +107,20 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
 
     const handleTitleChange = useCallback((value: string) => {
       setTitle(value);
+      setLatitude(undefined);
+      setLongitude(undefined);
       if (value.trim()) {
         setTitleError(undefined);
       }
+    }, []);
+
+    const handleSelectAddress = useCallback((suggestion: AddressSuggestion) => {
+      setTitle(suggestion.street);
+      setPostalCode(suggestion.postalCode);
+      setCity(suggestion.city);
+      setLatitude(suggestion.latitude);
+      setLongitude(suggestion.longitude);
+      setTitleError(undefined);
     }, []);
 
     const handleSubmit = useCallback(async () => {
@@ -113,7 +133,10 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
       const result = await dispatch(
         createPropertyThunk({
           title: trimmedTitle,
+          postalCode: postalCode.trim() || undefined,
           city: city.trim() || undefined,
+          latitude,
+          longitude,
           price: parseOptionalNumber(price),
           surface: parseOptionalNumber(surface),
           rooms: parseOptionalNumber(rooms),
@@ -124,7 +147,18 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
       if (createPropertyThunk.fulfilled.match(result)) {
         navigation?.goBack();
       }
-    }, [city, dispatch, navigation, price, rooms, surface, title]);
+    }, [
+      city,
+      dispatch,
+      latitude,
+      longitude,
+      navigation,
+      postalCode,
+      price,
+      rooms,
+      surface,
+      title,
+    ]);
 
     return (
       <SafeAreaView
@@ -164,22 +198,42 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
           <View testID="add-property-form-card" style={cardStyle}>
             <Text style={sectionTitleStyle}>Informations du bien</Text>
             <View style={styles.fields}>
-              <TextField
+              <AddressAutocompleteField
                 testID="add-property-title-input"
                 label="Adresse ou intitulé"
-                placeholder="Ex : 14 rue de la Paix · T3 lumineux"
+                placeholder="Ex : 14 rue de la Paix, Lyon"
                 value={title}
                 onChangeText={handleTitleChange}
+                onSelectSuggestion={handleSelectAddress}
                 error={titleError}
               />
-              <TextField
-                testID="add-property-city-input"
-                label="Ville"
-                optional
-                placeholder="Ex : Lyon"
-                value={city}
-                onChangeText={setCity}
-              />
+              <View style={styles.rowFields}>
+                <TextField
+                  testID="add-property-postal-code-input"
+                  label="Code postal"
+                  optional
+                  placeholder="69001"
+                  keyboardType="numeric"
+                  value={postalCode}
+                  onChangeText={setPostalCode}
+                  containerStyle={styles.halfField}
+                />
+                <TextField
+                  testID="add-property-city-input"
+                  label="Ville"
+                  optional
+                  placeholder="Ex : Lyon"
+                  value={city}
+                  onChangeText={setCity}
+                  containerStyle={styles.halfField}
+                />
+              </View>
+              {latitude !== undefined && longitude !== undefined ? (
+                <Text testID="add-property-gps-hint" style={gpsHintStyle}>
+                  Position GPS enregistrée ({latitude.toFixed(4)},{' '}
+                  {longitude.toFixed(4)})
+                </Text>
+              ) : null}
               <TextField
                 testID="add-property-price-input"
                 label="Prix demandé"
@@ -291,6 +345,11 @@ const styles = StyleSheet.create({
   },
   halfField: {
     flex: 1,
+  },
+  gpsHint: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.info,
+    fontWeight: '600',
   },
   errorText: {
     fontFamily: fonts.body,
