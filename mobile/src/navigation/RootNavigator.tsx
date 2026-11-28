@@ -8,8 +8,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { AddPropertyScreen } from '../screens/AddPropertyScreen';
 import { AllPropertiesScreen } from '../screens/AllPropertiesScreen';
+import { NegotiationScreen } from '../screens/NegotiationScreen';
+import { PropertyDetailScreen } from '../screens/PropertyDetailScreen';
 import { PurchaseScreen } from '../screens/PurchaseScreen';
-import { ScreenPlaceholder } from '../screens/ScreenPlaceholder';
 import { useTheme } from '../theme/ThemeProvider';
 import { MainTabNavigator } from './MainTabNavigator';
 import type { RootStackParamList } from './types';
@@ -23,26 +24,6 @@ const STACK_SCREEN_OPTIONS = {
 const ADD_PROPERTY_SCREEN_OPTIONS = {
   presentation: 'modal',
 } as const;
-
-function PropertyDetailPlaceholderScreen() {
-  return (
-    <ScreenPlaceholder
-      testID="screen-property-detail"
-      title="Fiche du bien"
-      subtitle="Résumé, documents et analyse"
-    />
-  );
-}
-
-function NegotiationPlaceholderScreen() {
-  return (
-    <ScreenPlaceholder
-      testID="screen-negotiation"
-      title="Négociation"
-      subtitle="Estimation et arguments IA"
-    />
-  );
-}
 
 export function RootNavigator() {
   const { isDark, colors } = useTheme();
@@ -76,14 +57,8 @@ export function RootNavigator() {
           component={AddPropertyScreen}
           options={ADD_PROPERTY_SCREEN_OPTIONS}
         />
-        <Stack.Screen
-          name="PropertyDetail"
-          component={PropertyDetailPlaceholderScreen}
-        />
-        <Stack.Screen
-          name="Negotiation"
-          component={NegotiationPlaceholderScreen}
-        />
+        <Stack.Screen name="PropertyDetail" component={PropertyDetailScreen} />
+        <Stack.Screen name="Negotiation" component={NegotiationScreen} />
         <Stack.Screen name="Purchase" component={PurchaseScreen} />
         <Stack.Screen name="AllProperties" component={AllPropertiesScreen} />
       </Stack.Navigator>
