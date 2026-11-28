@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -10,11 +10,22 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/ui/Button';
+import {
+  DocumentRow,
+  type DocumentRowStatus,
+} from '../../components/ui/DocumentRow';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
+import { TextField } from '../../components/ui/TextField';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { useAppSelector } from '../../store/hooks';
-import { selectPropertyById } from '../../store/slices/propertiesSlice';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import {
+  addPropertyTagThunk,
+  removePropertyTagThunk,
+  selectIsPropertyRequestPending,
+  selectPropertyById,
+  updatePropertyThunk,
+} from '../../store/slices/propertiesSlice';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
 import type { PropertyStatus } from '../../types/property';
@@ -26,6 +37,13 @@ const STATUS_LABELS: Record<PropertyStatus, string> = {
   abandoned: 'Abandonné',
 };
 
+const DEFAULT_CHECKLIST = [
+  { category: 'energy', label: 'DPE' },
+  { category: 'tax', label: 'Taxe foncière' },
+  { category: 'condo', label: "PV d'AG (3 derniers)" },
+  { category: 'condo', label: 'Charges de copropriété' },
+] as const;
+
 const formatPrice = (price?: number): string =>
   typeof price === 'number'
     ? `${price.toLocaleString('fr-FR')} €`
@@ -36,15 +54,27 @@ export type PropertyDetailScreenProps = Partial<
 >;
 
 /**
- * Écran "Fiche du bien" (couche 1 : shell, en-tête et résumé du bien).
+ * Écran "Fiche du bien" (couche 2 : visite terrain, notes, tags et checklist documents).
  */
 export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
   ({ navigation, route }) => {
     const colors = useThemeColors();
+    const dispatch = useAppDispatch();
     const propertyId = route?.params?.propertyId;
     const property = useAppSelector(state =>
       propertyId ? selectPropertyById(state, propertyId) : undefined,
     );
+    const isUpdating = useAppSelector(state =>
+      selectIsPropertyRequestPending(state, 'update'),
+    );
+
+    const [notes, setNotes] = useState(property?.notes ?? '');
+    const [newTag, setNewTag] = useState('');
+    const [notesSavedFeedback, setNotesSavedFeedback] = useState(false);
+
+    useEffect(() => {
+      setNotes(property?.notes ?? '');
+    }, [property?.id, property?.notes]);
 
     const containerStyle = useMemo<ViewStyle[]>(
       () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -69,6 +99,10 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
       () => [styles.metaText, { color: colors.muted }],
       [colors.muted],
     );
+    const feedbackStyle = useMemo<TextStyle[]>(
+      () => [styles.feedbackText, { color: colors.persienne }],
+      [colors.persienne],
+    );
 
     const handleBack = useCallback(() => {
       navigation?.goBack();
@@ -80,6 +114,44 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
       }
     }, [navigation, propertyId]);
 
+    const handleSaveNotes = useCallback(async () => {
+      if (!propertyId) {
+        return;
+      }
+      setNotesSavedFeedback(false);
+      const result = await dispatch(
+        updatePropertyThunk({
+          propertyId,
+          data: { notes: notes.trim() },
+        }),
+      );
+      if (updatePropertyThunk.fulfilled.match(result)) {
+        setNotesSavedFeedback(true);
+      }
+    }, [dispatch, notes, propertyId]);
+
+    const handleAddTag = useCallback(async () => {
+      const trimmed = newTag.trim();
+      if (!propertyId || !trimmed) {
+        return;
+      }
+      const result = await dispatch(
+        addPropertyTagThunk({ propertyId, tag: trimmed }),
+      );
+      if (addPropertyTagThunk.fulfilled.match(result)) {
+        setNewTag('');
+      }
+    }, [dispatch, newTag, propertyId]);
+
+    const handleRemoveTag = useCallback(
+      (tag: string) => {
+        if (propertyId) {
+          dispatch(removePropertyTagThunk({ propertyId, tag }));
+        }
+      },
+      [dispatch, propertyId],
+    );
+
     const metricsLine = [
       property?.surface ? `${property.surface} m²` : null,
       property?.rooms ? `${property.rooms} pièces` : null,
@@ -87,6 +159,10 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
     ]
       .filter(Boolean)
       .join(' · ');
+
+    const addressLine = [property?.postalCode, property?.city]
+      .filter(Boolean)
+      .join(' ');
 
     return (
       <SafeAreaView
@@ -97,11 +173,12 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
           <ScreenHeader
             testID="property-detail-header"
             title={property?.title ?? 'Fiche du bien'}
-            subtitle={property?.city ?? 'Résumé, documents et analyse'}
+            subtitle={addressLine || 'Résumé, documents et analyse'}
             onBack={handleBack}
             rightAction={
               <Tag label={STATUS_LABELS[property?.status ?? 'to_visit']} />
@@ -119,17 +196,118 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
             </Text>
           </View>
 
-          <View testID="property-detail-actions-card" style={cardStyle}>
-            <Text style={titleStyle}>Visite, documents & négociation</Text>
+          <View testID="property-detail-visit-card" style={cardStyle}>
+            <Text style={titleStyle}>Visite terrain & notes</Text>
             <Text style={metaStyle}>
               {property
-                ? `${property.photos.length} photo(s) · ${property.documents.length} document(s)`
-                : 'Aucune donnée locale chargée pour ce bien.'}
+                ? `${property.photos.length} photo(s) enregistrée(s)`
+                : 'Aucune donnée locale chargée'}
+            </Text>
+            <TextField
+              testID="property-detail-notes-input"
+              label="Notes de visite"
+              optional
+              multiline
+              placeholder="Ex : Luminosité sud, rue calme, chaudière récente..."
+              value={notes}
+              onChangeText={value => {
+                setNotes(value);
+                setNotesSavedFeedback(false);
+              }}
+              containerStyle={styles.fieldSpacing}
+            />
+            {notesSavedFeedback ? (
+              <Text testID="property-detail-notes-saved" style={feedbackStyle}>
+                Notes enregistrées.
+              </Text>
+            ) : null}
+            <Button
+              testID="property-detail-save-notes-button"
+              title="Enregistrer les notes"
+              variant="secondary"
+              size="md"
+              block
+              loading={isUpdating}
+              disabled={!propertyId}
+              onPress={handleSaveNotes}
+              style={styles.actionButton}
+            />
+
+            <View style={styles.tagInputRow}>
+              <TextField
+                testID="property-detail-tag-input"
+                label="Points forts / vigilance"
+                optional
+                placeholder="Ex : Balcon sud, Travaux toiture"
+                value={newTag}
+                onChangeText={setNewTag}
+                containerStyle={styles.tagField}
+              />
+              <Button
+                testID="property-detail-add-tag-button"
+                title="Ajouter"
+                variant="secondary"
+                size="md"
+                disabled={!propertyId || !newTag.trim()}
+                onPress={handleAddTag}
+                style={styles.tagAddButton}
+              />
+            </View>
+
+            {property && property.tags.length > 0 ? (
+              <View testID="property-detail-tags-list" style={styles.tagsWrap}>
+                {property.tags.map(tag => (
+                  <Tag
+                    key={tag}
+                    label={`${tag} ×`}
+                    onPress={() => handleRemoveTag(tag)}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
+
+          <View testID="property-detail-documents-card" style={cardStyle}>
+            <Text style={titleStyle}>Documents (optionnels)</Text>
+            <Text style={metaStyle}>
+              Ajoutez ce que vous avez : l’analyse reste possible même avec 0
+              document.
+            </Text>
+            <View style={styles.docsList}>
+              {DEFAULT_CHECKLIST.map((item, index) => {
+                const isReceived = Boolean(
+                  property?.documents.some(
+                    doc =>
+                      doc.category === item.category ||
+                      doc.label.toLowerCase() === item.label.toLowerCase(),
+                  ),
+                );
+                const status: DocumentRowStatus = isReceived
+                  ? 'received'
+                  : 'missing';
+                return (
+                  <DocumentRow
+                    key={item.label}
+                    testID={`property-detail-doc-${index}`}
+                    title={item.label}
+                    status={status}
+                    showDivider={index < DEFAULT_CHECKLIST.length - 1}
+                  />
+                );
+              })}
+            </View>
+          </View>
+
+          <View testID="property-detail-actions-card" style={cardStyle}>
+            <Text style={titleStyle}>Négociation</Text>
+            <Text style={metaStyle}>
+              Préparez votre offre et vos arguments à partir des éléments
+              collectés.
             </Text>
             <Button
               testID="property-detail-negotiation-button"
               title="Ouvrir la négociation"
-              variant="secondary"
+              variant="accent"
               size="md"
               block
               disabled={!propertyId}
@@ -175,7 +353,37 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     marginTop: 6,
   },
+  fieldSpacing: {
+    marginTop: spacing.md,
+  },
+  feedbackText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.label,
+    fontWeight: '600',
+    marginTop: spacing.xs,
+  },
   actionButton: {
     marginTop: spacing.md,
+  },
+  tagInputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  tagField: {
+    flex: 1,
+  },
+  tagAddButton: {
+    marginBottom: 2,
+  },
+  tagsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  docsList: {
+    marginTop: spacing.sm,
   },
 });

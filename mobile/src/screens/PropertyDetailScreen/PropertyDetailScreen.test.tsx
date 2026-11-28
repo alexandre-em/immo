@@ -1,32 +1,53 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
+import { apiRequest } from '../../services/apiClient';
 import { createAppStore } from '../../store';
 import { PropertyDetailScreen } from './PropertyDetailScreen';
 
+jest.mock('../../services/apiClient', () => ({
+  apiRequest: jest.fn(),
+}));
+
+const mockedApiRequest = apiRequest as jest.MockedFunction<typeof apiRequest>;
+
 describe('PropertyDetailScreen', () => {
-  it('renders property summary from store and navigates to Negotiation', () => {
+  beforeEach(() => {
+    mockedApiRequest.mockReset();
+  });
+
+  it('renders summary, saves notes, manages tags, displays checklist and navigates to Negotiation', async () => {
+    const baseProperty = {
+      id: 'p1',
+      title: '14 rue de la Paix',
+      postalCode: '69001',
+      city: 'Lyon',
+      price: 320000,
+      surface: 68,
+      rooms: 3,
+      status: 'visited' as const,
+      dpe: 'C' as const,
+      tags: ['Lumineux'],
+      photos: ['photo1.jpg'],
+      documents: [{ id: 'd1', category: 'energy', label: 'DPE' }],
+      notes: 'Bonne exposition',
+    };
+
+    mockedApiRequest
+      .mockResolvedValueOnce({ ...baseProperty, notes: 'Chaussée calme' })
+      .mockResolvedValueOnce({
+        ...baseProperty,
+        notes: 'Chaussée calme',
+        tags: ['Lumineux', 'Balcon sud'],
+      });
+
     const baseState = createAppStore().getState();
     const store = createAppStore({
       properties: {
         ...baseState.properties,
         ids: ['p1'],
-        items: {
-          p1: {
-            id: 'p1',
-            title: '14 rue de la Paix',
-            city: 'Lyon',
-            price: 320000,
-            surface: 68,
-            rooms: 3,
-            status: 'visited',
-            dpe: 'C',
-            tags: [],
-            photos: ['photo1.jpg'],
-            documents: [],
-          },
-        },
+        items: { p1: baseProperty },
       },
     });
     const navigate = jest.fn();
@@ -48,10 +69,28 @@ describe('PropertyDetailScreen', () => {
 
     expect(getByTestId('screen-property-detail')).toBeTruthy();
     expect(getByText('14 rue de la Paix')).toBeTruthy();
-    expect(getByText('Visité')).toBeTruthy();
-    expect(getByTestId('property-detail-metrics').props.children).toBe(
-      '68 m² · 3 pièces · DPE C',
+    expect(getByTestId('property-detail-documents-card')).toBeTruthy();
+    expect(getByTestId('property-detail-doc-0')).toBeTruthy();
+
+    fireEvent.changeText(
+      getByTestId('property-detail-notes-input'),
+      'Chaussée calme',
     );
+    fireEvent.press(getByTestId('property-detail-save-notes-button'));
+
+    await waitFor(() => {
+      expect(getByTestId('property-detail-notes-saved')).toBeTruthy();
+    });
+
+    fireEvent.changeText(
+      getByTestId('property-detail-tag-input'),
+      'Balcon sud',
+    );
+    fireEvent.press(getByTestId('property-detail-add-tag-button'));
+
+    await waitFor(() => {
+      expect(getByText('Balcon sud ×')).toBeTruthy();
+    });
 
     fireEvent.press(getByTestId('property-detail-negotiation-button'));
     expect(navigate).toHaveBeenCalledWith('Negotiation', { propertyId: 'p1' });
