@@ -13,7 +13,7 @@ import {
 import { CompareScreen } from '../screens/CompareScreen';
 import { MainScreen } from '../screens/MainScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
-import { ScreenPlaceholder } from '../screens/ScreenPlaceholder';
+import { VisitScreen } from '../screens/VisitScreen';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -22,16 +22,6 @@ const TAB_SCREEN_OPTIONS = {
   headerShown: false,
   animation: 'shift',
 } as const;
-
-function VisitPlaceholderScreen() {
-  return (
-    <ScreenPlaceholder
-      testID="screen-visit"
-      title="Mode visite"
-      subtitle="Checklist et notes terrain"
-    />
-  );
-}
 
 const CustomFloatingTabBar = memo<BottomTabBarProps>(
   ({ state, navigation }) => {
@@ -92,7 +82,7 @@ export function MainTabNavigator() {
     >
       <Tab.Screen name="properties" component={MainScreen} />
       <Tab.Screen name="compare" component={CompareScreen} />
-      <Tab.Screen name="visit" component={VisitPlaceholderScreen} />
+      <Tab.Screen name="visit" component={VisitScreen} />
       <Tab.Screen name="profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
