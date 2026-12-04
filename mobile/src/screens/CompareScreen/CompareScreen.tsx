@@ -1,4 +1,5 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ScrollView,
   StyleSheet,
@@ -10,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/ui/Button';
+import { Chip } from '../../components/ui/Chip';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import type { MainTabScreenProps } from '../../navigation/types';
@@ -17,6 +19,7 @@ import { useAppSelector } from '../../store/hooks';
 import { selectAllProperties } from '../../store/slices/propertiesSlice';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
+import { PROFILE_BUDGET_STORAGE_KEY } from '../ProfileScreen';
 
 const formatPrice = (price?: number): string =>
   typeof price === 'number' ? `${price.toLocaleString('fr-FR')} €` : 'Prix N/A';
@@ -26,10 +29,30 @@ const formatPricePerSqm = (price?: number, surface?: number): string =>
     ? `${Math.round(price / surface).toLocaleString('fr-FR')} €/m²`
     : '—';
 
+const getBudgetLabel = (
+  price: number | undefined,
+  idealBudget: number | null,
+  maxBudget: number | null,
+): string | null => {
+  if (typeof price !== 'number') {
+    return null;
+  }
+  if (idealBudget !== null && price <= idealBudget) {
+    return 'Dans l’idéal';
+  }
+  if (maxBudget !== null && price <= maxBudget) {
+    return 'Sous le max';
+  }
+  if (maxBudget !== null && price > maxBudget) {
+    return 'Hors budget';
+  }
+  return null;
+};
+
 export type CompareScreenProps = Partial<MainTabScreenProps<'compare'>>;
 
 /**
- * Écran "Comparateur" (couche 1 : shell, en-tête et comparaison côte à côte de base).
+ * Écran "Comparateur" (couche 2 : sélection des 2 biens + repère budget idéal/max).
  */
 export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
@@ -39,8 +62,66 @@ export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
     () => properties.filter(p => p.status !== 'abandoned'),
     [properties],
   );
+
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [idealBudget, setIdealBudget] = useState<number | null>(null);
+  const [maxBudget, setMaxBudget] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(PROFILE_BUDGET_STORAGE_KEY)
+      .then(raw => {
+        if (!active || !raw) {
+          return;
+        }
+        const parsed = JSON.parse(raw) as { ideal?: string; max?: string };
+        const ideal = Number(parsed.ideal);
+        const max = Number(parsed.max);
+        if (Number.isFinite(ideal) && ideal > 0) {
+          setIdealBudget(ideal);
+        }
+        if (Number.isFinite(max) && max > 0) {
+          setMaxBudget(max);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const activeIds = useMemo(() => {
+    const valid = selectedIds.filter(id =>
+      trackedProperties.some(p => p.id === id),
+    );
+    if (valid.length >= 2) {
+      return valid.slice(0, 2);
+    }
+    return trackedProperties.slice(0, 2).map(p => p.id);
+  }, [selectedIds, trackedProperties]);
+
   const comparedPair = useMemo(
-    () => trackedProperties.slice(0, 2),
+    () =>
+      activeIds
+        .map(id => trackedProperties.find(p => p.id === id))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p)),
+    [activeIds, trackedProperties],
+  );
+
+  const handleToggleProperty = useCallback(
+    (propertyId: string) => {
+      setSelectedIds(prev => {
+        const base =
+          prev.length >= 2
+            ? prev
+            : trackedProperties.slice(0, 2).map(p => p.id);
+        if (base.includes(propertyId)) {
+          return base;
+        }
+        return [base[1] ?? base[0], propertyId].filter(Boolean);
+      });
+    },
     [trackedProperties],
   );
 
@@ -108,32 +189,61 @@ export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
             />
           </View>
         ) : (
-          <View testID="compare-pair-grid" style={styles.pairRow}>
-            {comparedPair.map((property, index) => (
-              <View
-                key={property.id}
-                testID={`compare-card-${index}`}
-                style={[cardStyle, styles.pairCard]}
-              >
-                <Text numberOfLines={2} style={titleStyle}>
-                  {property.title}
-                </Text>
-                <Text style={valueStyle}>{formatPrice(property.price)}</Text>
-                <Text style={metaStyle}>
-                  {formatPricePerSqm(property.price, property.surface)}
-                </Text>
-                <Text style={metaStyle}>
-                  {[
-                    property.surface ? `${property.surface} m²` : null,
-                    property.rooms ? `${property.rooms} p.` : null,
-                    property.dpe ? `DPE ${property.dpe}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ') || 'Détails à compléter'}
-                </Text>
+          <>
+            {trackedProperties.length > 2 ? (
+              <View testID="compare-selector-row" style={styles.selectorRow}>
+                {trackedProperties.map(property => (
+                  <Chip
+                    key={property.id}
+                    label={property.title}
+                    selected={activeIds.includes(property.id)}
+                    onPress={() => handleToggleProperty(property.id)}
+                  />
+                ))}
               </View>
-            ))}
-          </View>
+            ) : null}
+
+            <View testID="compare-pair-grid" style={styles.pairRow}>
+              {comparedPair.map((property, index) => {
+                const budgetBadge = getBudgetLabel(
+                  property.price,
+                  idealBudget,
+                  maxBudget,
+                );
+                return (
+                  <View
+                    key={property.id}
+                    testID={`compare-card-${index}`}
+                    style={[cardStyle, styles.pairCard]}
+                  >
+                    <Text numberOfLines={2} style={titleStyle}>
+                      {property.title}
+                    </Text>
+                    <Text style={valueStyle}>
+                      {formatPrice(property.price)}
+                    </Text>
+                    <Text style={metaStyle}>
+                      {formatPricePerSqm(property.price, property.surface)}
+                    </Text>
+                    <Text style={metaStyle}>
+                      {[
+                        property.surface ? `${property.surface} m²` : null,
+                        property.rooms ? `${property.rooms} p.` : null,
+                        property.dpe ? `DPE ${property.dpe}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || 'Détails à compléter'}
+                    </Text>
+                    {budgetBadge ? (
+                      <View style={styles.badgeWrap}>
+                        <Tag label={budgetBadge} />
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </View>
+          </>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -155,6 +265,12 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderWidth: 1,
     ...doorArc.card,
+  },
+  selectorRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginTop: spacing.md,
   },
   pairRow: {
     flexDirection: 'row',
@@ -181,6 +297,10 @@ const styles = StyleSheet.create({
     fontSize: fontSize.info,
     lineHeight: 18,
     marginTop: 4,
+  },
+  badgeWrap: {
+    marginTop: spacing.sm,
+    alignSelf: 'flex-start',
   },
   actionButton: {
     marginTop: spacing.md,

@@ -1,11 +1,17 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
 import { createAppStore } from '../../store';
+import { PROFILE_BUDGET_STORAGE_KEY } from '../ProfileScreen';
 import { CompareScreen } from './CompareScreen';
 
 describe('CompareScreen', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('renders empty guidance when fewer than 2 properties exist', () => {
     const store = createAppStore();
     const navigate = jest.fn();
@@ -25,16 +31,22 @@ describe('CompareScreen', () => {
     expect(navigate).toHaveBeenCalledWith('AddProperty');
   });
 
-  it('renders side-by-side cards when 2 properties are tracked', () => {
+  it('renders selector for 3 properties, switches comparison and shows budget badges', async () => {
+    jest
+      .spyOn(AsyncStorage, 'getItem')
+      .mockResolvedValueOnce(
+        JSON.stringify({ ideal: '290000', max: '330000' }),
+      );
+
     const baseState = createAppStore().getState();
     const store = createAppStore({
       properties: {
         ...baseState.properties,
-        ids: ['p1', 'p2'],
+        ids: ['p1', 'p2', 'p3'],
         items: {
           p1: {
             id: 'p1',
-            title: '14 rue de la Paix',
+            title: 'Bien A',
             price: 300000,
             surface: 60,
             rooms: 3,
@@ -46,12 +58,24 @@ describe('CompareScreen', () => {
           },
           p2: {
             id: 'p2',
-            title: '8 avenue Jean Jaurès',
+            title: 'Bien B',
             price: 280000,
             surface: 70,
             rooms: 3,
             status: 'to_visit',
             dpe: 'D',
+            tags: [],
+            photos: [],
+            documents: [],
+          },
+          p3: {
+            id: 'p3',
+            title: 'Bien C',
+            price: 360000,
+            surface: 80,
+            rooms: 4,
+            status: 'negotiating',
+            dpe: 'B',
             tags: [],
             photos: [],
             documents: [],
@@ -66,10 +90,16 @@ describe('CompareScreen', () => {
       </Provider>,
     );
 
-    expect(getByTestId('compare-pair-grid')).toBeTruthy();
-    expect(getByTestId('compare-card-0')).toBeTruthy();
-    expect(getByTestId('compare-card-1')).toBeTruthy();
-    expect(getByText('14 rue de la Paix')).toBeTruthy();
-    expect(getByText('8 avenue Jean Jaurès')).toBeTruthy();
+    expect(getByTestId('compare-selector-row')).toBeTruthy();
+    await waitFor(() => {
+      expect(AsyncStorage.getItem).toHaveBeenCalledWith(
+        PROFILE_BUDGET_STORAGE_KEY,
+      );
+      expect(getByText('Dans l’idéal')).toBeTruthy();
+      expect(getByText('Sous le max')).toBeTruthy();
+    });
+
+    fireEvent.press(getByText('Bien C'));
+    expect(getByText('Hors budget')).toBeTruthy();
   });
 });
