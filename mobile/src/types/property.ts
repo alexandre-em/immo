@@ -4,6 +4,10 @@ export type PropertyStatus =
   | 'negotiating'
   | 'abandoned';
 
+export type PropertyKind = 'apartment' | 'house';
+
+export type TransactionType = 'buy' | 'rent';
+
 export type DpeGrade = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
 
 export interface PropertyDocument {
@@ -16,6 +20,9 @@ export interface PropertyDocument {
 export interface Property {
   id: string;
   title: string;
+  address?: string;
+  kind?: PropertyKind;
+  transaction?: TransactionType;
   postalCode?: string;
   city?: string;
   latitude?: number;
@@ -36,6 +43,9 @@ export interface Property {
 
 export interface CreatePropertyPayload {
   title: string;
+  address?: string;
+  kind?: PropertyKind;
+  transaction?: TransactionType;
   postalCode?: string;
   city?: string;
   latitude?: number;
