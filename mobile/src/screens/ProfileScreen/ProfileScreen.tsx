@@ -1,4 +1,5 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ScrollView,
   StyleSheet,
@@ -17,6 +18,7 @@ import {
   type SegmentOption,
 } from '../../components/ui/SegmentedControl';
 import { Tag } from '../../components/ui/Tag';
+import { TextField } from '../../components/ui/TextField';
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppSelector } from '../../store/hooks';
 import {
@@ -27,6 +29,8 @@ import type { ThemeMode } from '../../theme/resolveTheme';
 import { useTheme } from '../../theme/ThemeProvider';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 
+export const PROFILE_BUDGET_STORAGE_KEY = '@carnet_immo/budget';
+
 const THEME_OPTIONS: SegmentOption<ThemeMode>[] = [
   { value: 'light', label: 'Clair' },
   { value: 'dark', label: 'Sombre' },
@@ -36,12 +40,41 @@ const THEME_OPTIONS: SegmentOption<ThemeMode>[] = [
 export type ProfileScreenProps = Partial<MainTabScreenProps<'profile'>>;
 
 /**
- * Écran "Profil" (couche 1 : shell, thème clair/sombre et accès Crédits & Boutique).
+ * Écran "Profil" (couche 2 : budget d'acquisition idéal/max persisté + thème + crédits).
  */
 export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
   const { colors, themeMode, setThemeMode } = useTheme();
   const creditsBalance = useAppSelector(selectCreditsBalance);
   const isAdFree = useAppSelector(selectIsAdFree);
+
+  const [idealBudget, setIdealBudget] = useState('');
+  const [maxBudget, setMaxBudget] = useState('');
+  const [budgetSaved, setBudgetSaved] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(PROFILE_BUDGET_STORAGE_KEY)
+      .then(raw => {
+        if (!active || !raw) {
+          return;
+        }
+        const parsed = JSON.parse(raw) as {
+          ideal?: string;
+          max?: string;
+        };
+        if (typeof parsed.ideal === 'string') {
+          setIdealBudget(parsed.ideal);
+        }
+        if (typeof parsed.max === 'string') {
+          setMaxBudget(parsed.max);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const containerStyle = useMemo<ViewStyle[]>(
     () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -62,10 +95,26 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
     () => [styles.metaText, { color: colors.muted }],
     [colors.muted],
   );
+  const feedbackStyle = useMemo<TextStyle[]>(
+    () => [styles.feedbackText, { color: colors.persienne }],
+    [colors.persienne],
+  );
 
   const handleOpenPurchase = useCallback(() => {
     navigation?.navigate('Purchase');
   }, [navigation]);
+
+  const handleSaveBudget = useCallback(async () => {
+    setBudgetSaved(false);
+    await AsyncStorage.setItem(
+      PROFILE_BUDGET_STORAGE_KEY,
+      JSON.stringify({
+        ideal: idealBudget.trim(),
+        max: maxBudget.trim(),
+      }),
+    );
+    setBudgetSaved(true);
+  }, [idealBudget, maxBudget]);
 
   return (
     <SafeAreaView
@@ -76,6 +125,7 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
           testID="profile-header"
@@ -90,6 +140,58 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
           }
           style={styles.header}
         />
+
+        <View testID="profile-budget-card" style={cardStyle}>
+          <Text style={titleStyle}>Budget d’acquisition</Text>
+          <Text style={metaStyle}>
+            Sert de repère lors de l’évaluation budgétaire et de la comparaison
+            des biens.
+          </Text>
+          <View style={styles.budgetRow}>
+            <TextField
+              testID="profile-budget-ideal-input"
+              label="Budget idéal"
+              optional
+              unit="€"
+              placeholder="280000"
+              keyboardType="numeric"
+              value={idealBudget}
+              onChangeText={value => {
+                setIdealBudget(value);
+                setBudgetSaved(false);
+              }}
+              containerStyle={styles.halfField}
+            />
+            <TextField
+              testID="profile-budget-max-input"
+              label="Budget max"
+              optional
+              unit="€"
+              placeholder="330000"
+              keyboardType="numeric"
+              value={maxBudget}
+              onChangeText={value => {
+                setMaxBudget(value);
+                setBudgetSaved(false);
+              }}
+              containerStyle={styles.halfField}
+            />
+          </View>
+          {budgetSaved ? (
+            <Text testID="profile-budget-saved" style={feedbackStyle}>
+              Budget enregistré.
+            </Text>
+          ) : null}
+          <Button
+            testID="profile-budget-save-button"
+            title="Enregistrer le budget"
+            variant="secondary"
+            size="md"
+            block
+            onPress={handleSaveBudget}
+            style={styles.actionButton}
+          />
+        </View>
 
         <View testID="profile-theme-card" style={cardStyle}>
           <Text style={titleStyle}>Apparence</Text>
@@ -162,6 +264,20 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     lineHeight: 20,
     marginTop: 6,
+  },
+  budgetRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  halfField: {
+    flex: 1,
+  },
+  feedbackText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.label,
+    fontWeight: '600',
+    marginTop: spacing.xs,
   },
   segmented: {
     marginTop: spacing.md,
