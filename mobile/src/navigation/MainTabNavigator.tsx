@@ -10,7 +10,9 @@ import {
   FloatingTabBar,
   type MainTabKey,
 } from '../components/ui/FloatingTabBar';
+import { CompareScreen } from '../screens/CompareScreen';
 import { MainScreen } from '../screens/MainScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
 import { ScreenPlaceholder } from '../screens/ScreenPlaceholder';
 import type { MainTabParamList } from './types';
 
@@ -21,32 +23,12 @@ const TAB_SCREEN_OPTIONS = {
   animation: 'shift',
 } as const;
 
-function ComparePlaceholderScreen() {
-  return (
-    <ScreenPlaceholder
-      testID="screen-compare"
-      title="Comparateur"
-      subtitle="Comparaison côte à côte"
-    />
-  );
-}
-
 function VisitPlaceholderScreen() {
   return (
     <ScreenPlaceholder
       testID="screen-visit"
       title="Mode visite"
       subtitle="Checklist et notes terrain"
-    />
-  );
-}
-
-function ProfilePlaceholderScreen() {
-  return (
-    <ScreenPlaceholder
-      testID="screen-profile"
-      title="Profil"
-      subtitle="Préférences et crédits IA"
     />
   );
 }
@@ -109,9 +91,9 @@ export function MainTabNavigator() {
       tabBar={renderTabBar}
     >
       <Tab.Screen name="properties" component={MainScreen} />
-      <Tab.Screen name="compare" component={ComparePlaceholderScreen} />
+      <Tab.Screen name="compare" component={CompareScreen} />
       <Tab.Screen name="visit" component={VisitPlaceholderScreen} />
-      <Tab.Screen name="profile" component={ProfilePlaceholderScreen} />
+      <Tab.Screen name="profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
 }
