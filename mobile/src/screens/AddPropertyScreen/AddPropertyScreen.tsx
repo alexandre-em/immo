@@ -27,8 +27,9 @@ import {
 } from '../../store/slices/propertiesSlice';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
+import type { PropertyKind } from '../../types/property';
 
-export type AddPropertyKind = 'apartment' | 'house';
+export type AddPropertyKind = PropertyKind;
 
 const PROPERTY_KIND_OPTIONS: SegmentOption<AddPropertyKind>[] = [
   { value: 'apartment', label: 'Appartement' },
@@ -39,7 +40,7 @@ export type AddPropertyScreenProps = Partial<
   RootStackScreenProps<'AddProperty'>
 >;
 
-const parseOptionalNumber = (raw: string): number | undefined => {
+const parsePositiveNumber = (raw: string): number | undefined => {
   const normalized = raw.replace(/\s+/g, '').replace(',', '.');
   if (!normalized) {
     return undefined;
@@ -49,7 +50,7 @@ const parseOptionalNumber = (raw: string): number | undefined => {
 };
 
 /**
- * Écran "Ajouter un bien" (couche 3 : autocomplétion d'adresse, code postal et GPS).
+ * Écran "Ajouter un bien" (validation alignée sur CreatePropertyDto du backend).
  */
 export const AddPropertyScreen = memo<AddPropertyScreenProps>(
   ({ navigation }) => {
@@ -70,6 +71,11 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
     const [surface, setSurface] = useState('');
     const [rooms, setRooms] = useState('');
     const [titleError, setTitleError] = useState<string | undefined>(undefined);
+    const [priceError, setPriceError] = useState<string | undefined>(undefined);
+    const [surfaceError, setSurfaceError] = useState<string | undefined>(
+      undefined,
+    );
+    const [roomsError, setRoomsError] = useState<string | undefined>(undefined);
 
     const isSubmitting = createRequest.status === 'pending';
 
@@ -125,21 +131,46 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
 
     const handleSubmit = useCallback(async () => {
       const trimmedTitle = title.trim();
+      const parsedPrice = parsePositiveNumber(price);
+      const parsedSurface = parsePositiveNumber(surface);
+      const parsedRoomsRaw = parsePositiveNumber(rooms);
+      const parsedRooms =
+        parsedRoomsRaw !== undefined ? Math.round(parsedRoomsRaw) : undefined;
+
+      let hasError = false;
       if (!trimmedTitle) {
         setTitleError("L'adresse ou l'intitulé du bien est requis.");
+        hasError = true;
+      }
+      if (parsedPrice === undefined) {
+        setPriceError('Le prix demandé est requis (> 0).');
+        hasError = true;
+      }
+      if (parsedSurface === undefined) {
+        setSurfaceError('La surface est requise (> 0).');
+        hasError = true;
+      }
+      if (parsedRooms === undefined || parsedRooms < 1) {
+        setRoomsError('Le nombre de pièces est requis (min 1).');
+        hasError = true;
+      }
+      if (hasError) {
         return;
       }
 
       const result = await dispatch(
         createPropertyThunk({
           title: trimmedTitle,
+          address: trimmedTitle,
+          kind: propertyKind,
+          transaction: 'buy',
           postalCode: postalCode.trim() || undefined,
           city: city.trim() || undefined,
           latitude,
           longitude,
-          price: parseOptionalNumber(price),
-          surface: parseOptionalNumber(surface),
-          rooms: parseOptionalNumber(rooms),
+          price: parsedPrice,
+          surface: parsedSurface,
+          rooms: parsedRooms,
           status: 'to_visit',
         }),
       );
@@ -155,6 +186,7 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
       navigation,
       postalCode,
       price,
+      propertyKind,
       rooms,
       surface,
       title,
@@ -237,33 +269,48 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
               <TextField
                 testID="add-property-price-input"
                 label="Prix demandé"
-                optional
                 unit="€"
                 placeholder="320000"
                 keyboardType="numeric"
                 value={price}
-                onChangeText={setPrice}
+                onChangeText={value => {
+                  setPrice(value);
+                  if (parsePositiveNumber(value) !== undefined) {
+                    setPriceError(undefined);
+                  }
+                }}
+                error={priceError}
               />
               <View style={styles.rowFields}>
                 <TextField
                   testID="add-property-surface-input"
                   label="Surface"
-                  optional
                   unit="m²"
                   placeholder="68"
                   keyboardType="numeric"
                   value={surface}
-                  onChangeText={setSurface}
+                  onChangeText={value => {
+                    setSurface(value);
+                    if (parsePositiveNumber(value) !== undefined) {
+                      setSurfaceError(undefined);
+                    }
+                  }}
+                  error={surfaceError}
                   containerStyle={styles.halfField}
                 />
                 <TextField
                   testID="add-property-rooms-input"
                   label="Pièces"
-                  optional
                   placeholder="3"
                   keyboardType="numeric"
                   value={rooms}
-                  onChangeText={setRooms}
+                  onChangeText={value => {
+                    setRooms(value);
+                    if (parsePositiveNumber(value) !== undefined) {
+                      setRoomsError(undefined);
+                    }
+                  }}
+                  error={roomsError}
                   containerStyle={styles.halfField}
                 />
               </View>
