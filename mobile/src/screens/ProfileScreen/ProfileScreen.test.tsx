@@ -1,13 +1,14 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
 import { createAppStore } from '../../store';
 import { ThemeProvider } from '../../theme/ThemeProvider';
-import { ProfileScreen } from './ProfileScreen';
+import { PROFILE_BUDGET_STORAGE_KEY, ProfileScreen } from './ProfileScreen';
 
 describe('ProfileScreen', () => {
-  it('renders theme selector, ad-free status and navigates to Purchase', () => {
+  it('saves ideal/max budget, switches theme and navigates to Purchase', async () => {
     const baseState = createAppStore().getState();
     const store = createAppStore({
       credits: { ...baseState.credits, balance: 7, isAdFree: true },
@@ -26,8 +27,21 @@ describe('ProfileScreen', () => {
     );
 
     expect(getByTestId('screen-profile')).toBeTruthy();
+    expect(getByTestId('profile-budget-card')).toBeTruthy();
     expect(getByTestId('profile-theme-card')).toBeTruthy();
     expect(getByText('Sans pub')).toBeTruthy();
+
+    fireEvent.changeText(getByTestId('profile-budget-ideal-input'), '280000');
+    fireEvent.changeText(getByTestId('profile-budget-max-input'), '330000');
+    fireEvent.press(getByTestId('profile-budget-save-button'));
+
+    await waitFor(() => {
+      expect(getByTestId('profile-budget-saved')).toBeTruthy();
+      expect(AsyncStorage.setItem).toHaveBeenCalledWith(
+        PROFILE_BUDGET_STORAGE_KEY,
+        JSON.stringify({ ideal: '280000', max: '330000' }),
+      );
+    });
 
     fireEvent.press(getByText('Sombre'));
     fireEvent.press(getByTestId('profile-purchase-button'));
