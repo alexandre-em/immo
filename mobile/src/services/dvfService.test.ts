@@ -5,34 +5,82 @@ describe('fetchDvfMarketSummary', () => {
     jest.restoreAllMocks();
   });
 
-  it('computes median price per sqm from DVF mutations', async () => {
-    jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        resultats: [
-          { valeur_fonciere: 200000, surface_reelle_bati: 50 }, // 4000
-          { valeur_fonciere: 300000, surface_reelle_bati: 60 }, // 5000
-          { valeur_fonciere: 360000, surface_reelle_bati: 60 }, // 6000
-          { valeur_fonciere: 10000, surface_reelle_bati: 5 }, // ignored (<10m2)
-        ],
-      }),
-    } as Response);
+  it('resolves citycode via BAN and fetches median price per sqm from FoncierData', async () => {
+    const fetchSpy = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          features: [{ properties: { citycode: '69381' } }],
+        }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          code_insee: '69381',
+          nom: 'Lyon 1er',
+          prix_m2_median: 4843,
+          derniers_12_mois: {
+            ventes: 424,
+            prix_m2_median: 4862,
+            prix_m2_median_appartement: 4848,
+          },
+        }),
+      } as Response);
 
-    const summary = await fetchDvfMarketSummary(45.764, 4.8357);
+    const summary = await fetchDvfMarketSummary(
+      45.767,
+      4.8357,
+      500,
+      'apartment',
+    );
+
+    expect(fetchSpy).toHaveBeenNthCalledWith(
+      1,
+      'https://api-adresse.data.gouv.fr/reverse/?lon=4.8357&lat=45.767',
+    );
+    expect(fetchSpy).toHaveBeenNthCalledWith(
+      2,
+      'https://foncierdata.fr/api/v1/commune/69381.json',
+    );
     expect(summary).toEqual({
-      medianPricePerSqm: 5000,
-      sampleCount: 3,
+      medianPricePerSqm: 4848,
+      sampleCount: 424,
       radiusMeters: 500,
+      cityCode: '69381',
+      communeName: 'Lyon 1er',
     });
   });
 
-  it('returns null when no valid mutations are found', async () => {
+  it('returns null when BAN reverse geocoding returns no citycode', async () => {
     jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ resultats: [] }),
+      status: 200,
+      json: async () => ({ features: [] }),
     } as Response);
 
-    const summary = await fetchDvfMarketSummary(45.764, 4.8357);
+    const summary = await fetchDvfMarketSummary(45.767, 4.8357);
+    expect(summary).toBeNull();
+  });
+
+  it('returns null when FoncierData returns 404 (e.g. Alsace-Moselle)', async () => {
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          features: [{ properties: { citycode: '67482' } }],
+        }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+      } as Response);
+
+    const summary = await fetchDvfMarketSummary(48.5734, 7.7521);
     expect(summary).toBeNull();
   });
 });
