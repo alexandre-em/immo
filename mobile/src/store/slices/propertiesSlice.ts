@@ -23,6 +23,7 @@ import {
 } from '../asyncStatus';
 
 export type PropertyRequestKey =
+  | 'fetchAll'
   | 'create'
   | 'fetchById'
   | 'update'
@@ -44,6 +45,7 @@ const initialState: PropertiesState = {
   ids: [],
   selectedId: null,
   requests: {
+    fetchAll: createInitialRequestState(),
     create: createInitialRequestState(),
     fetchById: createInitialRequestState(),
     update: createInitialRequestState(),
@@ -54,6 +56,28 @@ const initialState: PropertiesState = {
     removeTag: createInitialRequestState(),
   },
 };
+
+export const fetchPropertiesThunk = createAsyncThunk<
+  Property[],
+  void,
+  { rejectValue: string }
+>('properties/fetchAll', async (_, { rejectWithValue }) => {
+  try {
+    const items = await apiRequest<Property[]>('/properties', {
+      method: 'GET',
+    });
+    return items.map(item => ({
+      ...item,
+      title: item.title ?? item.address ?? 'Bien sans titre',
+    }));
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error
+        ? err.message
+        : 'Erreur lors du chargement des biens',
+    );
+  }
+});
 
 export const createPropertyThunk = createAsyncThunk<
   Property,
@@ -243,6 +267,16 @@ const propertiesSlice = createSlice({
     },
   },
   extraReducers: builder => {
+    registerThunkStatus(
+      builder,
+      fetchPropertiesThunk,
+      'fetchAll',
+      (state, action) => {
+        for (const property of action.payload) {
+          upsertProperty(state, property);
+        }
+      },
+    );
     registerThunkStatus(
       builder,
       createPropertyThunk,

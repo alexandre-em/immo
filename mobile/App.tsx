@@ -11,6 +11,7 @@ import {
   fetchCreditsBalanceThunk,
   fetchEntitlementsThunk,
 } from './src/store/slices/creditsSlice';
+import { fetchPropertiesThunk } from './src/store/slices/propertiesSlice';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
 export function AppShell() {
@@ -20,6 +21,7 @@ export function AppShell() {
   useEffect(() => {
     dispatch(fetchEntitlementsThunk());
     dispatch(fetchCreditsBalanceThunk());
+    dispatch(fetchPropertiesThunk());
   }, [dispatch]);
 
   return (
