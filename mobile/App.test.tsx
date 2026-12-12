@@ -8,6 +8,7 @@ import {
   fetchCreditsBalanceThunk,
   fetchEntitlementsThunk,
 } from './src/store/slices/creditsSlice';
+import { fetchPropertiesThunk } from './src/store/slices/propertiesSlice';
 import { ThemeProvider } from './src/theme/ThemeProvider';
 
 jest.mock('./src/navigation', () => ({
@@ -23,6 +24,16 @@ jest.mock('./src/store/slices/creditsSlice', () => {
     })),
     fetchCreditsBalanceThunk: jest.fn(() => ({
       type: 'credits/fetchBalance/mock',
+    })),
+  };
+});
+
+jest.mock('./src/store/slices/propertiesSlice', () => {
+  const actual = jest.requireActual('./src/store/slices/propertiesSlice');
+  return {
+    ...actual,
+    fetchPropertiesThunk: jest.fn(() => ({
+      type: 'properties/fetchAll/mock',
     })),
   };
 });
@@ -43,5 +54,6 @@ describe('AppShell bootstrap hydration', () => {
 
     expect(fetchEntitlementsThunk).toHaveBeenCalledTimes(1);
     expect(fetchCreditsBalanceThunk).toHaveBeenCalledTimes(1);
+    expect(fetchPropertiesThunk).toHaveBeenCalledTimes(1);
   });
 });
