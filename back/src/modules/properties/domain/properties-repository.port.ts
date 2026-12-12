@@ -7,6 +7,8 @@ export interface PropertiesRepository {
   /** Used to assign a new property's manualRank at the end of the owner's list. */
   countByOwner(userId: string): Promise<number>;
 
+  findByUserId(userId: string): Promise<Property[]>;
+
   /** Ownership is NOT checked here — callers compare `property.userId` themselves,
    * so a "not found" and a "not yours" can be told apart (404 vs 403). A
    * soft-deleted property is excluded — it behaves as not-found everywhere
