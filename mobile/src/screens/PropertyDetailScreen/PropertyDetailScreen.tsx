@@ -20,6 +20,10 @@ import { TextField } from '../../components/ui/TextField';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
+  fetchDvfMarketThunk,
+  selectDvfMarketSummary,
+} from '../../store/slices/marketSlice';
+import {
   addPropertyTagThunk,
   removePropertyTagThunk,
   selectIsPropertyRequestPending,
@@ -68,6 +72,14 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
       selectIsPropertyRequestPending(state, 'update'),
     );
 
+    const dvfSummary = useAppSelector(state =>
+      selectDvfMarketSummary(
+        state,
+        property?.latitude,
+        property?.longitude,
+        property?.kind,
+      ),
+    );
     const [notes, setNotes] = useState(property?.notes ?? '');
     const [newTag, setNewTag] = useState('');
     const [notesSavedFeedback, setNotesSavedFeedback] = useState(false);
@@ -75,6 +87,21 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
     useEffect(() => {
       setNotes(property?.notes ?? '');
     }, [property?.id, property?.notes]);
+
+    useEffect(() => {
+      if (
+        typeof property?.latitude === 'number' &&
+        typeof property?.longitude === 'number'
+      ) {
+        dispatch(
+          fetchDvfMarketThunk({
+            latitude: property.latitude,
+            longitude: property.longitude,
+            kind: property.kind,
+          }),
+        );
+      }
+    }, [dispatch, property?.kind, property?.latitude, property?.longitude]);
 
     const containerStyle = useMemo<ViewStyle[]>(
       () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -160,6 +187,13 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
       .filter(Boolean)
       .join(' · ');
 
+    const propertyPricePerSqm =
+      typeof property?.price === 'number' &&
+      typeof property?.surface === 'number' &&
+      property.surface > 0
+        ? Math.round(property.price / property.surface)
+        : undefined;
+
     const addressLine = [property?.postalCode, property?.city]
       .filter(Boolean)
       .join(' ');
@@ -194,6 +228,21 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
             <Text testID="property-detail-metrics" style={metaStyle}>
               {metricsLine || 'Surface et pièces à compléter'}
             </Text>
+            {dvfSummary ? (
+              <Text testID="property-detail-dvf-summary" style={metaStyle}>
+                {`Marché DVF${
+                  dvfSummary.communeName ? ` (${dvfSummary.communeName})` : ''
+                } : ${dvfSummary.medianPricePerSqm.toLocaleString(
+                  'fr-FR',
+                )} €/m²${
+                  typeof propertyPricePerSqm === 'number'
+                    ? ` · Bien : ${propertyPricePerSqm.toLocaleString(
+                        'fr-FR',
+                      )} €/m²`
+                    : ''
+                }`}
+              </Text>
+            ) : null}
           </View>
 
           <View testID="property-detail-visit-card" style={cardStyle}>

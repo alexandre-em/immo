@@ -1,11 +1,13 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
 import { creditsReducer } from './slices/creditsSlice';
+import { marketReducer } from './slices/marketSlice';
 import { propertiesReducer } from './slices/propertiesSlice';
 
 const rootReducer = combineReducers({
   properties: propertiesReducer,
   credits: creditsReducer,
+  market: marketReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
