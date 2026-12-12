@@ -21,6 +21,7 @@ import { AddPropertyTagUseCase } from '../application/add-property-tag.use-case'
 import { CreatePropertyUseCase } from '../application/create-property.use-case';
 import { DeletePropertyUseCase } from '../application/delete-property.use-case';
 import { GetPropertyUseCase } from '../application/get-property.use-case';
+import { ListPropertiesUseCase } from '../application/list-properties.use-case';
 import { RemovePropertyTagUseCase } from '../application/remove-property-tag.use-case';
 import { SoftDeletePropertyUseCase } from '../application/soft-delete-property.use-case';
 import { UpdatePropertyUseCase } from '../application/update-property.use-case';
@@ -61,6 +62,7 @@ export class PropertiesController {
   constructor(
     private readonly createProperty: CreatePropertyUseCase,
     private readonly getProperty: GetPropertyUseCase,
+    private readonly listProperties: ListPropertiesUseCase,
     private readonly uploadDocument: UploadPropertyDocumentUseCase,
     private readonly uploadPhoto: UploadPropertyPhotoUseCase,
     private readonly deleteProperty: DeletePropertyUseCase,
@@ -76,6 +78,14 @@ export class PropertiesController {
     const result = await this.createProperty.execute({ userId, ...dto });
     if (!result.ok) throw new BadRequestException(result.error.message);
     return this.responseMapper.toResponse(result.value.property);
+  }
+
+  @Get()
+  async list(@UserId() userId: string) {
+    const result = await this.listProperties.execute({ userId });
+    return result.value.properties.map((property) =>
+      this.responseMapper.toResponse(property),
+    );
   }
 
   @Get(':id')

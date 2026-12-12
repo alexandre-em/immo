@@ -9,6 +9,10 @@ export class FakePropertiesRepository implements PropertiesRepository {
     return this.saved.filter((p) => p.userId === userId).length;
   }
 
+  async findByUserId(userId: string): Promise<Property[]> {
+    return this.saved.filter((p) => p.userId === userId && !p.deletedAt);
+  }
+
   async findById(id: string): Promise<Property | null> {
     const found = this.saved.find((p) => p.id === id);
     return found && !found.deletedAt ? found : null;

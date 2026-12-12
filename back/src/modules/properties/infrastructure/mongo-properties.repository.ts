@@ -16,6 +16,13 @@ export class MongoPropertiesRepository implements PropertiesRepository {
     return this.propertyModel.countDocuments({ userId });
   }
 
+  async findByUserId(userId: string): Promise<Property[]> {
+    const docs = await this.propertyModel
+      .find({ userId, deletedAt: { $exists: false } })
+      .sort({ manualRank: 1, createdAt: -1 });
+    return docs.map(toDomain);
+  }
+
   async findById(id: string): Promise<Property | null> {
     const doc = await this.propertyModel.findOne({
       _id: id,

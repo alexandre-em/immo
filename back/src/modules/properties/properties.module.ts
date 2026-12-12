@@ -5,6 +5,7 @@ import { AddPropertyTagUseCase } from './application/add-property-tag.use-case';
 import { CreatePropertyUseCase } from './application/create-property.use-case';
 import { DeletePropertyUseCase } from './application/delete-property.use-case';
 import { GetPropertyUseCase } from './application/get-property.use-case';
+import { ListPropertiesUseCase } from './application/list-properties.use-case';
 import { RemovePropertyTagUseCase } from './application/remove-property-tag.use-case';
 import { SoftDeletePropertyUseCase } from './application/soft-delete-property.use-case';
 import { UpdatePropertyUseCase } from './application/update-property.use-case';
@@ -31,6 +32,7 @@ import { PropertyResponseMapper } from './interface/property-response.mapper';
     { provide: PROPERTIES_REPOSITORY, useClass: MongoPropertiesRepository },
     CreatePropertyUseCase,
     GetPropertyUseCase,
+    ListPropertiesUseCase,
     UploadPropertyDocumentUseCase,
     UploadPropertyPhotoUseCase,
     DeletePropertyUseCase,
