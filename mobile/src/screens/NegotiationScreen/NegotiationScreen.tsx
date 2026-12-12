@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -13,7 +13,11 @@ import { Chip } from '../../components/ui/Chip';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { useAppSelector } from '../../store/hooks';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import {
+  fetchDvfMarketThunk,
+  selectDvfMarketSummary,
+} from '../../store/slices/marketSlice';
 import { selectPropertyById } from '../../store/slices/propertiesSlice';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
@@ -35,10 +39,34 @@ export type NegotiationScreenProps = Partial<
 export const NegotiationScreen = memo<NegotiationScreenProps>(
   ({ navigation, route }) => {
     const colors = useThemeColors();
+    const dispatch = useAppDispatch();
     const propertyId = route?.params?.propertyId;
     const property = useAppSelector(state =>
       propertyId ? selectPropertyById(state, propertyId) : undefined,
     );
+    const dvfSummary = useAppSelector(state =>
+      selectDvfMarketSummary(
+        state,
+        property?.latitude,
+        property?.longitude,
+        property?.kind,
+      ),
+    );
+
+    useEffect(() => {
+      if (
+        typeof property?.latitude === 'number' &&
+        typeof property?.longitude === 'number'
+      ) {
+        dispatch(
+          fetchDvfMarketThunk({
+            latitude: property.latitude,
+            longitude: property.longitude,
+            kind: property.kind,
+          }),
+        );
+      }
+    }, [dispatch, property?.kind, property?.latitude, property?.longitude]);
     const [discountPercent, setDiscountPercent] = useState<number>(8);
 
     const containerStyle = useMemo<ViewStyle[]>(
@@ -78,6 +106,20 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
     }, [navigation]);
 
     const askingPrice = property?.price;
+    const propertyPricePerSqm =
+      typeof askingPrice === 'number' &&
+      typeof property?.surface === 'number' &&
+      property.surface > 0
+        ? Math.round(askingPrice / property.surface)
+        : undefined;
+    const dvfDeltaPercent =
+      typeof propertyPricePerSqm === 'number' && dvfSummary
+        ? Math.round(
+            ((propertyPricePerSqm - dvfSummary.medianPricePerSqm) /
+              dvfSummary.medianPricePerSqm) *
+              100,
+          )
+        : undefined;
     const targetOffer =
       typeof askingPrice === 'number'
         ? Math.round(askingPrice * (1 - discountPercent / 100))
@@ -89,6 +131,17 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
 
     const negotiationArguments = useMemo(() => {
       const items: string[] = [];
+      if (
+        typeof dvfDeltaPercent === 'number' &&
+        dvfDeltaPercent > 0 &&
+        dvfSummary
+      ) {
+        items.push(
+          `Prix au m² +${dvfDeltaPercent} % au-dessus de la médiane DVF (${dvfSummary.medianPricePerSqm.toLocaleString(
+            'fr-FR',
+          )} €/m²).`,
+        );
+      }
       if (
         property?.dpe === 'E' ||
         property?.dpe === 'F' ||
@@ -115,7 +168,7 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
         );
       }
       return items;
-    }, [property]);
+    }, [dvfDeltaPercent, dvfSummary, property]);
 
     return (
       <SafeAreaView
@@ -141,6 +194,19 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
             <Text testID="negotiation-asking-price" style={priceStyle}>
               {formatPrice(askingPrice)}
             </Text>
+            {dvfSummary ? (
+              <Text testID="negotiation-dvf-benchmark" style={metaStyle}>
+                {`Médiane DVF : ${dvfSummary.medianPricePerSqm.toLocaleString(
+                  'fr-FR',
+                )} €/m²${
+                  typeof dvfDeltaPercent === 'number'
+                    ? ` (écart ${
+                        dvfDeltaPercent > 0 ? '+' : ''
+                      }${dvfDeltaPercent} %)`
+                    : ''
+                }`}
+              </Text>
+            ) : null}
 
             <View style={styles.presetsRow}>
               {DISCOUNT_PRESETS.map(preset => (
