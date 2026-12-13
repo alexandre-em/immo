@@ -4,6 +4,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
 import { createAppStore } from '../../store';
+import { getDvfCacheKey } from '../../store/slices/marketSlice';
 import { PROFILE_BUDGET_STORAGE_KEY } from '../ProfileScreen';
 import { CompareScreen } from './CompareScreen';
 
@@ -101,5 +102,63 @@ describe('CompareScreen', () => {
 
     fireEvent.press(getByText('Bien C'));
     expect(getByText('Hors budget')).toBeTruthy();
+  });
+  it('renders cached DVF median price per sqm and delta percentage for compared properties', () => {
+    const baseState = createAppStore().getState();
+    const cacheKey = getDvfCacheKey(45.767, 4.8357, 'apartment');
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        ids: ['p1', 'p2'],
+        items: {
+          p1: {
+            id: 'p1',
+            title: 'Bien A',
+            kind: 'apartment',
+            latitude: 45.767,
+            longitude: 4.8357,
+            price: 300000,
+            surface: 60,
+            rooms: 3,
+            status: 'visited',
+            tags: [],
+            photos: [],
+            documents: [],
+          },
+          p2: {
+            id: 'p2',
+            title: 'Bien B',
+            price: 280000,
+            surface: 70,
+            rooms: 3,
+            status: 'to_visit',
+            tags: [],
+            photos: [],
+            documents: [],
+          },
+        },
+      },
+      market: {
+        entries: {
+          [cacheKey]: {
+            medianPricePerSqm: 4000,
+            sampleCount: 120,
+            radiusMeters: 500,
+          },
+        },
+        statuses: {
+          [cacheKey]: 'succeeded',
+        },
+      },
+    });
+
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <CompareScreen />
+      </Provider>,
+    );
+
+    expect(getByTestId('compare-dvf-0')).toBeTruthy();
+    expect(getByTestId('compare-dvf-0').props.children).toContain('+25 %');
   });
 });
