@@ -15,7 +15,11 @@ import { Chip } from '../../components/ui/Chip';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import type { MainTabScreenProps } from '../../navigation/types';
-import { useAppSelector } from '../../store/hooks';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import {
+  fetchDvfMarketThunk,
+  getDvfCacheKey,
+} from '../../store/slices/marketSlice';
 import { selectAllProperties } from '../../store/slices/propertiesSlice';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
@@ -56,7 +60,9 @@ export type CompareScreenProps = Partial<MainTabScreenProps<'compare'>>;
  */
 export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
+  const dispatch = useAppDispatch();
   const properties = useAppSelector(selectAllProperties);
+  const marketEntries = useAppSelector(state => state.market.entries);
 
   const trackedProperties = useMemo(
     () => properties.filter(p => p.status !== 'abandoned'),
@@ -108,6 +114,23 @@ export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
         .filter((p): p is NonNullable<typeof p> => Boolean(p)),
     [activeIds, trackedProperties],
   );
+
+  useEffect(() => {
+    for (const property of comparedPair) {
+      if (
+        typeof property.latitude === 'number' &&
+        typeof property.longitude === 'number'
+      ) {
+        dispatch(
+          fetchDvfMarketThunk({
+            latitude: property.latitude,
+            longitude: property.longitude,
+            kind: property.kind,
+          }),
+        );
+      }
+    }
+  }, [comparedPair, dispatch]);
 
   const handleToggleProperty = useCallback(
     (propertyId: string) => {
@@ -210,6 +233,31 @@ export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
                   idealBudget,
                   maxBudget,
                 );
+                const dvfSummary =
+                  typeof property.latitude === 'number' &&
+                  typeof property.longitude === 'number'
+                    ? marketEntries[
+                        getDvfCacheKey(
+                          property.latitude,
+                          property.longitude,
+                          property.kind,
+                        )
+                      ] ?? null
+                    : null;
+                const propertyPricePerSqm =
+                  typeof property.price === 'number' &&
+                  typeof property.surface === 'number' &&
+                  property.surface > 0
+                    ? Math.round(property.price / property.surface)
+                    : undefined;
+                const dvfDeltaPercent =
+                  typeof propertyPricePerSqm === 'number' && dvfSummary
+                    ? Math.round(
+                        ((propertyPricePerSqm - dvfSummary.medianPricePerSqm) /
+                          dvfSummary.medianPricePerSqm) *
+                          100,
+                      )
+                    : undefined;
                 return (
                   <View
                     key={property.id}
@@ -225,6 +273,19 @@ export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
                     <Text style={metaStyle}>
                       {formatPricePerSqm(property.price, property.surface)}
                     </Text>
+                    {dvfSummary ? (
+                      <Text testID={`compare-dvf-${index}`} style={metaStyle}>
+                        {`DVF : ${dvfSummary.medianPricePerSqm.toLocaleString(
+                          'fr-FR',
+                        )} €/m²${
+                          typeof dvfDeltaPercent === 'number'
+                            ? ` (${
+                                dvfDeltaPercent > 0 ? '+' : ''
+                              }${dvfDeltaPercent} %)`
+                            : ''
+                        }`}
+                      </Text>
+                    ) : null}
                     <Text style={metaStyle}>
                       {[
                         property.surface ? `${property.surface} m²` : null,
