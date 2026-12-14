@@ -26,6 +26,7 @@ import {
 } from '../../store/slices/marketSlice';
 import {
   addPropertyTagThunk,
+  deletePropertyThunk,
   removePropertyTagThunk,
   selectIsPropertyRequestPending,
   selectPropertyById,
@@ -76,6 +77,9 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
     );
     const isUploadingPhoto = useAppSelector(state =>
       selectIsPropertyRequestPending(state, 'uploadPhoto'),
+    );
+    const isRemoving = useAppSelector(state =>
+      selectIsPropertyRequestPending(state, 'remove'),
     );
 
     const dvfSummary = useAppSelector(state =>
@@ -146,6 +150,31 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
         navigation?.navigate('Negotiation', { propertyId });
       }
     }, [navigation, propertyId]);
+
+    const handleArchiveProperty = useCallback(async () => {
+      if (!propertyId) {
+        return;
+      }
+      const result = await dispatch(
+        updatePropertyThunk({
+          propertyId,
+          data: { status: 'abandoned' },
+        }),
+      );
+      if (updatePropertyThunk.fulfilled.match(result)) {
+        navigation?.goBack();
+      }
+    }, [dispatch, navigation, propertyId]);
+
+    const handleDeleteProperty = useCallback(async () => {
+      if (!propertyId) {
+        return;
+      }
+      const result = await dispatch(deletePropertyThunk(propertyId));
+      if (deletePropertyThunk.fulfilled.match(result)) {
+        navigation?.goBack();
+      }
+    }, [dispatch, navigation, propertyId]);
 
     const handleSaveNotes = useCallback(async () => {
       if (!propertyId) {
@@ -424,6 +453,32 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
               block
               disabled={!propertyId}
               onPress={handleOpenNegotiation}
+              style={styles.actionButton}
+            />
+          </View>
+
+          <View testID="property-detail-manage-card" style={cardStyle}>
+            <Text style={titleStyle}>Gestion du bien</Text>
+            <Button
+              testID="property-detail-archive-button"
+              title="Archiver ce bien"
+              variant="secondary"
+              size="md"
+              block
+              loading={isUpdating}
+              disabled={!propertyId || property?.status === 'abandoned'}
+              onPress={handleArchiveProperty}
+              style={styles.actionButton}
+            />
+            <Button
+              testID="property-detail-delete-button"
+              title="Supprimer ce bien"
+              variant="secondary"
+              size="md"
+              block
+              loading={isRemoving}
+              disabled={!propertyId}
+              onPress={handleDeleteProperty}
               style={styles.actionButton}
             />
           </View>
