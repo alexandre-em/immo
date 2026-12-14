@@ -187,4 +187,62 @@ describe('PropertyDetailScreen', () => {
       );
     });
   });
+  it('archives and deletes property and navigates back', async () => {
+    const baseProperty = {
+      id: 'p1',
+      title: '14 rue de la Paix',
+      status: 'visited' as const,
+      tags: [],
+      photos: [],
+      documents: [],
+    };
+    mockedApiRequest
+      .mockResolvedValueOnce({ ...baseProperty, status: 'abandoned' })
+      .mockResolvedValueOnce(undefined);
+
+    const baseState = createAppStore().getState();
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        ids: ['p1'],
+        items: { p1: baseProperty },
+      },
+    });
+    const goBack = jest.fn();
+    const navigation = { goBack } as unknown as NonNullable<
+      React.ComponentProps<typeof PropertyDetailScreen>['navigation']
+    >;
+    const route = {
+      key: 'PropertyDetail-1',
+      name: 'PropertyDetail',
+      params: { propertyId: 'p1' },
+    } as const;
+
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <PropertyDetailScreen navigation={navigation} route={route} />
+      </Provider>,
+    );
+
+    fireEvent.press(getByTestId('property-detail-archive-button'));
+    await waitFor(() => {
+      expect(mockedApiRequest).toHaveBeenCalledWith(
+        '/properties/p1',
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'abandoned' }),
+        }),
+      );
+      expect(goBack).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.press(getByTestId('property-detail-delete-button'));
+    await waitFor(() => {
+      expect(mockedApiRequest).toHaveBeenCalledWith(
+        '/properties/p1',
+        expect.objectContaining({ method: 'DELETE' }),
+      );
+      expect(goBack).toHaveBeenCalledTimes(2);
+    });
+  });
 });
