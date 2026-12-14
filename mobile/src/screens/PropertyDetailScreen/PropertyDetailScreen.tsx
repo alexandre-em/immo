@@ -18,6 +18,7 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import { TextField } from '../../components/ui/TextField';
 import type { RootStackScreenProps } from '../../navigation/types';
+import { pickDocument, pickPhoto } from '../../services/mediaPicker';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
   fetchDvfMarketThunk,
@@ -29,6 +30,8 @@ import {
   selectIsPropertyRequestPending,
   selectPropertyById,
   updatePropertyThunk,
+  uploadPropertyDocumentThunk,
+  uploadPropertyPhotoThunk,
 } from '../../store/slices/propertiesSlice';
 import { doorArc, fonts, fontSize, spacing } from '../../theme/tokens';
 import { useThemeColors } from '../../theme/useThemeColors';
@@ -70,6 +73,9 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
     );
     const isUpdating = useAppSelector(state =>
       selectIsPropertyRequestPending(state, 'update'),
+    );
+    const isUploadingPhoto = useAppSelector(state =>
+      selectIsPropertyRequestPending(state, 'uploadPhoto'),
     );
 
     const dvfSummary = useAppSelector(state =>
@@ -179,6 +185,47 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
       [dispatch, propertyId],
     );
 
+    const handleAddPhoto = useCallback(async () => {
+      if (!propertyId) {
+        return;
+      }
+      const picked = await pickPhoto();
+      if (!picked) {
+        return;
+      }
+      await dispatch(
+        uploadPropertyPhotoThunk({
+          propertyId,
+          fileUri: picked.uri,
+          mimeType: picked.mimeType,
+          fileName: picked.fileName,
+        }),
+      );
+    }, [dispatch, propertyId]);
+
+    const handleImportDocument = useCallback(
+      async (category: string, label: string) => {
+        if (!propertyId) {
+          return;
+        }
+        const picked = await pickDocument();
+        if (!picked) {
+          return;
+        }
+        await dispatch(
+          uploadPropertyDocumentThunk({
+            propertyId,
+            category,
+            label,
+            fileUri: picked.uri,
+            mimeType: picked.mimeType,
+            fileName: picked.fileName,
+          }),
+        );
+      },
+      [dispatch, propertyId],
+    );
+
     const metricsLine = [
       property?.surface ? `${property.surface} m²` : null,
       property?.rooms ? `${property.rooms} pièces` : null,
@@ -252,6 +299,17 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
                 ? `${property.photos.length} photo(s) enregistrée(s)`
                 : 'Aucune donnée locale chargée'}
             </Text>
+            <Button
+              testID="property-detail-add-photo-button"
+              title="Ajouter une photo"
+              variant="secondary"
+              size="md"
+              block
+              loading={isUploadingPhoto}
+              disabled={!propertyId}
+              onPress={handleAddPhoto}
+              style={styles.actionButton}
+            />
             <TextField
               testID="property-detail-notes-input"
               label="Notes de visite"
@@ -340,6 +398,11 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
                     testID={`property-detail-doc-${index}`}
                     title={item.label}
                     status={status}
+                    onImport={
+                      propertyId
+                        ? () => handleImportDocument(item.category, item.label)
+                        : undefined
+                    }
                     showDivider={index < DEFAULT_CHECKLIST.length - 1}
                   />
                 );

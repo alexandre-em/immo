@@ -3,6 +3,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
 import { apiRequest } from '../../services/apiClient';
+import { pickDocument, pickPhoto } from '../../services/mediaPicker';
 import { createAppStore } from '../../store';
 import { PropertyDetailScreen } from './PropertyDetailScreen';
 
@@ -10,11 +11,23 @@ jest.mock('../../services/apiClient', () => ({
   apiRequest: jest.fn(),
 }));
 
+jest.mock('../../services/mediaPicker', () => ({
+  pickPhoto: jest.fn(),
+  pickDocument: jest.fn(),
+}));
+
+const mockedPickPhoto = pickPhoto as jest.MockedFunction<typeof pickPhoto>;
+const mockedPickDocument = pickDocument as jest.MockedFunction<
+  typeof pickDocument
+>;
+
 const mockedApiRequest = apiRequest as jest.MockedFunction<typeof apiRequest>;
 
 describe('PropertyDetailScreen', () => {
   beforeEach(() => {
     mockedApiRequest.mockReset();
+    mockedPickPhoto.mockReset();
+    mockedPickDocument.mockReset();
   });
 
   it('renders summary, saves notes, manages tags, displays checklist and navigates to Negotiation', async () => {
@@ -110,5 +123,68 @@ describe('PropertyDetailScreen', () => {
 
     fireEvent.press(getByLabelText('Retour'));
     expect(goBack).toHaveBeenCalledTimes(1);
+  });
+  it('uploads photo and document when picked', async () => {
+    const baseProperty = {
+      id: 'p1',
+      title: '14 rue de la Paix',
+      status: 'visited' as const,
+      tags: [],
+      photos: [],
+      documents: [],
+    };
+    mockedPickPhoto.mockResolvedValueOnce({
+      uri: 'file:///photo.jpg',
+      mimeType: 'image/jpeg',
+      fileName: 'photo.jpg',
+    });
+    mockedPickDocument.mockResolvedValueOnce({
+      uri: 'file:///tax.pdf',
+      mimeType: 'application/pdf',
+      fileName: 'tax.pdf',
+    });
+    mockedApiRequest
+      .mockResolvedValueOnce({ ...baseProperty, photos: ['photo.jpg'] })
+      .mockResolvedValueOnce({
+        ...baseProperty,
+        photos: ['photo.jpg'],
+        documents: [{ id: 'd2', category: 'tax', label: 'Taxe foncière' }],
+      });
+
+    const baseState = createAppStore().getState();
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        ids: ['p1'],
+        items: { p1: baseProperty },
+      },
+    });
+    const route = {
+      key: 'PropertyDetail-1',
+      name: 'PropertyDetail',
+      params: { propertyId: 'p1' },
+    } as const;
+
+    const { getByTestId, getAllByText } = render(
+      <Provider store={store}>
+        <PropertyDetailScreen route={route} />
+      </Provider>,
+    );
+
+    fireEvent.press(getByTestId('property-detail-add-photo-button'));
+    await waitFor(() => {
+      expect(mockedApiRequest).toHaveBeenCalledWith(
+        '/properties/p1/photos',
+        expect.objectContaining({ method: 'POST' }),
+      );
+    });
+
+    fireEvent.press(getAllByText('Importer')[0]);
+    await waitFor(() => {
+      expect(mockedApiRequest).toHaveBeenCalledWith(
+        '/properties/p1/documents',
+        expect.objectContaining({ method: 'POST' }),
+      );
+    });
   });
 });
