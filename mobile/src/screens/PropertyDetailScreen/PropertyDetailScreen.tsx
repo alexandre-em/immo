@@ -14,6 +14,7 @@ import {
   DocumentRow,
   type DocumentRowStatus,
 } from '../../components/ui/DocumentRow';
+import { PhotoGalleryStrip } from '../../components/ui/PhotoGalleryStrip';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import { TextField } from '../../components/ui/TextField';
@@ -310,6 +311,12 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
               onPress={handleAddPhoto}
               style={styles.actionButton}
             />
+            {property && property.photos.length > 0 ? (
+              <PhotoGalleryStrip
+                testID="property-detail-photo-gallery"
+                photos={property.photos}
+              />
+            ) : null}
             <TextField
               testID="property-detail-notes-input"
               label="Notes de visite"
