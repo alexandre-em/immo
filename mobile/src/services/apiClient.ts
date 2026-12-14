@@ -1,4 +1,6 @@
-const DEFAULT_BASE_URL = 'http://localhost:3000';
+import { resolveDefaultApiBaseUrl } from '../config/apiConfig';
+
+const DEFAULT_BASE_URL = resolveDefaultApiBaseUrl();
 
 export interface ApiClientConfig {
   baseUrl?: string;
