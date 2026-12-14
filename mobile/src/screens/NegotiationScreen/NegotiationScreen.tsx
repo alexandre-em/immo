@@ -9,11 +9,17 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Chip';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import {
+  debitCreditsThunk,
+  selectCreditsBalance,
+  selectIsCreditsRequestPending,
+} from '../../store/slices/creditsSlice';
 import {
   fetchDvfMarketThunk,
   selectDvfMarketSummary,
@@ -67,7 +73,12 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
         );
       }
     }, [dispatch, property?.kind, property?.latitude, property?.longitude]);
+    const creditsBalance = useAppSelector(selectCreditsBalance);
+    const isDebitingCredit = useAppSelector(state =>
+      selectIsCreditsRequestPending(state, 'debit'),
+    );
     const [discountPercent, setDiscountPercent] = useState<number>(8);
+    const [isAiUnlocked, setIsAiUnlocked] = useState(false);
 
     const containerStyle = useMemo<ViewStyle[]>(
       () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -104,6 +115,22 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
     const handleBack = useCallback(() => {
       navigation?.goBack();
     }, [navigation]);
+
+    const handleUnlockAiAnalysis = useCallback(async () => {
+      if (creditsBalance < 1) {
+        navigation?.navigate('Purchase');
+        return;
+      }
+      const result = await dispatch(
+        debitCreditsThunk({
+          amount: 1,
+          referenceId: `ai_negotiation:${propertyId ?? 'default'}`,
+        }),
+      );
+      if (debitCreditsThunk.fulfilled.match(result)) {
+        setIsAiUnlocked(true);
+      }
+    }, [creditsBalance, dispatch, navigation, propertyId]);
 
     const askingPrice = property?.price;
     const propertyPricePerSqm =
@@ -246,6 +273,39 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
               ))}
             </View>
           </View>
+
+          <View testID="negotiation-ai-card" style={cardStyle}>
+            <Text style={titleStyle}>Stratégie d’offre IA</Text>
+            <Text style={metaStyle}>
+              {isAiUnlocked
+                ? 'Analyse détaillée débloquée pour ce bien.'
+                : `Débloquez une stratégie d’offre personnalisée (1 crédit · solde : ${creditsBalance}).`}
+            </Text>
+            {isAiUnlocked ? (
+              <Text testID="negotiation-ai-result" style={bulletStyle}>
+                {`Offre conseillée à ${formatPrice(
+                  targetOffer,
+                )} (-${discountPercent} %) appuyée sur ${
+                  negotiationArguments.length
+                } argument(s) du dossier.`}
+              </Text>
+            ) : (
+              <Button
+                testID="negotiation-unlock-button"
+                title={
+                  creditsBalance < 1
+                    ? 'Obtenir des crédits'
+                    : 'Débloquer l’analyse (1 crédit)'
+                }
+                variant="accent"
+                size="md"
+                block
+                loading={isDebitingCredit}
+                onPress={handleUnlockAiAnalysis}
+                style={styles.unlockButton}
+              />
+            )}
+          </View>
         </ScrollView>
       </SafeAreaView>
     );
@@ -301,5 +361,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: fontSize.body,
     lineHeight: 20,
+  },
+  unlockButton: {
+    marginTop: spacing.md,
   },
 });

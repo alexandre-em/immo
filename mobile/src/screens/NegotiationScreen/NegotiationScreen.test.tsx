@@ -1,11 +1,21 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
+import { apiRequest } from '../../services/apiClient';
 import { createAppStore } from '../../store';
 import { NegotiationScreen } from './NegotiationScreen';
 
+jest.mock('../../services/apiClient', () => ({
+  apiRequest: jest.fn(),
+}));
+
+const mockedApiRequest = apiRequest as jest.MockedFunction<typeof apiRequest>;
+
 describe('NegotiationScreen', () => {
+  beforeEach(() => {
+    mockedApiRequest.mockReset();
+  });
   it('simulates discount presets and builds dossier arguments', () => {
     const baseState = createAppStore().getState();
     const store = createAppStore({
@@ -64,5 +74,51 @@ describe('NegotiationScreen', () => {
 
     fireEvent.press(getByLabelText('Retour'));
     expect(goBack).toHaveBeenCalledTimes(1);
+  });
+  it('navigates to Purchase when balance is 0 and unlock is pressed', () => {
+    const store = createAppStore();
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof NegotiationScreen>['navigation']
+    >;
+
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <NegotiationScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    fireEvent.press(getByTestId('negotiation-unlock-button'));
+    expect(navigate).toHaveBeenCalledWith('Purchase');
+  });
+
+  it('debits 1 credit and unlocks AI strategy when balance >= 1', async () => {
+    mockedApiRequest.mockResolvedValueOnce({ balance: 2 });
+    const baseState = createAppStore().getState();
+    const store = createAppStore({
+      credits: {
+        ...baseState.credits,
+        balance: 3,
+      },
+    });
+
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <NegotiationScreen />
+      </Provider>,
+    );
+
+    fireEvent.press(getByTestId('negotiation-unlock-button'));
+
+    await waitFor(() => {
+      expect(mockedApiRequest).toHaveBeenCalledWith('/credits/debit', {
+        method: 'POST',
+        body: JSON.stringify({
+          amount: 1,
+          referenceId: 'ai_negotiation:default',
+        }),
+      });
+      expect(getByTestId('negotiation-ai-result')).toBeTruthy();
+    });
   });
 });
