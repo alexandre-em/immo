@@ -4,7 +4,9 @@ import {
   Controller,
   Get,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { DevOnlyGrantsGuard } from '../../../shared/http/dev-only-grants.guard';
 import { UserId } from '../../../shared/http/user-id.decorator';
 import { GetEntitlementsUseCase } from '../application/get-entitlements.use-case';
 import { GrantEntitlementUseCase } from '../application/grant-entitlement.use-case';
@@ -24,6 +26,7 @@ export class EntitlementsController {
   }
 
   @Post('grant')
+  @UseGuards(DevOnlyGrantsGuard)
   async grant(@UserId() userId: string, @Body() dto: GrantEntitlementDto) {
     const result = await this.grantEntitlement.execute({
       userId,

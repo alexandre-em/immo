@@ -17,4 +17,6 @@ export interface CreditsRepository {
   saveBalance(balance: CreditsBalance): Promise<void>;
 
   appendLedgerEntry(entry: CreditLedgerEntry): Promise<void>;
+
+  hasLedgerReference(referenceId: string): Promise<boolean>;
 }

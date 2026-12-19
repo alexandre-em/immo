@@ -22,5 +22,6 @@ import { EntitlementsController } from './interface/entitlements.controller';
     GrantEntitlementUseCase,
     GetEntitlementsUseCase,
   ],
+  exports: [GrantEntitlementUseCase],
 })
 export class EntitlementsModule {}

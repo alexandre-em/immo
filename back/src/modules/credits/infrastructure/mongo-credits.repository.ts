@@ -80,4 +80,11 @@ export class MongoCreditsRepository implements CreditsRepository {
       { session: sessionStorage.getStore() ?? undefined },
     );
   }
+  async hasLedgerReference(referenceId: string): Promise<boolean> {
+    const session = sessionStorage.getStore();
+    const exists = await this.ledgerModel
+      .exists({ referenceId })
+      .session(session ?? null);
+    return Boolean(exists);
+  }
 }

@@ -27,5 +27,6 @@ import { CreditsController } from './interface/credits.controller';
     DebitCreditsUseCase,
     GetBalanceUseCase,
   ],
+  exports: [GrantCreditsUseCase],
 })
 export class CreditsModule {}

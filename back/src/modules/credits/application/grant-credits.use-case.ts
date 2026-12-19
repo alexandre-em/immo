@@ -37,6 +37,14 @@ export class GrantCreditsUseCase {
   async execute(input: GrantCreditsInput): Promise<GrantResult> {
     return this.repository.withTransaction(async (): Promise<GrantResult> => {
       const current = await this.repository.getBalance(input.userId);
+      if (input.referenceId) {
+        const alreadyGranted = await this.repository.hasLedgerReference(
+          input.referenceId,
+        );
+        if (alreadyGranted) {
+          return { ok: true, value: { balance: current.amount } };
+        }
+      }
       const granted = current.grant(input.amount);
       if (!granted.ok) return granted;
 
