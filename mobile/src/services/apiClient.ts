@@ -5,11 +5,13 @@ const DEFAULT_BASE_URL = resolveDefaultApiBaseUrl();
 export interface ApiClientConfig {
   baseUrl?: string;
   userId?: string;
+  authToken?: string;
 }
 
-let currentConfig: Required<ApiClientConfig> = {
+let currentConfig: { baseUrl: string; userId: string; authToken?: string } = {
   baseUrl: DEFAULT_BASE_URL,
   userId: 'demo-user',
+  authToken: undefined,
 };
 
 export function configureApiClient(config: ApiClientConfig): void {
@@ -27,7 +29,9 @@ export async function apiRequest<T>(
     typeof FormData !== 'undefined' && options.body instanceof FormData;
 
   const headers: Record<string, string> = {
-    'x-user-id': currentConfig.userId,
+    ...(currentConfig.authToken
+      ? { Authorization: `Bearer ${currentConfig.authToken}` }
+      : { 'x-user-id': currentConfig.userId }),
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...((options.headers as Record<string, string> | undefined) ?? {}),
   };

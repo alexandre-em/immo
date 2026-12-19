@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
 import { AppShell } from './App';
@@ -10,6 +10,10 @@ import {
 } from './src/store/slices/creditsSlice';
 import { fetchPropertiesThunk } from './src/store/slices/propertiesSlice';
 import { ThemeProvider } from './src/theme/ThemeProvider';
+
+jest.mock('./src/services/authService', () => ({
+  ensureAnonymousSession: jest.fn(() => Promise.resolve(null)),
+}));
 
 jest.mock('./src/navigation', () => ({
   RootNavigator: () => null,
@@ -43,7 +47,7 @@ describe('AppShell bootstrap hydration', () => {
     jest.clearAllMocks();
   });
 
-  it('dispatches entitlements and credits balance thunks on mount', () => {
+  it('dispatches entitlements and credits balance thunks on mount', async () => {
     render(
       <Provider store={store}>
         <ThemeProvider persist={false}>
@@ -52,8 +56,10 @@ describe('AppShell bootstrap hydration', () => {
       </Provider>,
     );
 
-    expect(fetchEntitlementsThunk).toHaveBeenCalledTimes(1);
-    expect(fetchCreditsBalanceThunk).toHaveBeenCalledTimes(1);
-    expect(fetchPropertiesThunk).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(fetchEntitlementsThunk).toHaveBeenCalledTimes(1);
+      expect(fetchCreditsBalanceThunk).toHaveBeenCalledTimes(1);
+      expect(fetchPropertiesThunk).toHaveBeenCalledTimes(1);
+    });
   });
 });

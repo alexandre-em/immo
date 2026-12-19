@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 
 import { RootNavigator } from './src/navigation';
+import { ensureAnonymousSession } from './src/services/authService';
 import { store } from './src/store';
 import { useAppDispatch } from './src/store/hooks';
 import {
@@ -19,9 +20,18 @@ export function AppShell() {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    dispatch(fetchEntitlementsThunk());
-    dispatch(fetchCreditsBalanceThunk());
-    dispatch(fetchPropertiesThunk());
+    let active = true;
+    ensureAnonymousSession().finally(() => {
+      if (!active) {
+        return;
+      }
+      dispatch(fetchEntitlementsThunk());
+      dispatch(fetchCreditsBalanceThunk());
+      dispatch(fetchPropertiesThunk());
+    });
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
 
   return (
