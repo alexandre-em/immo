@@ -5,7 +5,9 @@ import {
   Controller,
   Get,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { DevOnlyGrantsGuard } from '../../../shared/http/dev-only-grants.guard';
 import { DebitCreditsUseCase } from '../application/debit-credits.use-case';
 import { GetBalanceUseCase } from '../application/get-balance.use-case';
 import { GrantCreditsUseCase } from '../application/grant-credits.use-case';
@@ -28,6 +30,7 @@ export class CreditsController {
   }
 
   @Post('grant')
+  @UseGuards(DevOnlyGrantsGuard)
   async grant(@UserId() userId: string, @Body() dto: GrantCreditsDto) {
     const result = await this.grantCredits.execute({
       userId,

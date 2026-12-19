@@ -23,4 +23,8 @@ export class FakeCreditsRepository implements CreditsRepository {
   async appendLedgerEntry(entry: CreditLedgerEntry): Promise<void> {
     this.ledger.push(entry);
   }
+
+  async hasLedgerReference(referenceId: string): Promise<boolean> {
+    return this.ledger.some((entry) => entry.referenceId === referenceId);
+  }
 }

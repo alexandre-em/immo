@@ -8,6 +8,7 @@ import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
 import { CreditsModule } from './modules/credits/credits.module';
 import { EntitlementsModule } from './modules/entitlements/entitlements.module';
+import { IapModule } from './modules/iap/iap.module';
 import { PropertiesModule } from './modules/properties/properties.module';
 
 @Module({
@@ -27,6 +28,7 @@ import { PropertiesModule } from './modules/properties/properties.module';
     CreditsModule,
     PropertiesModule,
     EntitlementsModule,
+    IapModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
