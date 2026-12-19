@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +17,7 @@ import { TextField } from '../../components/ui/TextField';
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
+  fetchPropertiesThunk,
   selectAllProperties,
   selectIsPropertyRequestPending,
   selectProperty,
@@ -49,6 +51,9 @@ export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
   const properties = useAppSelector(selectAllProperties);
   const isUpdating = useAppSelector(state =>
     selectIsPropertyRequestPending(state, 'update'),
+  );
+  const isRefreshing = useAppSelector(state =>
+    selectIsPropertyRequestPending(state, 'fetchAll'),
   );
 
   const [editingPropertyId, setEditingPropertyId] = useState<string | null>(
@@ -114,6 +119,10 @@ export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
     }
   }, [dispatch, editingPropertyId, quickNote]);
 
+  const handleRefresh = useCallback(() => {
+    dispatch(fetchPropertiesThunk());
+  }, [dispatch]);
+
   const handleAddProperty = useCallback(() => {
     navigation?.navigate('AddProperty');
   }, [navigation]);
@@ -124,6 +133,9 @@ export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
+        }
       >
         <ScreenHeader
           testID="visit-header"
