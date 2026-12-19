@@ -103,6 +103,20 @@ export interface GrantCreditsPayload {
   reason?: CreditGrantReason;
 }
 
+export interface VerifyIapPurchasePayload {
+  platform: 'ios' | 'android';
+  productId: string;
+  transactionId: string;
+  purchaseToken?: string;
+}
+
+export interface VerifyIapPurchaseResponse {
+  userId: string;
+  productId: string;
+  balance?: number;
+  types?: EntitlementType[];
+}
+
 export interface DebitCreditsPayload {
   amount: number;
   referenceId: string;
