@@ -10,6 +10,8 @@ import type {
   DebitCreditsPayload,
   EntitlementsResponse,
   GrantCreditsPayload,
+  VerifyIapPurchasePayload,
+  VerifyIapPurchaseResponse,
 } from '../../types/property';
 import {
   createInitialRequestState,
@@ -23,7 +25,8 @@ export type CreditsRequestKey =
   | 'grant'
   | 'debit'
   | 'fetchEntitlements'
-  | 'grantAdFree';
+  | 'grantAdFree'
+  | 'verifyIap';
 
 export const REWARDED_ADS_PER_CREDIT = 10;
 
@@ -46,6 +49,7 @@ const initialState: CreditsState = {
     debit: createInitialRequestState(),
     fetchEntitlements: createInitialRequestState(),
     grantAdFree: createInitialRequestState(),
+    verifyIap: createInitialRequestState(),
   },
 };
 
@@ -78,6 +82,25 @@ export const grantCreditsThunk = createAsyncThunk<
   } catch (err) {
     return rejectWithValue(
       err instanceof Error ? err.message : "Erreur lors de l'ajout de crédits",
+    );
+  }
+});
+
+export const verifyIapPurchaseThunk = createAsyncThunk<
+  VerifyIapPurchaseResponse,
+  VerifyIapPurchasePayload,
+  { rejectValue: string }
+>('credits/verifyIap', async (payload, { rejectWithValue }) => {
+  try {
+    return await apiRequest<VerifyIapPurchaseResponse>('/iap/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error
+        ? err.message
+        : "Erreur lors de la vérification de l'achat",
     );
   }
 });
@@ -198,6 +221,19 @@ const creditsSlice = createSlice({
       'grantAdFree',
       (state, action) => {
         state.isAdFree = action.payload.types.includes('ads_removed');
+      },
+    );
+    registerThunkStatus(
+      builder,
+      verifyIapPurchaseThunk,
+      'verifyIap',
+      (state, action) => {
+        if (typeof action.payload.balance === 'number') {
+          state.balance = action.payload.balance;
+        }
+        if (action.payload.types?.includes('ads_removed')) {
+          state.isAdFree = true;
+        }
       },
     );
   },
