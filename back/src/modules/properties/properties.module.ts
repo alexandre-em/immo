@@ -42,5 +42,6 @@ import { PropertyResponseMapper } from './interface/property-response.mapper';
     RemovePropertyTagUseCase,
     PropertyResponseMapper,
   ],
+  exports: [PROPERTIES_REPOSITORY],
 })
 export class PropertiesModule {}

@@ -8,7 +8,9 @@ import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
 import { CreditsModule } from './modules/credits/credits.module';
 import { EntitlementsModule } from './modules/entitlements/entitlements.module';
+import { AccountModule } from './modules/account/account.module';
 import { IapModule } from './modules/iap/iap.module';
+import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { PropertiesModule } from './modules/properties/properties.module';
 
 @Module({
@@ -29,6 +31,8 @@ import { PropertiesModule } from './modules/properties/properties.module';
     PropertiesModule,
     EntitlementsModule,
     IapModule,
+    WebhooksModule,
+    AccountModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
