@@ -30,6 +30,7 @@ import {
   deletePropertyThunk,
   removePropertyTagThunk,
   selectIsPropertyRequestPending,
+  selectPropertiesState,
   selectPropertyById,
   updatePropertyThunk,
   uploadPropertyDocumentThunk,
@@ -82,6 +83,14 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
     const isRemoving = useAppSelector(state =>
       selectIsPropertyRequestPending(state, 'remove'),
     );
+    const propertiesRequests = useAppSelector(
+      state => selectPropertiesState(state).requests,
+    );
+    const actionError =
+      propertiesRequests.uploadPhoto.error ??
+      propertiesRequests.uploadDocument.error ??
+      propertiesRequests.remove.error ??
+      propertiesRequests.update.error;
 
     const dvfSummary = useAppSelector(state =>
       selectDvfMarketSummary(
@@ -140,6 +149,10 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
     const feedbackStyle = useMemo<TextStyle[]>(
       () => [styles.feedbackText, { color: colors.persienne }],
       [colors.persienne],
+    );
+    const errorStyle = useMemo<TextStyle[]>(
+      () => [styles.feedbackText, { color: colors.brique }],
+      [colors.brique],
     );
 
     const handleBack = useCallback(() => {
@@ -296,6 +309,12 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
             }
             style={styles.header}
           />
+
+          {actionError ? (
+            <Text testID="property-detail-action-error" style={errorStyle}>
+              {actionError}
+            </Text>
+          ) : null}
 
           <View testID="property-detail-summary-card" style={cardStyle}>
             <Text style={metaStyle}>Prix demandé</Text>
