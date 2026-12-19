@@ -8,13 +8,17 @@ import type { Request } from 'express';
 // object literal structurally assignable where FileInterceptor expects it.
 type FileFilterCallback = (error: Error | null, acceptFile: boolean) => void;
 
-const DOCUMENT_MIME_TYPES = new Set([
+export const DOCUMENT_MIME_TYPES = new Set([
   'application/pdf',
   'image/jpeg',
   'image/png',
   'image/webp',
 ]);
-const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+export const IMAGE_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+]);
 
 const MAX_DOCUMENT_SIZE_BYTES = 15 * 1024 * 1024;
 const MAX_PHOTO_SIZE_BYTES = 10 * 1024 * 1024;

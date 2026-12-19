@@ -36,7 +36,10 @@ import { AddTagDto } from './dto/add-tag.dto';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import { UploadDocumentDto } from './dto/upload-document.dto';
+import { assertValidFileMagicBytes } from './file-magic-bytes';
 import {
+  DOCUMENT_MIME_TYPES,
+  IMAGE_MIME_TYPES,
   documentUploadOptions,
   photoUploadOptions,
 } from './property-file-upload.options';
@@ -104,13 +107,18 @@ export class PropertiesController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     if (!file) throw new BadRequestException('file is required');
+    const verifiedMime = assertValidFileMagicBytes(
+      file.buffer,
+      file.mimetype,
+      DOCUMENT_MIME_TYPES,
+    );
 
     const result = await this.uploadDocument.execute({
       userId,
       propertyId,
       category: dto.category,
       label: dto.label,
-      file: { buffer: file.buffer, mimetype: file.mimetype },
+      file: { buffer: file.buffer, mimetype: verifiedMime },
     });
     if (!result.ok) throwFor(result.error);
     return this.responseMapper.toResponse(result.value.property);
@@ -124,11 +132,16 @@ export class PropertiesController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     if (!file) throw new BadRequestException('file is required');
+    const verifiedMime = assertValidFileMagicBytes(
+      file.buffer,
+      file.mimetype,
+      IMAGE_MIME_TYPES,
+    );
 
     const result = await this.uploadPhoto.execute({
       userId,
       propertyId,
-      file: { buffer: file.buffer, mimetype: file.mimetype },
+      file: { buffer: file.buffer, mimetype: verifiedMime },
     });
     if (!result.ok) throwFor(result.error);
     return this.responseMapper.toResponse(result.value.property);

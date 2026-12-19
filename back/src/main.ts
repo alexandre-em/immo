@@ -1,6 +1,7 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { IncomingMessage, ServerResponse } from 'http';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 type RequestHandler = (req: IncomingMessage, res: ServerResponse) => void;
@@ -9,6 +10,12 @@ let cachedHandlerPromise: Promise<RequestHandler> | undefined;
 
 async function createApp(): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule);
+  app.use(helmet());
+  app.enableCors({
+    origin: process.env.CORS_ORIGINS
+      ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
+      : false,
+  });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   return app;
 }
