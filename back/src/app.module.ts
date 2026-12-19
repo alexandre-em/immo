@@ -5,6 +5,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './modules/auth/auth.module';
 import { CreditsModule } from './modules/credits/credits.module';
 import { EntitlementsModule } from './modules/entitlements/entitlements.module';
 import { PropertiesModule } from './modules/properties/properties.module';
@@ -22,6 +23,7 @@ import { PropertiesModule } from './modules/properties/properties.module';
         ),
       }),
     }),
+    AuthModule,
     CreditsModule,
     PropertiesModule,
     EntitlementsModule,
