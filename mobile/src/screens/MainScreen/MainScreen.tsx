@@ -2,7 +2,10 @@ import React, { memo, useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { DoorFilterBar } from '../../components/ui/DoorFilterBar';
+import {
+  DoorFilterBar,
+  type DoorFilterStage,
+} from '../../components/ui/DoorFilterBar';
 import { FAB } from '../../components/ui/FAB';
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -44,6 +47,9 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
   const [isMissingDocsDismissed, setIsMissingDocsDismissed] = useState(false);
   const [isUpcomingVisitsDismissed, setIsUpcomingVisitsDismissed] =
     useState(false);
+  const [selectedStage, setSelectedStage] = useState<DoorFilterStage | null>(
+    null,
+  );
 
   const containerStyle = useMemo<ViewStyle[]>(
     () => [styles.safeArea, { backgroundColor: colors.crepi }],
@@ -55,12 +61,22 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     [properties],
   );
 
-  const visibleProperties = useMemo(
-    () => trackedProperties.slice(0, TOP_PROPERTIES_LIMIT),
-    [trackedProperties],
+  const filteredProperties = useMemo(
+    () =>
+      selectedStage
+        ? trackedProperties.filter(
+            property => (property.status as string) === selectedStage,
+          )
+        : trackedProperties,
+    [selectedStage, trackedProperties],
   );
 
-  const hasMoreProperties = trackedProperties.length > TOP_PROPERTIES_LIMIT;
+  const visibleProperties = useMemo(
+    () => filteredProperties.slice(0, TOP_PROPERTIES_LIMIT),
+    [filteredProperties],
+  );
+
+  const hasMoreProperties = filteredProperties.length > TOP_PROPERTIES_LIMIT;
 
   const navigateToProperty = useCallback(
     (propertyId: string) => {
@@ -137,6 +153,8 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
         <DoorFilterBar
           testID="main-door-filter"
           counts={stageCounts}
+          selectedStage={selectedStage}
+          onSelectStage={setSelectedStage}
           style={styles.doorFilterBar}
         />
         <MainPropertyList

@@ -63,7 +63,7 @@ describe('MainScreen', () => {
     expect(navigate).toHaveBeenCalledWith('Purchase');
   });
 
-  it('renders non-filtering DoorFilterBar, hides MainSortBar, shows top 3 and expands on Voir plus', () => {
+  it('filters properties when pressing DoorFilterBar, hides MainSortBar, shows top 3 and expands on Voir plus', () => {
     const baseState = createAppStore().getState();
     const store = createAppStore({
       properties: {
@@ -98,7 +98,15 @@ describe('MainScreen', () => {
 
     const visitedCol = getByTestId('door-filter-col-visited');
     fireEvent.press(visitedCol);
-    expect(visitedCol.props.accessibilityState).toEqual({ selected: false });
+    expect(visitedCol.props.accessibilityState).toEqual(
+      expect.objectContaining({ selected: true }),
+    );
+    expect(queryByTestId('main-property-list-card-p1')).toBeNull();
+    expect(getByTestId('main-property-list-card-p2')).toBeTruthy();
+    expect(getByTestId('main-property-list-card-p3')).toBeTruthy();
+
+    // Toggling the same stage off restores the full top 3 list
+    fireEvent.press(visitedCol);
     expect(getByTestId('main-property-list-card-p1')).toBeTruthy();
     expect(getByTestId('main-property-list-card-p2')).toBeTruthy();
     expect(getByTestId('main-property-list-card-p3')).toBeTruthy();
