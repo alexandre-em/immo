@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  memo,
+  useContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ScrollView,
@@ -8,10 +15,14 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 import { Button } from '../../components/ui/Button';
 import { CreditsButton } from '../../components/ui/CreditsButton';
+import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/ui/FloatingTabBar';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import {
   SegmentedControl,
@@ -46,6 +57,7 @@ export type ProfileScreenProps = Partial<MainTabScreenProps<'profile'>>;
  */
 export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
   const { colors, themeMode, setThemeMode } = useTheme();
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const creditsBalance = useAppSelector(selectCreditsBalance);
   const isAdFree = useAppSelector(selectIsAdFree);
 
@@ -144,7 +156,10 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
       style={containerStyle}
     >
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: FLOATING_TAB_BAR_CLEARANCE + bottomInset },
+        ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >

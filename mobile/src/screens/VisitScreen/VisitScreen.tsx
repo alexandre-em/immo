@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import React, { memo, useContext, useCallback, useMemo, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
@@ -8,9 +8,13 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 import { Button } from '../../components/ui/Button';
+import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/ui/FloatingTabBar';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import { TextField } from '../../components/ui/TextField';
@@ -47,6 +51,7 @@ export type VisitScreenProps = Partial<MainTabScreenProps<'visit'>>;
  */
 export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const dispatch = useAppDispatch();
   const properties = useAppSelector(selectAllProperties);
   const isUpdating = useAppSelector(state =>
@@ -130,7 +135,10 @@ export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
   return (
     <SafeAreaView testID="screen-visit" edges={['top']} style={containerStyle}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: FLOATING_TAB_BAR_CLEARANCE + bottomInset },
+        ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={
