@@ -3,9 +3,10 @@ import { createSign, generateKeyPairSync } from 'crypto';
 import { FakeCreditsRepository } from '../credits/application/fake-credits.repository';
 import { GrantCreditsUseCase } from '../credits/application/grant-credits.use-case';
 import { AdmobSsvService } from './admob-ssv.service';
+import { FakeWebhookLogRepository } from './webhook-log.repository';
 
 describe('AdmobSsvService', () => {
-  it('verifies ECDSA signature and grants ad_reward credits idempotently', async () => {
+  it('verifies ECDSA signature, grants ad_reward credits idempotently, and stores raw payload log', async () => {
     const { privateKey, publicKey } = generateKeyPairSync('ec', {
       namedCurve: 'prime256v1',
     });
@@ -22,7 +23,11 @@ describe('AdmobSsvService', () => {
     const rawQueryString = `${content}&signature=${signature}&key_id=101`;
 
     const creditsRepo = new FakeCreditsRepository();
-    const service = new AdmobSsvService(new GrantCreditsUseCase(creditsRepo));
+    const webhookLogRepo = new FakeWebhookLogRepository();
+    const service = new AdmobSsvService(
+      new GrantCreditsUseCase(creditsRepo),
+      webhookLogRepo,
+    );
 
     const first = await service.verifyAndGrant(
       {
@@ -36,6 +41,14 @@ describe('AdmobSsvService', () => {
       async () => publicPem,
     );
     expect(first).toEqual({ ok: true, balance: 1 });
+    expect(webhookLogRepo.entries).toHaveLength(1);
+    expect(webhookLogRepo.entries[0]).toMatchObject({
+      provider: 'admob_ssv',
+      rawPayload: rawQueryString,
+      status: 'accepted',
+      userId: 'u-1',
+      transactionId: 'tx-ssv-1',
+    });
 
     // Replay does not double-grant
     const replay = await service.verifyAndGrant(
@@ -50,9 +63,10 @@ describe('AdmobSsvService', () => {
       async () => publicPem,
     );
     expect(replay).toEqual({ ok: true, balance: 1 });
+    expect(webhookLogRepo.entries).toHaveLength(2);
   });
 
-  it('rejects invalid signature', async () => {
+  it('rejects invalid signature and logs rejected payload string', async () => {
     const { publicKey } = generateKeyPairSync('ec', {
       namedCurve: 'prime256v1',
     });
@@ -60,10 +74,13 @@ describe('AdmobSsvService', () => {
       .export({ type: 'spki', format: 'pem' })
       .toString();
 
+    const webhookLogRepo = new FakeWebhookLogRepository();
     const service = new AdmobSsvService(
       new GrantCreditsUseCase(new FakeCreditsRepository()),
+      webhookLogRepo,
     );
 
+    const rawQueryString = 'user_id=u-1&signature=YmFkLXNpZw&key_id=101';
     await expect(
       service.verifyAndGrant(
         {
@@ -72,10 +89,18 @@ describe('AdmobSsvService', () => {
           rewardAmount: '1',
           signature: Buffer.from('bad-sig').toString('base64url'),
           keyId: '101',
-          rawQueryString: 'user_id=u-1&signature=YmFkLXNpZw&key_id=101',
+          rawQueryString,
         },
         async () => publicPem,
       ),
     ).rejects.toThrow(UnauthorizedException);
+
+    expect(webhookLogRepo.entries).toHaveLength(1);
+    expect(webhookLogRepo.entries[0]).toMatchObject({
+      provider: 'admob_ssv',
+      rawPayload: rawQueryString,
+      status: 'rejected',
+      transactionId: 'tx-ssv-2',
+    });
   });
 });
