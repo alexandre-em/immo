@@ -31,6 +31,8 @@ import { Icon, type IconName } from '../Icon';
 export type MainTabKey = 'properties' | 'compare' | 'visit' | 'profile';
 
 export const TAB_ICON_SIZE = 24;
+
+export const FLOATING_TAB_BAR_CLEARANCE = 110;
 export const TAB_SLOT_MIN_WIDTH = 82;
 export const TAB_GAP = 8;
 

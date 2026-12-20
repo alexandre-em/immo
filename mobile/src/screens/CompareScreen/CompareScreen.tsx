@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  memo,
+  useContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ScrollView,
@@ -8,10 +15,14 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Chip';
+import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/ui/FloatingTabBar';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import type { MainTabScreenProps } from '../../navigation/types';
@@ -60,6 +71,7 @@ export type CompareScreenProps = Partial<MainTabScreenProps<'compare'>>;
  */
 export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const dispatch = useAppDispatch();
   const properties = useAppSelector(selectAllProperties);
   const marketEntries = useAppSelector(state => state.market.entries);
@@ -183,7 +195,10 @@ export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
       style={containerStyle}
     >
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: FLOATING_TAB_BAR_CLEARANCE + bottomInset },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
