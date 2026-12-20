@@ -3,9 +3,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 
+import { apiRequest } from '../../services/apiClient';
 import { createAppStore } from '../../store';
 import { ThemeProvider } from '../../theme/ThemeProvider';
 import { PROFILE_BUDGET_STORAGE_KEY, ProfileScreen } from './ProfileScreen';
+
+jest.mock('../../services/apiClient', () => ({
+  apiRequest: jest.fn(),
+}));
+
+const mockedApiRequest = apiRequest as jest.MockedFunction<typeof apiRequest>;
 
 describe('ProfileScreen', () => {
   it('saves ideal/max budget, switches theme and navigates to Purchase', async () => {
@@ -46,5 +53,30 @@ describe('ProfileScreen', () => {
     fireEvent.press(getByText('Sombre'));
     fireEvent.press(getByTestId('profile-purchase-button'));
     expect(navigate).toHaveBeenCalledWith('Purchase');
+  });
+  it('deletes account data via DELETE /account and clears local storage', async () => {
+    mockedApiRequest.mockResolvedValueOnce({ deletedPropertiesCount: 2 });
+    const removeSpy = jest
+      .spyOn(AsyncStorage, 'removeItem')
+      .mockResolvedValue();
+    const store = createAppStore();
+
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <ThemeProvider persist={false}>
+          <ProfileScreen />
+        </ThemeProvider>
+      </Provider>,
+    );
+
+    fireEvent.press(getByTestId('profile-delete-account-button'));
+
+    await waitFor(() => {
+      expect(mockedApiRequest).toHaveBeenCalledWith('/account', {
+        method: 'DELETE',
+      });
+      expect(removeSpy).toHaveBeenCalledTimes(2);
+      expect(getByTestId('profile-account-deleted')).toBeTruthy();
+    });
   });
 });

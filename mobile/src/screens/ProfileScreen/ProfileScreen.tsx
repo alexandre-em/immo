@@ -20,6 +20,8 @@ import {
 import { Tag } from '../../components/ui/Tag';
 import { TextField } from '../../components/ui/TextField';
 import type { MainTabScreenProps } from '../../navigation/types';
+import { apiRequest } from '../../services/apiClient';
+import { AUTH_SESSION_STORAGE_KEY } from '../../services/authService';
 import { useAppSelector } from '../../store/hooks';
 import {
   selectCreditsBalance,
@@ -50,6 +52,8 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
   const [idealBudget, setIdealBudget] = useState('');
   const [maxBudget, setMaxBudget] = useState('');
   const [budgetSaved, setBudgetSaved] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [accountDeleted, setAccountDeleted] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -99,6 +103,23 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
     () => [styles.feedbackText, { color: colors.persienne }],
     [colors.persienne],
   );
+
+  const handleDeleteAccount = useCallback(async () => {
+    setIsDeletingAccount(true);
+    setAccountDeleted(false);
+    try {
+      await apiRequest('/account', { method: 'DELETE' });
+      await Promise.all([
+        AsyncStorage.removeItem(AUTH_SESSION_STORAGE_KEY),
+        AsyncStorage.removeItem(PROFILE_BUDGET_STORAGE_KEY),
+      ]);
+      setIdealBudget('');
+      setMaxBudget('');
+      setAccountDeleted(true);
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  }, []);
 
   const handleOpenPurchase = useCallback(() => {
     navigation?.navigate('Purchase');
@@ -223,6 +244,28 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
             size="md"
             block
             onPress={handleOpenPurchase}
+            style={styles.actionButton}
+          />
+        </View>
+
+        <View testID="profile-privacy-card" style={cardStyle}>
+          <Text style={titleStyle}>Données & confidentialité</Text>
+          <Text style={metaStyle}>
+            Supprimez l’ensemble de vos biens et votre session locale.
+          </Text>
+          {accountDeleted ? (
+            <Text testID="profile-account-deleted" style={feedbackStyle}>
+              Données supprimées.
+            </Text>
+          ) : null}
+          <Button
+            testID="profile-delete-account-button"
+            title="Supprimer mes données"
+            variant="secondary"
+            size="md"
+            block
+            loading={isDeletingAccount}
+            onPress={handleDeleteAccount}
             style={styles.actionButton}
           />
         </View>
