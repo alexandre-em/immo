@@ -26,7 +26,8 @@ export interface MainPropertyListProps {
   onSeeMorePress?: () => void;
   /** Callback au clic sur une carte de bien */
   onSelectProperty?: (propertyId: string) => void;
-  /** Callback pour ajouter un bien depuis l'état vide */
+  /** En-tête scrollable affiché au-dessus de la liste */
+  listHeader?: React.ReactElement;
   /** Callback pour reinitialiser le filtre actif */
   onClearFilter?: () => void;
   onAddProperty?: () => void;
@@ -74,6 +75,7 @@ export const MainPropertyList = memo<MainPropertyListProps>(
     properties,
     isFiltered = false,
     hasMore = false,
+    listHeader,
     onSeeMorePress,
     onSelectProperty,
     onClearFilter,
@@ -146,6 +148,7 @@ export const MainPropertyList = memo<MainPropertyListProps>(
         data={properties}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
+        ListHeaderComponent={listHeader}
         ItemSeparatorComponent={ItemSeparator}
         ListEmptyComponent={renderEmpty}
         ListFooterComponent={renderFooter}
@@ -160,8 +163,8 @@ MainPropertyList.displayName = 'MainPropertyList';
 
 const styles = StyleSheet.create({
   listContent: {
-    paddingTop: 12,
-    paddingBottom: 210,
+    paddingTop: 4,
+    paddingBottom: 170,
   },
   separator: {
     height: 16,

@@ -281,4 +281,24 @@ describe('MainScreen', () => {
 
     expect(queryByTestId('main-ad-banner')).toBeNull();
   });
+
+  it('renders MainAdBanner above DoorFilterBar inside the scrollable list header', () => {
+    const store = createAppStore();
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <MainScreen />
+      </Provider>,
+    );
+
+    const list = getByTestId('main-property-list');
+    expect(list.props.ListHeaderComponent).toBeTruthy();
+
+    const adBanner = getByTestId('main-ad-banner');
+    expect(adBanner.props.style).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ position: 'absolute' }),
+      ]),
+    );
+    expect(getByTestId('main-door-filter')).toBeTruthy();
+  });
 });

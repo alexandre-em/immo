@@ -131,43 +131,54 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
           onCreditsPress={handlePurchasePress}
           style={styles.header}
         />
-        {!isMissingDocsDismissed ? (
-          <MainMissingDocsAlert
-            propertiesCount={missingDocsSummary.propertiesCount}
-            missingDocumentsCount={missingDocsSummary.missingDocumentsCount}
-            onPress={handleMissingDocsPress}
-            onDismiss={handleMissingDocsDismiss}
-            style={styles.noHorizontalPadding}
-          />
-        ) : null}
-        {!isUpcomingVisitsDismissed ? (
-          <MainUpcomingVisitsAlert
-            count={upcomingVisitsSummary.count}
-            nextPropertyTitle={upcomingVisitsSummary.nextPropertyTitle}
-            nextVisitAt={upcomingVisitsSummary.nextVisitAt}
-            onPress={handleUpcomingVisitsPress}
-            onDismiss={handleUpcomingVisitsDismiss}
-            style={styles.noHorizontalPadding}
-          />
-        ) : null}
-        <DoorFilterBar
-          testID="main-door-filter"
-          counts={stageCounts}
-          selectedStage={selectedStage}
-          onSelectStage={setSelectedStage}
-          style={styles.doorFilterBar}
-        />
         <MainPropertyList
           properties={visibleProperties}
+          isFiltered={Boolean(selectedStage)}
           hasMore={hasMoreProperties}
           onSeeMorePress={handleSeeMorePress}
           onSelectProperty={navigateToProperty}
+          onClearFilter={() => setSelectedStage(null)}
           onAddProperty={handleAddProperty}
+          listHeader={
+            <View style={styles.listHeader}>
+              {!isMissingDocsDismissed ? (
+                <MainMissingDocsAlert
+                  propertiesCount={missingDocsSummary.propertiesCount}
+                  missingDocumentsCount={
+                    missingDocsSummary.missingDocumentsCount
+                  }
+                  onPress={handleMissingDocsPress}
+                  onDismiss={handleMissingDocsDismiss}
+                  style={styles.noHorizontalPadding}
+                />
+              ) : null}
+              {!isUpcomingVisitsDismissed ? (
+                <MainUpcomingVisitsAlert
+                  count={upcomingVisitsSummary.count}
+                  nextPropertyTitle={upcomingVisitsSummary.nextPropertyTitle}
+                  nextVisitAt={upcomingVisitsSummary.nextVisitAt}
+                  onPress={handleUpcomingVisitsPress}
+                  onDismiss={handleUpcomingVisitsDismiss}
+                  style={styles.noHorizontalPadding}
+                />
+              ) : null}
+              {!isAdFree ? (
+                <MainAdBanner
+                  onPress={handlePurchasePress}
+                  style={styles.adBanner}
+                />
+              ) : null}
+              <DoorFilterBar
+                testID="main-door-filter"
+                counts={stageCounts}
+                selectedStage={selectedStage}
+                onSelectStage={setSelectedStage}
+                style={styles.doorFilterBar}
+              />
+            </View>
+          }
         />
       </View>
-      {!isAdFree ? (
-        <MainAdBanner onPress={handlePurchasePress} style={styles.adBanner} />
-      ) : null}
       <FAB
         testID="main-add-fab"
         onPress={handleAddProperty}
@@ -195,19 +206,19 @@ const styles = StyleSheet.create({
   noHorizontalPadding: {
     paddingHorizontal: 0,
   },
+  listHeader: {
+    paddingBottom: 12,
+  },
   doorFilterBar: {
-    marginTop: 18,
+    marginTop: 14,
     paddingHorizontal: 0,
   },
   adBanner: {
-    position: 'absolute',
-    left: spacing.md,
-    right: spacing.md,
-    bottom: 94,
+    marginTop: 12,
   },
   fab: {
     position: 'absolute',
     right: spacing.xl,
-    bottom: 150,
+    bottom: 96,
   },
 });
