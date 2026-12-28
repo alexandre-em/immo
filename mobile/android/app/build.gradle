@@ -82,7 +82,8 @@ android {
         applicationId "com.appartmentlooker"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        def rawBuildNumber = System.getenv("BITRISE_BUILD_NUMBER")
+        versionCode(rawBuildNumber?.isInteger() ? rawBuildNumber.toInteger() + 2 : 1)
         versionName "1.0"
     }
     signingConfigs {
