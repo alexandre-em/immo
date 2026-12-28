@@ -7,8 +7,6 @@ app:
     - GRADLEW_PATH: mobile/android/gradlew
 
 trigger_map:
-  - pull_request_source_branch: '*'
-    workflow: ci
   - push_branch: staging
     workflow: android_staging
   - push_branch: production
