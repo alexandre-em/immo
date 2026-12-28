@@ -160,6 +160,8 @@ const FloatingTabButton = memo<FloatingTabButtonProps>(
             <Text
               testID={`${buttonTestID}-label`}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
               style={labelStyle}
             >
               {item.label}
@@ -219,7 +221,7 @@ export const FloatingTabBar = memo<FloatingTabBarProps>(
         return TAB_SLOT_MIN_WIDTH;
       }
       const totalGaps = Math.max(0, count - 1) * TAB_GAP;
-      return Math.max(TAB_SLOT_MIN_WIDTH, (trackWidth - totalGaps) / count);
+      return Math.max(0, (trackWidth - totalGaps) / count);
     }, [items.length, trackWidth]);
 
     const slidingPillStyle = useMemo(() => {
@@ -315,7 +317,7 @@ const styles = StyleSheet.create({
   },
   tabPressable: {
     flex: 1,
-    minWidth: TAB_SLOT_MIN_WIDTH,
+    minWidth: 0,
     height: 52,
     borderRadius: 22,
     zIndex: 1,
@@ -325,7 +327,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
   },
   iconWrap: {
     width: TAB_ICON_SIZE,

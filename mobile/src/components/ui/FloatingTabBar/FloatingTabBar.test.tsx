@@ -91,4 +91,30 @@ describe('FloatingTabBar', () => {
       selected: true,
     });
   });
+
+  it('adapts slotWidth and tab buttons to narrow screen widths without overflowing', () => {
+    const { getByTestId } = render(
+      <FloatingTabBar
+        testID="nav"
+        activeTab="compare"
+        onTabPress={jest.fn()}
+      />,
+    );
+
+    const track = getByTestId('nav-track');
+    fireEvent(track, 'layout', {
+      nativeEvent: { layout: { width: 312, height: 52 } },
+    });
+
+    const expectedSlotWidth = (312 - 3 * TAB_GAP) / 4;
+    const activePillStyle = StyleSheet.flatten(
+      getByTestId('nav-active-pill').props.style,
+    );
+    expect(activePillStyle.width).toBe(expectedSlotWidth);
+
+    const tabStyle = StyleSheet.flatten(
+      getByTestId('nav-tab-profile').props.style,
+    );
+    expect(tabStyle.minWidth).toBe(0);
+  });
 });
