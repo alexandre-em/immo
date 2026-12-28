@@ -1,0 +1,107 @@
+format_version: '13'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+
+app:
+  envs:
+    - PACKAGE_NAME: com.appartmentlooker
+    - GRADLEW_PATH: mobile/android/gradlew
+
+trigger_map:
+  - pull_request_source_branch: '*'
+    workflow: ci
+  - push_branch: staging
+    workflow: android_staging
+  - push_branch: production
+    workflow: android_production
+
+workflows:
+  ci:
+    description: Vérifications lint, format, typecheck et tests unitaires (mobile & back)
+    steps:
+      - activate-ssh-key@4:
+          run_if: .IsCI
+      - git-clone@8:
+          run_if: .IsCI
+      - nvm@1:
+          run_if: .IsCI
+          inputs:
+            - node_version: '22'
+      - script@1:
+          title: Mobile checks & tests
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                cd mobile
+                npm ci
+                npm run format:check
+                npm run lint
+                npm run typecheck
+                npm test -- --maxWorkers=2
+      - script@1:
+          title: Backend checks & unit tests
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                cd back
+                npm ci
+                npm run format:check
+                npm run lint
+                npm run typecheck
+                npm run build
+                npm test -- --testPathIgnorePatterns=integration.spec.ts --maxWorkers=2
+
+  android_staging:
+    description: Déploiement Google Play sur la piste internal (branche staging)
+    envs:
+      - PLAY_TRACK: internal
+    after_run:
+      - android_release
+
+  android_production:
+    description: Déploiement Google Play sur la piste production (branche production)
+    envs:
+      - PLAY_TRACK: production
+    after_run:
+      - android_release
+
+  android_release:
+    description: Build AAB signé et déploiement Google Play
+    steps:
+      - activate-ssh-key@4:
+          run_if: .IsCI
+      - git-clone@8:
+          run_if: .IsCI
+      - nvm@1:
+          run_if: .IsCI
+          inputs:
+            - node_version: '22'
+      - script@1:
+          title: Install mobile dependencies
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                cd mobile
+                npm ci
+      - gradle-runner@2:
+          title: Build Android App Bundle (release)
+          inputs:
+            - gradlew_path: $GRADLEW_PATH
+            - gradle_task: bundleRelease
+            - gradle_options: -p mobile/android
+            - app_file_include_filter: '*.aab'
+      - sign-apk@1:
+          title: Sign Android App Bundle
+          inputs:
+            - android_app: $BITRISE_AAB_PATH
+      - google-play-deploy@3:
+          title: Deploy to Google Play
+          inputs:
+            - service_account_json_key_path: $BITRISEIO_SERVICE_ACCOUNT_JSON_KEY_URL
+            - package_name: $PACKAGE_NAME
+            - app_path: $BITRISE_SIGNED_AAB_PATH
+            - track: $PLAY_TRACK
+      - deploy-to-bitrise-io@2:
+          run_if: .IsCI
