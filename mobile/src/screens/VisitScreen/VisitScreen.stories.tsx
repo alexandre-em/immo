@@ -14,9 +14,14 @@ const sampleStore = createAppStore({
       p1: {
         id: 'p1',
         title: '14 rue de la Paix · T3 lumineux',
+        kind: 'apartment',
         postalCode: '69001',
         city: 'Lyon',
+        price: 315000,
+        surface: 68,
+        rooms: 3,
         status: 'to_visit',
+        nextVisitAt: '2026-12-10T10:00:00.000Z',
         tags: [],
         photos: [],
         documents: [],
@@ -25,12 +30,21 @@ const sampleStore = createAppStore({
   },
 });
 
+const emptyStore = createAppStore();
+
 const meta: Meta<typeof VisitScreen> = {
   title: 'Screens/Visit/VisitScreen',
   component: VisitScreen,
   parameters: {
     layout: 'fullscreen',
   },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof VisitScreen>;
+
+export const Default: Story = {
   decorators: [
     Story => (
       <Provider store={sampleStore}>
@@ -40,8 +54,12 @@ const meta: Meta<typeof VisitScreen> = {
   ],
 };
 
-export default meta;
-
-type Story = StoryObj<typeof VisitScreen>;
-
-export const Default: Story = {};
+export const Empty: Story = {
+  decorators: [
+    Story => (
+      <Provider store={emptyStore}>
+        <Story />
+      </Provider>
+    ),
+  ],
+};

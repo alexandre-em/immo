@@ -4,15 +4,16 @@ export interface PickedFile {
   fileName: string;
 }
 
-/**
- * Ouvre la galerie photo native pour sélectionner une image du bien.
- */
-export async function pickPhoto(): Promise<PickedFile | null> {
-  const { launchImageLibrary } = await import('react-native-image-picker');
-  const result = await launchImageLibrary({
-    mediaType: 'photo',
-    selectionLimit: 1,
-  });
+type ImagePickerResponse = {
+  didCancel?: boolean;
+  assets?: Array<{
+    uri?: string;
+    type?: string;
+    fileName?: string;
+  }>;
+};
+
+function toPickedPhoto(result: ImagePickerResponse): PickedFile | null {
   const asset = result.assets?.[0];
   if (result.didCancel || !asset?.uri) {
     return null;
@@ -22,6 +23,30 @@ export async function pickPhoto(): Promise<PickedFile | null> {
     mimeType: asset.type ?? 'image/jpeg',
     fileName: asset.fileName ?? 'photo.jpg',
   };
+}
+
+/**
+ * Ouvre l'appareil photo natif pour photographier le bien pendant la visite.
+ */
+export async function takePhoto(): Promise<PickedFile | null> {
+  const { launchCamera } = await import('react-native-image-picker');
+  const result = await launchCamera({
+    mediaType: 'photo',
+    saveToPhotos: false,
+  });
+  return toPickedPhoto(result);
+}
+
+/**
+ * Ouvre la galerie photo native pour sélectionner une image du bien.
+ */
+export async function pickPhoto(): Promise<PickedFile | null> {
+  const { launchImageLibrary } = await import('react-native-image-picker');
+  const result = await launchImageLibrary({
+    mediaType: 'photo',
+    selectionLimit: 1,
+  });
+  return toPickedPhoto(result);
 }
 
 /**
