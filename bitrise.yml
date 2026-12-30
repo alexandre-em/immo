@@ -16,8 +16,6 @@ workflows:
   ci:
     description: Vérifications lint, format, typecheck et tests unitaires (mobile & back)
     steps:
-      - activate-ssh-key@4:
-          run_if: .IsCI
       - git-clone@8:
           run_if: .IsCI
       - nvm@1:
@@ -67,8 +65,6 @@ workflows:
   android_release:
     description: Build AAB signé et déploiement Google Play
     steps:
-      - activate-ssh-key@4:
-          run_if: .IsCI
       - git-clone@8:
           run_if: .IsCI
       - nvm@1:
