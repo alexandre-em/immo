@@ -86,8 +86,10 @@ export class PropertiesController {
   @Get()
   async list(@UserId() userId: string) {
     const result = await this.listProperties.execute({ userId });
-    return result.value.properties.map((property) =>
-      this.responseMapper.toResponse(property),
+    return Promise.all(
+      result.value.properties.map((property) =>
+        this.responseMapper.toResponse(property),
+      ),
     );
   }
 
