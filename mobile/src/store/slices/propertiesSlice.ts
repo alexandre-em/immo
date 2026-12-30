@@ -245,7 +245,18 @@ export const removePropertyTagThunk = createAsyncThunk<
   }
 });
 
-function upsertProperty(state: PropertiesState, property: Property): void {
+function normalizeProperty(property: Property): Property {
+  return {
+    ...property,
+    title: property.title ?? property.address ?? 'Bien sans titre',
+    documents: Array.isArray(property.documents) ? property.documents : [],
+    photos: Array.isArray(property.photos) ? property.photos : [],
+    tags: Array.isArray(property.tags) ? property.tags : [],
+  };
+}
+
+function upsertProperty(state: PropertiesState, rawProperty: Property): void {
+  const property = normalizeProperty(rawProperty);
   state.items[property.id] = property;
   if (!state.ids.includes(property.id)) {
     state.ids.push(property.id);
@@ -451,7 +462,7 @@ export const selectMissingDocumentsSummary = createSelector(
       }
       const missing = Math.max(
         0,
-        REQUIRED_DOCUMENTS_COUNT - property.documents.length,
+        REQUIRED_DOCUMENTS_COUNT - (property.documents?.length ?? 0),
       );
       if (missing > 0) {
         propertiesCount += 1;
