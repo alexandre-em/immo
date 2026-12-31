@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useContext,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -7,7 +14,11 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
+import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/ui/FloatingTabBar';
 
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Chip';
@@ -45,6 +56,7 @@ export type NegotiationScreenProps = Partial<
 export const NegotiationScreen = memo<NegotiationScreenProps>(
   ({ navigation, route }) => {
     const colors = useThemeColors();
+    const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
     const dispatch = useAppDispatch();
     const propertyId = route?.params?.propertyId;
     const property = useAppSelector(state =>
@@ -204,7 +216,10 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
         style={containerStyle}
       >
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: FLOATING_TAB_BAR_CLEARANCE + bottomInset },
+          ]}
           showsVerticalScrollIndicator={false}
         >
           <ScreenHeader

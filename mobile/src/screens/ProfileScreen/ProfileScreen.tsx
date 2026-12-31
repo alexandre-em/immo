@@ -19,6 +19,7 @@ import {
   SafeAreaInsetsContext,
   SafeAreaView,
 } from 'react-native-safe-area-context';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 import { Button } from '../../components/ui/Button';
 import { CreditsButton } from '../../components/ui/CreditsButton';
@@ -58,6 +59,7 @@ export type ProfileScreenProps = Partial<MainTabScreenProps<'profile'>>;
 export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
   const { colors, themeMode, setThemeMode } = useTheme();
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  const keyboardHeight = useKeyboardHeight();
   const creditsBalance = useAppSelector(selectCreditsBalance);
   const isAdFree = useAppSelector(selectIsAdFree);
 
@@ -158,7 +160,10 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: FLOATING_TAB_BAR_CLEARANCE + bottomInset },
+          {
+            paddingBottom:
+              FLOATING_TAB_BAR_CLEARANCE + bottomInset + keyboardHeight,
+          },
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
