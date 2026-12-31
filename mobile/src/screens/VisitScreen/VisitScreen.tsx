@@ -1,4 +1,12 @@
-import React, { memo, useContext, useCallback, useMemo, useState } from 'react';
+import React, {
+  memo,
+  useContext,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import {
   Pressable,
   RefreshControl,
@@ -14,6 +22,7 @@ import {
   SafeAreaInsetsContext,
   SafeAreaView,
 } from 'react-native-safe-area-context';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 import { Button } from '../../components/ui/Button';
 import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/ui/FloatingTabBar';
@@ -76,6 +85,11 @@ export type VisitScreenProps = Partial<MainTabScreenProps<'visit'>>;
 export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  const keyboardHeight = useKeyboardHeight();
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const handleScrollToY = useCallback((y: number) => {
+    scrollViewRef.current?.scrollTo({ y, animated: true });
+  }, []);
   const dispatch = useAppDispatch();
   const properties = useAppSelector(selectAllProperties);
   const isUpdating = useAppSelector(state =>
@@ -189,9 +203,13 @@ export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
   return (
     <SafeAreaView testID="screen-visit" edges={['top']} style={containerStyle}>
       <ScrollView
+        ref={scrollViewRef}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: FLOATING_TAB_BAR_CLEARANCE + bottomInset },
+          {
+            paddingBottom:
+              FLOATING_TAB_BAR_CLEARANCE + bottomInset + keyboardHeight,
+          },
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -206,6 +224,7 @@ export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
             isSaving={isUpdating}
             isUploadingPhoto={isUploadingPhoto}
             onBack={() => setActiveVisitId(null)}
+            onScrollToY={handleScrollToY}
             onOpenFullDetail={handleOpenProperty}
             onSave={handleSaveVisit}
             onUploadPhoto={handleUploadPhoto}

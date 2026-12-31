@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useContext,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -7,7 +14,11 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 import { Button } from '../../components/ui/Button';
 import {
@@ -69,6 +80,8 @@ export type PropertyDetailScreenProps = Partial<
 export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
   ({ navigation, route }) => {
     const colors = useThemeColors();
+    const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+    const keyboardHeight = useKeyboardHeight();
     const dispatch = useAppDispatch();
     const propertyId = route?.params?.propertyId;
     const property = useAppSelector(state =>
@@ -295,7 +308,10 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
         style={containerStyle}
       >
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: spacing.xxl + bottomInset + keyboardHeight },
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import React, { useContext, memo, useCallback, useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -7,7 +7,11 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 import { AddressAutocompleteField } from '../../components/ui/AddressAutocompleteField';
 import { Button } from '../../components/ui/Button';
@@ -55,6 +59,8 @@ const parsePositiveNumber = (raw: string): number | undefined => {
 export const AddPropertyScreen = memo<AddPropertyScreenProps>(
   ({ navigation }) => {
     const colors = useThemeColors();
+    const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+    const keyboardHeight = useKeyboardHeight();
     const dispatch = useAppDispatch();
     const createRequest = useAppSelector(
       state => selectPropertiesState(state).requests.create,
@@ -199,7 +205,10 @@ export const AddPropertyScreen = memo<AddPropertyScreenProps>(
         style={containerStyle}
       >
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: spacing.xxl + bottomInset + keyboardHeight },
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

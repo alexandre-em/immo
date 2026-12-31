@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useContext,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -7,7 +14,10 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 import { Button } from '../../components/ui/Button';
 import { CreditsButton } from '../../components/ui/CreditsButton';
@@ -38,6 +48,7 @@ export type PurchaseScreenProps = Partial<RootStackScreenProps<'Purchase'>>;
 
 export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
   const colors = useThemeColors();
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const dispatch = useAppDispatch();
   const creditsBalance = useAppSelector(selectCreditsBalance);
   const isAdFree = useAppSelector(selectIsAdFree);
@@ -182,7 +193,10 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
       style={containerStyle}
     >
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: spacing.xxl + bottomInset },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader

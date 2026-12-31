@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -66,6 +66,7 @@ export interface ActiveVisitEditorProps {
   isSaving: boolean;
   isUploadingPhoto: boolean;
   onBack: () => void;
+  onScrollToY?: (y: number) => void;
   onOpenFullDetail: (propertyId: string) => void;
   onSave: (
     data: UpdatePropertyPayload['data'],
@@ -89,6 +90,7 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
     isSaving,
     isUploadingPhoto,
     onBack,
+    onScrollToY,
     onOpenFullDetail,
     onSave,
     onUploadPhoto,
@@ -168,9 +170,39 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
       [colors.persienne],
     );
 
-    const toggleSection = useCallback((section: VisitSectionKey) => {
-      setOpenSection(prev => (prev === section ? 'capture' : section));
-    }, []);
+    const sectionYRef = useRef<Partial<Record<VisitSectionKey, number>>>({});
+    const pendingScrollSectionRef = useRef<VisitSectionKey | null>(null);
+
+    const handleSectionLayout = useCallback(
+      (section: VisitSectionKey, y: number) => {
+        sectionYRef.current[section] = y;
+        if (pendingScrollSectionRef.current === section) {
+          pendingScrollSectionRef.current = null;
+          onScrollToY?.(Math.max(0, y - 8));
+        }
+      },
+      [onScrollToY],
+    );
+
+    const toggleSection = useCallback(
+      (section: VisitSectionKey) => {
+        setOpenSection(prev => {
+          const next = prev === section ? 'capture' : section;
+          pendingScrollSectionRef.current = next;
+          requestAnimationFrame(() => {
+            if (pendingScrollSectionRef.current === next) {
+              const knownY = sectionYRef.current[next];
+              if (typeof knownY === 'number') {
+                pendingScrollSectionRef.current = null;
+                onScrollToY?.(Math.max(0, knownY - 8));
+              }
+            }
+          });
+          return next;
+        });
+      },
+      [onScrollToY],
+    );
 
     const buildPayload = useCallback(
       (markAsVisited: boolean): UpdatePropertyPayload['data'] => ({
@@ -261,13 +293,13 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
     return (
       <View testID="active-visit-editor" style={styles.container}>
         <View style={styles.topBar}>
-          <Pressable
+          <Button
             testID="visit-back-button"
+            title="← Biens à visiter"
+            variant="secondary"
+            size="sm"
             onPress={onBack}
-            accessibilityRole="button"
-          >
-            <Text style={linkStyle}>← Biens à visiter</Text>
-          </Pressable>
+          />
           <Pressable
             testID="visit-full-detail-button"
             onPress={() => onOpenFullDetail(property.id)}
@@ -280,7 +312,10 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
         <Text style={titleStyle}>{property.title}</Text>
 
         {/* 1. Photos & Points décisifs */}
-        <View style={cardStyle}>
+        <View
+          style={cardStyle}
+          onLayout={e => handleSectionLayout('capture', e.nativeEvent.layout.y)}
+        >
           <Pressable
             testID="visit-section-capture"
             onPress={() => toggleSection('capture')}
@@ -423,7 +458,12 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
         </View>
 
         {/* 3. Copropriété, Voisinage & Quartier */}
-        <View style={cardStyle}>
+        <View
+          style={cardStyle}
+          onLayout={e =>
+            handleSectionLayout('environment', e.nativeEvent.layout.y)
+          }
+        >
           <Pressable
             testID="visit-section-environment"
             onPress={() => toggleSection('environment')}
