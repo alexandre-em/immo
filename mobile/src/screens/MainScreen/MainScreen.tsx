@@ -125,12 +125,6 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
       style={containerStyle}
     >
       <View style={styles.content}>
-        <MainHeader
-          userName="Alexandre"
-          credits={creditsBalance}
-          onCreditsPress={handlePurchasePress}
-          style={styles.header}
-        />
         <MainPropertyList
           properties={visibleProperties}
           isFiltered={Boolean(selectedStage)}
@@ -141,6 +135,12 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
           onAddProperty={handleAddProperty}
           listHeader={
             <View style={styles.listHeader}>
+              <MainHeader
+                userName="Alexandre"
+                credits={creditsBalance}
+                onCreditsPress={handlePurchasePress}
+                style={styles.header}
+              />
               {!isMissingDocsDismissed ? (
                 <MainMissingDocsAlert
                   propertiesCount={missingDocsSummary.propertiesCount}
