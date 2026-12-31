@@ -10,6 +10,7 @@ import {
 
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Chip';
+import { Icon } from '../../components/ui/Icon';
 import { PhotoGalleryStrip } from '../../components/ui/PhotoGalleryStrip';
 import { Tag } from '../../components/ui/Tag';
 import { TextField } from '../../components/ui/TextField';
@@ -319,10 +320,23 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
           <Pressable
             testID="visit-section-capture"
             onPress={() => toggleSection('capture')}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: openSection === 'capture' }}
             style={styles.sectionHeader}
           >
             <Text style={sectionStyle}>Photos & Points clés</Text>
-            <Tag label={captureBadge} />
+            <View style={styles.sectionHeaderRight}>
+              <Tag label={captureBadge} />
+              <View
+                style={{
+                  transform: [
+                    { rotate: openSection === 'capture' ? '180deg' : '0deg' },
+                  ],
+                }}
+              >
+                <Icon name="expand" size={18} color={colors.muted} />
+              </View>
+            </View>
           </Pressable>
 
           {openSection === 'capture' ? (
@@ -408,10 +422,23 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
           <Pressable
             testID="visit-section-works"
             onPress={() => toggleSection('works')}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: openSection === 'works' }}
             style={styles.sectionHeader}
           >
             <Text style={sectionStyle}>Travaux à prévoir</Text>
-            <Tag label={worksBadge} />
+            <View style={styles.sectionHeaderRight}>
+              <Tag label={worksBadge} />
+              <View
+                style={{
+                  transform: [
+                    { rotate: openSection === 'works' ? '180deg' : '0deg' },
+                  ],
+                }}
+              >
+                <Icon name="expand" size={18} color={colors.muted} />
+              </View>
+            </View>
           </Pressable>
 
           {openSection === 'works' ? (
@@ -467,6 +494,8 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
           <Pressable
             testID="visit-section-environment"
             onPress={() => toggleSection('environment')}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: openSection === 'environment' }}
             style={styles.sectionHeader}
           >
             <Text style={sectionStyle}>
@@ -474,9 +503,22 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
                 ? 'Copropriété, Voisinage & Quartier'
                 : 'Voisinage & Quartier'}
             </Text>
-            <Tag
-              label={envCount > 0 ? `${envCount} renseigné(s)` : 'À noter'}
-            />
+            <View style={styles.sectionHeaderRight}>
+              <Tag
+                label={envCount > 0 ? `${envCount} renseigné(s)` : 'À noter'}
+              />
+              <View
+                style={{
+                  transform: [
+                    {
+                      rotate: openSection === 'environment' ? '180deg' : '0deg',
+                    },
+                  ],
+                }}
+              >
+                <Icon name="expand" size={18} color={colors.muted} />
+              </View>
+            </View>
           </Pressable>
 
           {openSection === 'environment' ? (
@@ -566,10 +608,23 @@ export const ActiveVisitEditor = memo<ActiveVisitEditorProps>(
           <Pressable
             testID="visit-section-details"
             onPress={() => toggleSection('details')}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: openSection === 'details' }}
             style={styles.sectionHeader}
           >
             <Text style={sectionStyle}>Infos du bien</Text>
-            <Tag label={detailsBadge || 'À vérifier'} />
+            <View style={styles.sectionHeaderRight}>
+              <Tag label={detailsBadge || 'À vérifier'} />
+              <View
+                style={{
+                  transform: [
+                    { rotate: openSection === 'details' ? '180deg' : '0deg' },
+                  ],
+                }}
+              >
+                <Icon name="expand" size={18} color={colors.muted} />
+              </View>
+            </View>
           </Pressable>
 
           {openSection === 'details' ? (
@@ -696,6 +751,11 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderWidth: 1,
     borderRadius: 18,
+  },
+  sectionHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   sectionHeader: {
     flexDirection: 'row',

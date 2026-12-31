@@ -18,6 +18,8 @@ export interface MainHeaderProps {
   userName?: string;
   /** Titre principal de l'écran */
   title?: string;
+  /** Partie affichée : tout, barre haute fixe uniquement, ou bloc titre seul */
+  variant?: 'full' | 'topBarOnly' | 'titleOnly';
   /** Solde de crédits IA disponibles */
   credits: number;
   /** Callback au clic sur le bouton crédits */
@@ -37,6 +39,7 @@ export const MainHeader = memo<MainHeaderProps>(
     userName = 'Alexandre',
     title = 'Mes biens',
     credits,
+    variant = 'full',
     onCreditsPress,
     style,
     testID = 'main-header',
@@ -53,25 +56,37 @@ export const MainHeader = memo<MainHeaderProps>(
       [colors.ardoise],
     );
 
+    const showTopBar = variant === 'full' || variant === 'topBarOnly';
+    const showTitleBlock = variant === 'full' || variant === 'titleOnly';
+
     return (
       <View testID={testID} style={[styles.container, style]}>
-        <View style={styles.topRow}>
-          <CarnetImmoLogo testID={`${testID}-logo`} />
-          <CreditsButton
-            testID={`${testID}-credits`}
-            credits={credits}
-            onPress={onCreditsPress}
-          />
-        </View>
+        {showTopBar ? (
+          <View style={styles.topRow}>
+            <CarnetImmoLogo testID={`${testID}-logo`} />
+            <CreditsButton
+              testID={`${testID}-credits`}
+              credits={credits}
+              onPress={onCreditsPress}
+            />
+          </View>
+        ) : null}
 
-        <View style={styles.titleBlock}>
-          <Text testID={`${testID}-greeting`} style={greetingStyle}>
-            Bonjour <Text style={styles.greetingName}>{userName}</Text>
-          </Text>
-          <Text testID={`${testID}-title`} style={screenTitleStyle}>
-            {title}
-          </Text>
-        </View>
+        {showTitleBlock ? (
+          <View
+            style={[
+              styles.titleBlock,
+              variant === 'titleOnly' && styles.titleBlockStandalone,
+            ]}
+          >
+            <Text testID={`${testID}-greeting`} style={greetingStyle}>
+              Bonjour <Text style={styles.greetingName}>{userName}</Text>
+            </Text>
+            <Text testID={`${testID}-title`} style={screenTitleStyle}>
+              {title}
+            </Text>
+          </View>
+        ) : null}
       </View>
     );
   },
@@ -92,6 +107,9 @@ const styles = StyleSheet.create({
   },
   titleBlock: {
     paddingTop: 12,
+  },
+  titleBlockStandalone: {
+    paddingTop: 4,
   },
   greeting: {
     fontFamily: fonts.body,
