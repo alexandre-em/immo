@@ -88,6 +88,20 @@ export interface CreditsBalanceResponse {
   balance: number;
 }
 
+export interface AdRewardStatusResponse {
+  userId: string;
+  progressCount: number;
+  targetCount: number;
+  lastRewardDate: string | null;
+  canClaimToday: boolean;
+  balance: number;
+}
+
+export interface ClaimAdRewardResponse extends AdRewardStatusResponse {
+  grantedCredit: boolean;
+  alreadyClaimedToday: boolean;
+}
+
 export type CreditGrantReason = 'grant' | 'purchase' | 'ad_reward';
 
 export type EntitlementType = 'ads_removed';

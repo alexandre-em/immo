@@ -3,6 +3,8 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { DebitCreditsUseCase } from '../application/debit-credits.use-case';
 import { GrantCreditsUseCase } from '../application/grant-credits.use-case';
 import {
+  AdRewardProgressDocument,
+  AdRewardProgressSchema,
   CreditLedgerEntryDocument,
   CreditLedgerEntrySchema,
   CreditsBalanceDocument,
@@ -31,11 +33,14 @@ describe('MongoCreditsRepository (integration)', () => {
       'CreditLedgerEntry',
       CreditLedgerEntrySchema,
     );
+    const adRewardProgressModel: Model<AdRewardProgressDocument> =
+      connection.model('AdRewardProgress', AdRewardProgressSchema);
 
     repository = new MongoCreditsRepository(
       connection,
       balanceModel,
       ledgerModel,
+      adRewardProgressModel,
     );
   });
 

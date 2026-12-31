@@ -1,4 +1,7 @@
 {
   "name": "AppartmentLooker",
-  "displayName": "Carnet Immo"
+  "displayName": "Carnet Immo",
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-9078161566965907~6603108651"
+  }
 }

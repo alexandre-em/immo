@@ -3,6 +3,7 @@ import { CreditLedgerReason } from '../domain/credit-ledger-entry.entity';
 
 export const CREDITS_BALANCE_MODEL = 'CreditsBalance';
 export const CREDITS_LEDGER_MODEL = 'CreditLedgerEntry';
+export const AD_REWARD_PROGRESS_MODEL = 'AdRewardProgress';
 
 export interface CreditsBalanceDocument extends Document<string> {
   amount: number;
@@ -39,4 +40,18 @@ export const CreditLedgerEntrySchema = new Schema<CreditLedgerEntryDocument>(
     createdAt: { type: Date, required: true },
   },
   { collection: 'credit_ledger_entries', versionKey: false },
+);
+
+export interface AdRewardProgressDocument extends Document<string> {
+  progressCount: number;
+  lastRewardDate: string | null;
+}
+
+export const AdRewardProgressSchema = new Schema<AdRewardProgressDocument>(
+  {
+    _id: { type: String, required: true },
+    progressCount: { type: Number, required: true, default: 0, min: 0 },
+    lastRewardDate: { type: String, default: null },
+  },
+  { collection: 'ad_reward_progress', versionKey: false },
 );

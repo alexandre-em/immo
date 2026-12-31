@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import mobileAds from 'react-native-google-mobile-ads';
 import { Provider } from 'react-redux';
 
 import { RootNavigator } from './src/navigation';
@@ -9,6 +10,7 @@ import { ensureAnonymousSession } from './src/services/authService';
 import { store } from './src/store';
 import { useAppDispatch } from './src/store/hooks';
 import {
+  fetchAdRewardStatusThunk,
   fetchCreditsBalanceThunk,
   fetchEntitlementsThunk,
 } from './src/store/slices/creditsSlice';
@@ -20,6 +22,9 @@ export function AppShell() {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
+    mobileAds()
+      .initialize()
+      .catch(() => {});
     let active = true;
     ensureAnonymousSession().finally(() => {
       if (!active) {
@@ -27,6 +32,7 @@ export function AppShell() {
       }
       dispatch(fetchEntitlementsThunk());
       dispatch(fetchCreditsBalanceThunk());
+      dispatch(fetchAdRewardStatusThunk());
       dispatch(fetchPropertiesThunk());
     });
     return () => {

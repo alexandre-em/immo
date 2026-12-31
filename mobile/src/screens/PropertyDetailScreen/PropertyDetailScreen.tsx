@@ -18,6 +18,7 @@ import {
   SafeAreaInsetsContext,
   SafeAreaView,
 } from 'react-native-safe-area-context';
+import { AdBannerSlot } from '../../components/ui/AdBannerSlot';
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 import { Button } from '../../components/ui/Button';
@@ -325,6 +326,7 @@ export const PropertyDetailScreen = memo<PropertyDetailScreenProps>(
             }
             style={styles.header}
           />
+          <AdBannerSlot />
 
           {actionError ? (
             <Text testID="property-detail-action-error" style={errorStyle}>

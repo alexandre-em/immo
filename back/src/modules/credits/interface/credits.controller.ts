@@ -11,6 +11,7 @@ import { DevOnlyGrantsGuard } from '../../../shared/http/dev-only-grants.guard';
 import { DebitCreditsUseCase } from '../application/debit-credits.use-case';
 import { GetBalanceUseCase } from '../application/get-balance.use-case';
 import { GrantCreditsUseCase } from '../application/grant-credits.use-case';
+import { RecordAdRewardUseCase } from '../application/record-ad-reward.use-case';
 import { UserId } from '../../../shared/http/user-id.decorator';
 import { DebitCreditsDto } from './dto/debit-credits.dto';
 import { GrantCreditsDto } from './dto/grant-credits.dto';
@@ -21,12 +22,23 @@ export class CreditsController {
     private readonly grantCredits: GrantCreditsUseCase,
     private readonly debitCredits: DebitCreditsUseCase,
     private readonly getBalance: GetBalanceUseCase,
+    private readonly recordAdReward: RecordAdRewardUseCase,
   ) {}
 
   @Get('balance')
   async balance(@UserId() userId: string) {
     const balance = await this.getBalance.execute(userId);
     return { userId, balance };
+  }
+
+  @Get('ad-reward-status')
+  adRewardStatus(@UserId() userId: string) {
+    return this.recordAdReward.getStatus(userId);
+  }
+
+  @Post('ad-reward-claim')
+  claimAdReward(@UserId() userId: string) {
+    return this.recordAdReward.claimDailyReward(userId);
   }
 
   @Post('grant')
