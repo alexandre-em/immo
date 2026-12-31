@@ -7,9 +7,9 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { ColorTokens, fonts, fontSize, radius } from '../../../theme/tokens';
 import { useThemeColors } from '../../../theme/useThemeColors';
+import { Icon, type IconName } from '../Icon';
 
 export type DoorFilterStage =
   | 'to_visit'
@@ -40,7 +40,7 @@ export interface DoorFilterBarProps {
 interface StageConfig {
   stage: DoorFilterStage;
   label: string;
-  angle: 0 | 30 | 60 | 90;
+  icon: IconName;
   getColor: (colors: ColorTokens) => string;
 }
 
@@ -48,106 +48,34 @@ const STAGES: StageConfig[] = [
   {
     stage: 'to_visit',
     label: 'À visiter',
-    angle: 0,
+    icon: 'pending',
     getColor: colors => colors.ocre,
   },
   {
     stage: 'visited',
     label: 'Visité',
-    angle: 30,
+    icon: 'visit',
     getColor: colors => colors.persienne,
   },
   {
     stage: 'negotiating',
     label: 'Négociation',
-    angle: 60,
+    icon: 'compare',
     getColor: colors => colors.bleu,
   },
   {
     stage: 'offered',
     label: 'Offre',
-    angle: 90,
+    icon: 'properties',
     getColor: colors => colors.safranDeep,
   },
 ];
 
-interface PlanDoorSvgProps {
-  angle: 0 | 30 | 60 | 90;
-  wallColor: string;
-  doorColor: string;
-}
-
-const PlanDoorSvg = memo(
-  ({ angle, wallColor, doorColor }: PlanDoorSvgProps) => {
-    return (
-      <Svg width="100%" height={42} viewBox="0 4 24 18" fill="none">
-        {/* Segments de mur de part et d'autre de l'ouverture */}
-        <Path d="M0 20H5M19 20H24" stroke={wallColor} strokeWidth={1.8} />
-
-        {angle === 0 ? (
-          <Path d="M5 20H19" stroke={doorColor} strokeWidth={1.8} />
-        ) : null}
-
-        {angle === 30 ? (
-          <>
-            <Path
-              d="M5 20L17.1 13"
-              stroke={doorColor}
-              strokeWidth={1.7}
-              strokeLinecap="round"
-            />
-            <Path
-              d="M19 20A14 14 0 0 0 17.1 13"
-              stroke={doorColor}
-              strokeWidth={0.8}
-              strokeDasharray="1.4 1.6"
-            />
-          </>
-        ) : null}
-
-        {angle === 60 ? (
-          <>
-            <Path
-              d="M5 20L12 7.9"
-              stroke={doorColor}
-              strokeWidth={1.7}
-              strokeLinecap="round"
-            />
-            <Path
-              d="M19 20A14 14 0 0 0 12 7.9"
-              stroke={doorColor}
-              strokeWidth={0.8}
-              strokeDasharray="1.4 1.6"
-            />
-          </>
-        ) : null}
-
-        {angle === 90 ? (
-          <>
-            <Path
-              d="M5 20V6"
-              stroke={doorColor}
-              strokeWidth={1.7}
-              strokeLinecap="round"
-            />
-            <Path
-              d="M19 20A14 14 0 0 0 5 6"
-              stroke={doorColor}
-              strokeWidth={0.8}
-              strokeDasharray="1.4 1.6"
-            />
-          </>
-        ) : null}
-      </Svg>
-    );
-  },
-);
-
 /**
  * DoorFilterBar V2 — Carnet Immo
- * Barre architecturale à 4 colonnes représentant l'avancement des biens via l'ouverture d'une porte en plan (0°, 30°, 60°, 90°).
+ * Barre compacte à 4 pilules représentant les étapes du parcours d'achat.
  */
-export function DoorFilterBar({
+export const DoorFilterBar = memo(function DoorFilterBar({
   counts,
   selectedStage = null,
   onSelectStage,
@@ -171,12 +99,16 @@ export function DoorFilterBar({
       testID={testID ?? 'door-filter-bar'}
       style={[styles.container, style]}
     >
-      {STAGES.map(({ stage, label, angle, getColor }) => {
+      {STAGES.map(({ stage, label, icon, getColor }) => {
         const count = counts[stage] ?? 0;
         const isSelected = selectedStage === stage;
         const stageColor = getColor(colors);
-        const countColor = count === 0 ? colors.muted : colors.ardoise;
-        const labelColor = isSelected ? stageColor : colors.muted;
+        const countColor = isSelected
+          ? colors.papier
+          : count === 0
+          ? colors.muted
+          : colors.ardoise;
+        const labelColor = isSelected ? colors.persienne : colors.muted;
 
         return (
           <Pressable
@@ -186,28 +118,34 @@ export function DoorFilterBar({
             accessibilityLabel={`${label}, ${count}`}
             accessibilityState={{ selected: isSelected }}
             onPress={() => handleSelectStage(stage)}
-            style={({ pressed }) => [
-              styles.column,
-              isSelected && {
-                backgroundColor: colors.papier,
-                borderColor: stageColor,
-              },
-              pressed && styles.pressed,
-            ]}
+            style={({ pressed }) => [styles.column, pressed && styles.pressed]}
           >
-            <PlanDoorSvg
-              angle={angle}
-              wallColor={colors.ardoise}
-              doorColor={stageColor}
-            />
-            <Text
-              testID={`door-filter-count-${stage}`}
-              style={[styles.count, { color: countColor }]}
+            <View
+              style={[
+                styles.pill,
+                {
+                  backgroundColor: isSelected
+                    ? colors.persienne
+                    : colors.papier,
+                  borderColor: isSelected ? colors.persienne : colors.trait,
+                },
+              ]}
             >
-              {count}
-            </Text>
+              <Icon
+                name={icon}
+                size={15}
+                color={isSelected ? colors.papier : stageColor}
+              />
+              <Text
+                testID={`door-filter-count-${stage}`}
+                style={[styles.count, { color: countColor }]}
+              >
+                {count}
+              </Text>
+            </View>
             <Text
               testID={`door-filter-label-${stage}`}
+              numberOfLines={1}
               style={[
                 styles.label,
                 { color: labelColor },
@@ -221,35 +159,38 @@ export function DoorFilterBar({
       })}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingVertical: 10,
-    gap: 4,
+    paddingVertical: 4,
+    gap: 8,
   },
   column: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 4,
+  },
+  pill: {
+    width: '100%',
+    height: 36,
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
   },
   count: {
     fontFamily: fonts.display,
-    fontSize: fontSize.screenTitleSm,
+    fontSize: fontSize.body,
     fontWeight: '700',
-    lineHeight: 22,
-    marginTop: 8,
   },
   label: {
     fontFamily: fonts.body,
-    fontSize: fontSize.label,
-    marginTop: 2,
+    fontSize: 11,
+    marginTop: 4,
   },
   labelSelected: {
     fontWeight: '700',

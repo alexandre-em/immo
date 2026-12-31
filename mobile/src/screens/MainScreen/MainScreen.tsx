@@ -6,7 +6,7 @@ import {
   DoorFilterBar,
   type DoorFilterStage,
 } from '../../components/ui/DoorFilterBar';
-import { FAB } from '../../components/ui/FAB';
+import { Button } from '../../components/ui/Button';
 import type { MainTabScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
@@ -118,6 +118,13 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
     navigation?.navigate('AddProperty');
   }, [navigation]);
 
+  const handleVisitUpcomingPress = useCallback(() => {
+    if (upcomingVisitsSummary.nextPropertyId) {
+      dispatch(selectProperty(upcomingVisitsSummary.nextPropertyId));
+    }
+    navigation?.navigate('visit');
+  }, [dispatch, navigation, upcomingVisitsSummary.nextPropertyId]);
+
   return (
     <SafeAreaView
       testID="screen-properties"
@@ -125,6 +132,13 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
       style={containerStyle}
     >
       <View style={styles.content}>
+        <MainHeader
+          testID="main-header"
+          variant="topBarOnly"
+          credits={creditsBalance}
+          onCreditsPress={handlePurchasePress}
+          style={styles.header}
+        />
         <MainPropertyList
           properties={visibleProperties}
           isFiltered={Boolean(selectedStage)}
@@ -136,9 +150,10 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
           listHeader={
             <View style={styles.listHeader}>
               <MainHeader
+                testID="main-header-title-block"
+                variant="titleOnly"
                 userName="Alexandre"
                 credits={creditsBalance}
-                onCreditsPress={handlePurchasePress}
                 style={styles.header}
               />
               {!isMissingDocsDismissed ? (
@@ -175,15 +190,30 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
                 onSelectStage={setSelectedStage}
                 style={styles.doorFilterBar}
               />
+              <View style={styles.quickActionsRow}>
+                <Button
+                  testID="main-add-property-button"
+                  title="+ Ajouter un bien"
+                  variant="accent"
+                  size="md"
+                  onPress={handleAddProperty}
+                  style={styles.quickActionButton}
+                />
+                {upcomingVisitsSummary.count > 0 ? (
+                  <Button
+                    testID="main-upcoming-visits-button"
+                    title={`Visiter (${upcomingVisitsSummary.count})`}
+                    variant="primary"
+                    size="md"
+                    onPress={handleVisitUpcomingPress}
+                    style={styles.quickActionButton}
+                  />
+                ) : null}
+              </View>
             </View>
           }
         />
       </View>
-      <FAB
-        testID="main-add-fab"
-        onPress={handleAddProperty}
-        style={styles.fab}
-      />
     </SafeAreaView>
   );
 });
@@ -216,9 +246,12 @@ const styles = StyleSheet.create({
   adBanner: {
     marginTop: 12,
   },
-  fab: {
-    position: 'absolute',
-    right: spacing.xl,
-    bottom: 96,
+  quickActionsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: 12,
+  },
+  quickActionButton: {
+    flex: 1,
   },
 });

@@ -237,8 +237,35 @@ describe('MainScreen', () => {
     expect(navigate).toHaveBeenCalledWith('AddProperty');
   });
 
-  it('renders FAB and navigates to AddProperty when pressed', () => {
+  it('renders Add property button without FAB and navigates to AddProperty when pressed', () => {
     const store = createAppStore();
+    const navigate = jest.fn();
+    const navigation = { navigate } as unknown as NonNullable<
+      React.ComponentProps<typeof MainScreen>['navigation']
+    >;
+    const { getByTestId, queryByTestId } = render(
+      <Provider store={store}>
+        <MainScreen navigation={navigation} />
+      </Provider>,
+    );
+
+    expect(queryByTestId('main-add-fab')).toBeNull();
+    fireEvent.press(getByTestId('main-add-property-button'));
+    expect(navigate).toHaveBeenCalledWith('AddProperty');
+  });
+
+  it('renders upcoming visits action button when scheduled visits exist and navigates to visit tab', () => {
+    const baseState = createAppStore().getState();
+    const futureVisit = new Date(Date.now() + 86_400_000).toISOString();
+    const store = createAppStore({
+      properties: {
+        ...baseState.properties,
+        items: {
+          p1: makeProperty('p1', 'to_visit', 7, futureVisit),
+        },
+        ids: ['p1'],
+      },
+    });
     const navigate = jest.fn();
     const navigation = { navigate } as unknown as NonNullable<
       React.ComponentProps<typeof MainScreen>['navigation']
@@ -249,8 +276,9 @@ describe('MainScreen', () => {
       </Provider>,
     );
 
-    fireEvent.press(getByTestId('main-add-fab'));
-    expect(navigate).toHaveBeenCalledWith('AddProperty');
+    fireEvent.press(getByTestId('main-upcoming-visits-button'));
+    expect(store.getState().properties.selectedId).toBe('p1');
+    expect(navigate).toHaveBeenCalledWith('visit');
   });
 
   it('renders MainAdBanner and navigates to Purchase when pressed', () => {

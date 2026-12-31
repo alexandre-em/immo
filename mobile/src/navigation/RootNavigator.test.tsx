@@ -48,7 +48,7 @@ describe('RootNavigator', () => {
   it('navigates to AddPropertyScreen when pressing the add FAB', async () => {
     const { findByTestId } = renderWithProviders();
 
-    fireEvent.press(await findByTestId('main-add-fab'));
+    fireEvent.press(await findByTestId('main-add-property-button'));
     expect(await findByTestId('screen-add-property')).toBeTruthy();
   });
 });
