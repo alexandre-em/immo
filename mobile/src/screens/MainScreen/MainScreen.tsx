@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AdBannerSlot } from '../../components/ui/AdBannerSlot';
 
 import {
   DoorFilterBar,
@@ -183,6 +184,7 @@ export const MainScreen = memo<MainScreenProps>(({ navigation }) => {
                   style={styles.adBanner}
                 />
               ) : null}
+              <AdBannerSlot />
               <DoorFilterBar
                 testID="main-door-filter"
                 counts={stageCounts}

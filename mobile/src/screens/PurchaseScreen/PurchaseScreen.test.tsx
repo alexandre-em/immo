@@ -9,6 +9,9 @@ import { PurchaseScreen } from './PurchaseScreen';
 jest.mock('../../services/apiClient', () => ({
   apiRequest: jest.fn(),
 }));
+jest.mock('../../services/rewardedAdService', () => ({
+  showRewardedAd: jest.fn().mockResolvedValue({ earned: true }),
+}));
 
 const mockedApiRequest = apiRequest as jest.MockedFunction<typeof apiRequest>;
 
@@ -21,9 +24,27 @@ describe('PurchaseScreen', () => {
   it('renders header, credits balance, packs, remove-ads offer, rewarded card and wires Redux thunks', async () => {
     mockedApiRequest
       .mockResolvedValueOnce({ userId: 'u1', types: [] })
+      .mockResolvedValueOnce({
+        userId: 'u1',
+        progressCount: 0,
+        targetCount: 10,
+        lastRewardDate: null,
+        canClaimToday: true,
+        balance: 5,
+      })
       .mockResolvedValueOnce({ userId: 'u1', balance: 8 })
       .mockResolvedValueOnce({ userId: 'u1', types: ['ads_removed'] })
       .mockResolvedValueOnce({ userId: 'u1', balance: 9 })
+      .mockResolvedValueOnce({
+        userId: 'u1',
+        progressCount: 1,
+        targetCount: 10,
+        lastRewardDate: '2026-12-31',
+        canClaimToday: false,
+        grantedCredit: false,
+        alreadyClaimedToday: false,
+        balance: 9,
+      })
       .mockResolvedValueOnce({ userId: 'u1', types: ['ads_removed'] })
       .mockResolvedValueOnce({ userId: 'u1', balance: 9 });
 
@@ -76,7 +97,9 @@ describe('PurchaseScreen', () => {
     );
 
     fireEvent.press(getByTestId('purchase-rewarded-button'));
-    expect(getByText('1/10')).toBeTruthy();
+    await waitFor(() => {
+      expect(getByText('1/10')).toBeTruthy();
+    });
 
     fireEvent.press(getByTestId('purchase-restore-button'));
     await waitFor(() => {

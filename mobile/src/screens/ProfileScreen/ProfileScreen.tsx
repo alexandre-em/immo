@@ -19,6 +19,7 @@ import {
   SafeAreaInsetsContext,
   SafeAreaView,
 } from 'react-native-safe-area-context';
+import { AdBannerSlot } from '../../components/ui/AdBannerSlot';
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 import { Button } from '../../components/ui/Button';
@@ -181,6 +182,7 @@ export const ProfileScreen = memo<ProfileScreenProps>(({ navigation }) => {
           }
           style={styles.header}
         />
+        <AdBannerSlot />
 
         <View testID="profile-budget-card" style={cardStyle}>
           <Text style={titleStyle}>Budget d’acquisition</Text>

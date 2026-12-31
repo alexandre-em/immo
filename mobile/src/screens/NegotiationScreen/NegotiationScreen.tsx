@@ -18,6 +18,7 @@ import {
   SafeAreaInsetsContext,
   SafeAreaView,
 } from 'react-native-safe-area-context';
+import { AdBannerSlot } from '../../components/ui/AdBannerSlot';
 import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/ui/FloatingTabBar';
 
 import { Button } from '../../components/ui/Button';
@@ -230,6 +231,7 @@ export const NegotiationScreen = memo<NegotiationScreenProps>(
             rightAction={<Tag label="IA" />}
             style={styles.header}
           />
+          <AdBannerSlot />
 
           <View testID="negotiation-price-card" style={cardStyle}>
             <Text style={metaStyle}>Prix affiché</Text>

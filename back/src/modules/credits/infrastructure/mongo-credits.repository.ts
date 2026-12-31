@@ -4,8 +4,13 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Connection, Model } from 'mongoose';
 import { CreditLedgerEntry } from '../domain/credit-ledger-entry.entity';
 import { CreditsBalance } from '../domain/credits-balance.entity';
-import { CreditsRepository } from '../domain/credits-repository.port';
 import {
+  AdRewardProgress,
+  CreditsRepository,
+} from '../domain/credits-repository.port';
+import {
+  AD_REWARD_PROGRESS_MODEL,
+  AdRewardProgressDocument,
   CREDITS_BALANCE_MODEL,
   CREDITS_LEDGER_MODEL,
   CreditLedgerEntryDocument,
@@ -27,6 +32,8 @@ export class MongoCreditsRepository implements CreditsRepository {
     private readonly balanceModel: Model<CreditsBalanceDocument>,
     @InjectModel(CREDITS_LEDGER_MODEL)
     private readonly ledgerModel: Model<CreditLedgerEntryDocument>,
+    @InjectModel(AD_REWARD_PROGRESS_MODEL)
+    private readonly adRewardProgressModel: Model<AdRewardProgressDocument>,
   ) {}
 
   async withTransaction<T>(work: () => Promise<T>): Promise<T> {
@@ -86,5 +93,27 @@ export class MongoCreditsRepository implements CreditsRepository {
       .exists({ referenceId })
       .session(session ?? null);
     return Boolean(exists);
+  }
+
+  async getAdRewardProgress(userId: string): Promise<AdRewardProgress> {
+    const doc = await this.adRewardProgressModel
+      .findById(userId)
+      .session(sessionStorage.getStore() ?? null);
+    return {
+      userId,
+      progressCount: doc?.progressCount ?? 0,
+      lastRewardDate: doc?.lastRewardDate ?? null,
+    };
+  }
+
+  async saveAdRewardProgress(progress: AdRewardProgress): Promise<void> {
+    await this.adRewardProgressModel.findByIdAndUpdate(
+      progress.userId,
+      {
+        progressCount: progress.progressCount,
+        lastRewardDate: progress.lastRewardDate,
+      },
+      { upsert: true, session: sessionStorage.getStore() ?? null },
+    );
   }
 }

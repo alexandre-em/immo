@@ -22,6 +22,7 @@ import {
   SafeAreaInsetsContext,
   SafeAreaView,
 } from 'react-native-safe-area-context';
+import { AdBannerSlot } from '../../components/ui/AdBannerSlot';
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 import { Button } from '../../components/ui/Button';
@@ -240,6 +241,7 @@ export const VisitScreen = memo<VisitScreenProps>(({ navigation }) => {
               }
               style={styles.header}
             />
+            <AdBannerSlot />
 
             {toVisitProperties.length === 0 ? (
               <View testID="visit-empty-card" style={cardStyle}>

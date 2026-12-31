@@ -4,6 +4,12 @@ import { CreditLedgerEntry } from './credit-ledger-entry.entity';
 /** DI token — bound to the Mongo adapter in infrastructure, consumed as this interface everywhere else. */
 export const CREDITS_REPOSITORY = Symbol('CREDITS_REPOSITORY');
 
+export interface AdRewardProgress {
+  userId: string;
+  progressCount: number;
+  lastRewardDate: string | null;
+}
+
 export interface CreditsRepository {
   /**
    * Runs `work` inside one Mongo transaction: every getBalance/saveBalance/appendLedgerEntry
@@ -19,4 +25,8 @@ export interface CreditsRepository {
   appendLedgerEntry(entry: CreditLedgerEntry): Promise<void>;
 
   hasLedgerReference(referenceId: string): Promise<boolean>;
+
+  getAdRewardProgress(userId: string): Promise<AdRewardProgress>;
+
+  saveAdRewardProgress(progress: AdRewardProgress): Promise<void>;
 }

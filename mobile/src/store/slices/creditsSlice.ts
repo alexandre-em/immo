@@ -6,6 +6,8 @@ import {
 
 import { apiRequest } from '../../services/apiClient';
 import type {
+  AdRewardStatusResponse,
+  ClaimAdRewardResponse,
   CreditsBalanceResponse,
   DebitCreditsPayload,
   EntitlementsResponse,
@@ -26,7 +28,9 @@ export type CreditsRequestKey =
   | 'debit'
   | 'fetchEntitlements'
   | 'grantAdFree'
-  | 'verifyIap';
+  | 'verifyIap'
+  | 'fetchAdRewardStatus'
+  | 'claimAdReward';
 
 export const REWARDED_ADS_PER_CREDIT = 10;
 
@@ -50,6 +54,8 @@ const initialState: CreditsState = {
     fetchEntitlements: createInitialRequestState(),
     grantAdFree: createInitialRequestState(),
     verifyIap: createInitialRequestState(),
+    fetchAdRewardStatus: createInitialRequestState(),
+    claimAdReward: createInitialRequestState(),
   },
 };
 
@@ -136,6 +142,43 @@ export const fetchEntitlementsThunk = createAsyncThunk<
       err instanceof Error
         ? err.message
         : 'Erreur lors du chargement des droits acquis',
+    );
+  }
+});
+
+export const fetchAdRewardStatusThunk = createAsyncThunk<
+  AdRewardStatusResponse,
+  void,
+  { rejectValue: string }
+>('credits/fetchAdRewardStatus', async (_, { rejectWithValue }) => {
+  try {
+    return await apiRequest<AdRewardStatusResponse>(
+      '/credits/ad-reward-status',
+      { method: 'GET' },
+    );
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error
+        ? err.message
+        : 'Erreur lors du chargement de la progression pub',
+    );
+  }
+});
+
+export const claimAdRewardThunk = createAsyncThunk<
+  ClaimAdRewardResponse,
+  void,
+  { rejectValue: string }
+>('credits/claimAdReward', async (_, { rejectWithValue }) => {
+  try {
+    return await apiRequest<ClaimAdRewardResponse>('/credits/ad-reward-claim', {
+      method: 'POST',
+    });
+  } catch (err) {
+    return rejectWithValue(
+      err instanceof Error
+        ? err.message
+        : 'Erreur lors de la validation de la pub récompensée',
     );
   }
 });
@@ -234,6 +277,26 @@ const creditsSlice = createSlice({
         if (action.payload.types?.includes('ads_removed')) {
           state.isAdFree = true;
         }
+      },
+    );
+    registerThunkStatus(
+      builder,
+      fetchAdRewardStatusThunk,
+      'fetchAdRewardStatus',
+      (state, action) => {
+        state.rewardedAdsWatched = action.payload.progressCount;
+        state.dailyRewardClaimed = !action.payload.canClaimToday;
+        state.balance = action.payload.balance;
+      },
+    );
+    registerThunkStatus(
+      builder,
+      claimAdRewardThunk,
+      'claimAdReward',
+      (state, action) => {
+        state.rewardedAdsWatched = action.payload.progressCount;
+        state.dailyRewardClaimed = !action.payload.canClaimToday;
+        state.balance = action.payload.balance;
       },
     );
   },

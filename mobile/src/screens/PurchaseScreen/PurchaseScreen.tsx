@@ -25,12 +25,14 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Tag } from '../../components/ui/Tag';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { showRewardedAd } from '../../services/rewardedAdService';
 import {
+  claimAdRewardThunk,
+  fetchAdRewardStatusThunk,
   fetchCreditsBalanceThunk,
   fetchEntitlementsThunk,
   grantAdFreeEntitlementThunk,
   grantCreditsThunk,
-  incrementRewardedAd,
   REWARDED_ADS_PER_CREDIT,
   selectCreditsBalance,
   selectCreditsRequestError,
@@ -74,6 +76,7 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
 
   useEffect(() => {
     dispatch(fetchEntitlementsThunk());
+    dispatch(fetchAdRewardStatusThunk());
   }, [dispatch]);
 
   const containerStyle = useMemo<ViewStyle[]>(
@@ -159,23 +162,37 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
     if (dailyRewardClaimed || isBusy) {
       return;
     }
-    const willComplete = adsWatched + 1 >= REWARDED_ADS_PER_CREDIT;
-    dispatch(incrementRewardedAd());
-    if (willComplete) {
-      const result = await dispatch(
-        grantCreditsThunk({
-          amount: 1,
-          referenceId: `rewarded-${Date.now()}`,
-          reason: 'ad_reward',
-        }),
-      );
-      if (grantCreditsThunk.fulfilled.match(result)) {
+    setFeedbackMessage(null);
+    try {
+      const adResult = await showRewardedAd();
+      if (!adResult.earned) {
         setFeedbackMessage(
-          '1 crédit IA gagné grâce aux publicités récompensées.',
+          'Regardez la vidéo jusqu’au bout pour valider votre progression.',
         );
+        return;
       }
+      const result = await dispatch(claimAdRewardThunk());
+      if (claimAdRewardThunk.fulfilled.match(result)) {
+        if (result.payload.grantedCredit) {
+          setFeedbackMessage(
+            '1 crédit IA gagné grâce aux 10 publicités récompensées !',
+          );
+        } else if (result.payload.alreadyClaimedToday) {
+          setFeedbackMessage('Plafond journalier atteint : revenez demain.');
+        } else {
+          setFeedbackMessage(
+            `Progression enregistrée (${result.payload.progressCount}/${REWARDED_ADS_PER_CREDIT}). Revenez demain pour la suivante !`,
+          );
+        }
+      }
+    } catch (err) {
+      setFeedbackMessage(
+        err instanceof Error
+          ? err.message
+          : 'Publicité indisponible pour le moment.',
+      );
     }
-  }, [adsWatched, dailyRewardClaimed, dispatch, isBusy]);
+  }, [dailyRewardClaimed, dispatch, isBusy]);
 
   const handleRestorePurchases = useCallback(async () => {
     setFeedbackMessage(null);
@@ -258,15 +275,14 @@ export const PurchaseScreen = memo<PurchaseScreenProps>(({ navigation }) => {
             <Tag label={`${adsWatched}/${REWARDED_ADS_PER_CREDIT}`} />
           </View>
           <Text style={hintStyle}>
-            10 publicités vidéo récompensées = 1 crédit IA (plafond 1 crédit /
-            24h).
+            10 publicités vidéo récompensées (max 1/jour) = 1 crédit IA.
           </Text>
           <Button
             testID="purchase-rewarded-button"
             title={
               dailyRewardClaimed
-                ? 'Plafond journalier atteint (1/24h)'
-                : 'Regarder une pub (+1/10)'
+                ? 'Pub du jour déjà validée (revenez demain)'
+                : `Regarder une pub (${adsWatched}/${REWARDED_ADS_PER_CREDIT})`
             }
             variant="secondary"
             size="md"

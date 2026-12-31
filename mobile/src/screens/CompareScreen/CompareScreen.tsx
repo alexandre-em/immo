@@ -19,6 +19,7 @@ import {
   SafeAreaInsetsContext,
   SafeAreaView,
 } from 'react-native-safe-area-context';
+import { AdBannerSlot } from '../../components/ui/AdBannerSlot';
 
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Chip';
@@ -208,6 +209,7 @@ export const CompareScreen = memo<CompareScreenProps>(({ navigation }) => {
           rightAction={<Tag label={`${trackedProperties.length} biens`} />}
           style={styles.header}
         />
+        <AdBannerSlot />
 
         {comparedPair.length < 2 ? (
           <View testID="compare-empty-card" style={cardStyle}>
